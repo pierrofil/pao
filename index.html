@@ -187,6 +187,22 @@ table.t th{color:var(--tx3);font-weight:600}
   #print .pb{page-break-before:always}
 }
 
+/* Chrono de séance */
+.schrono{display:flex;align-items:center;justify-content:center;gap:12px;padding-top:2px;padding-bottom:8px}
+.schrono .clock{font-size:2.3rem;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:var(--acc);line-height:1}
+.schrono .clock.paused{color:var(--warn);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.shead .prog{height:3px;background:var(--s2)}.shead .prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.srow.c4{grid-template-columns:30px 1fr 46px 46px}
+.srow .ck.go{background:var(--acc-dim);border-color:rgba(200,240,74,.5);color:var(--acc);font-size:1rem}
+#timerbar .lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2);writing-mode:vertical-rl;transform:rotate(180deg)}
+#timerbar .box.work{border-color:var(--c2)}#timerbar .box.work .bar i{background:var(--c2)}
+#sessfloat{position:fixed;right:14px;bottom:calc(84px + var(--safe-b));z-index:40;display:none;align-items:center;gap:6px;background:var(--acc);color:var(--acc-ink);border:0;border-radius:999px;padding:10px 16px;font-weight:900;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}
+#sessfloat.on{display:flex}#sessfloat.paused{background:var(--warn)}
+#sessfloat small{font-weight:600;font-size:.7rem;opacity:.75}
+#timerbar.on~#sessfloat{bottom:calc(150px + var(--safe-b))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -195,6 +211,7 @@ table.t th{color:var(--tx3);font-weight:600}
 <nav class="tabs" id="tabs"></nav>
 <div id="session"></div>
 <div id="timerbar"></div>
+<button id="sessfloat" data-a="resumeSession" aria-label="Reprendre la séance">⏱ <span data-chrono>00:00</span><small>Séance en cours</small></button>
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="print"></div>
@@ -948,7 +965,18 @@ const STORE_KEY = 'pao_db_v1';
 let DB = null;
 let STORAGE_OK = true;
 const UI = { tab: 'home', suivi: 'prog', tool: null, progWeek: null, suiviEx: null, wiz: null, libQ: '', libP: '', mobiZone: 'Tout', rm: { kg: '', reps: '', rpe: '' }, plateKg: '' };
-const TIMER = { end: 0, total: 0, iv: null };
+const TIMER = { end: 0, total: 0, iv: null, mode: 'rest', label: 'Repos', onEnd: null };
+/* Chrono de séance : temps écoulé hors pauses */
+function sessElapsed(s) { if (!s) return 0; const now = s.pausedAt || Date.now(); return Math.max(0, now - s.start - (s.pausedTotal || 0)); }
+function hms(ms) { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(sec).padStart(2, '0'); }
+function tickSession() {
+  const s = DB && DB.draft;
+  const fl = $('#sessfloat');
+  if (!s) { if (fl) fl.classList.remove('on'); return; }
+  const txt = hms(sessElapsed(s));
+  document.querySelectorAll('[data-chrono]').forEach(el => el.textContent = txt);
+  if (fl) { fl.classList.toggle('on', !UI.sessionOpen); fl.classList.toggle('paused', !!s.pausedAt); }
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
@@ -1019,7 +1047,7 @@ function viewHome() {
   const p = P(), pr = p.program;
   let h = '';
   if (!STORAGE_OK) h += `<div class="alert bad"><span class="ic">!</span><div>Ce navigateur bloque le stockage : tes données seront perdues à la fermeture. Héberge l’appli (onglet Profil → Installer) ou exporte régulièrement.</div></div>`;
-  if (DB.draft) h += `<div class="card hl"><h2>Séance en cours</h2><p class="muted small">${esc(DB.draft.name)} · commencée à ${new Date(DB.draft.start).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
+  if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
   if (!pr) {
     h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis l’ajuste à chaque série grâce au RPE.</p>
       <div class="list small">
@@ -1418,7 +1446,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.0</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.1</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -1454,6 +1482,7 @@ function makeSessionEx(pr, wk, ti, sl, p, light) {
   return { ex: sl.ex, role: sl.role, presc: ps, sets, open: true };
 }
 function renderSession() {
+  setTimeout(tickSession, 0);
   const el = $('#session');
   const s = DB.draft;
   if (!s || !UI.sessionOpen) { el.classList.remove('open'); el.innerHTML = ''; return; }
@@ -1461,8 +1490,11 @@ function renderSession() {
   const p = P();
   const tdw = (p.wellness || []).find(x => x.d === todayISO());
   const flag = tdw && hooperFlag(p.wellness, tdw).flag;
-  const mins = Math.floor((Date.now() - s.start) / 60000);
-  el.innerHTML = `<div class="shead"><div class="wrap"><button class="btn sm ghost" data-a="sessionHide">↓ Réduire</button><div style="text-align:center"><b>${esc(s.name)}</b><div class="tiny dim">Semaine ${s.week} · <span id="selapsed">${mins} min</span></div></div><button class="btn sm ghost" data-a="sessionMenu">⋯</button></div></div>
+  const work = s.exercises.reduce((a, e) => a + e.sets.filter(x => x.type === 'work').length, 0);
+  const doneN = s.exercises.reduce((a, e) => a + e.sets.filter(x => x.type === 'work' && x.done).length, 0);
+  el.innerHTML = `<div class="shead"><div class="wrap"><button class="btn sm ghost" data-a="sessionHide">↓ Réduire</button><div style="text-align:center"><b>${esc(s.name)}</b><div class="tiny dim">Semaine ${s.week} · ${doneN}/${work} séries</div></div><button class="btn sm ghost" data-a="sessionMenu">⋯</button></div>
+    <div class="wrap schrono"><span class="clock ${s.pausedAt ? 'paused' : ''}" data-chrono>${hms(sessElapsed(s))}</span><button class="btn sm" data-a="sessPause">${s.pausedAt ? '▶ Reprendre' : '⏸ Pause'}</button></div>
+    <div class="prog"><i style="width:${work ? doneN / work * 100 : 0}%"></i></div></div>
     <div class="wrap">
       ${flag && !s.light ? `<div class="alert warn"><span class="ic">!</span><div>Ton check-in indique une récupération moins bonne que d’habitude. <a href="#" data-a="sessionLight">Passer en séance allégée</a> (RPE −1, une série de moins).</div></div>` : ''}
       ${s.light ? '<div class="alert info"><span class="ic">i</span><div>Séance allégée activée.</div></div>' : ''}
@@ -1482,7 +1514,8 @@ function sessionExCard(e, ei, p) {
   e.sets.forEach((st, si) => {
     const label = st.type === 'warm' ? 'É' : ++wn;
     if (ps.plyo || (!loadable && ps.unit)) {
-      rows += `<div class="srow c3 ${st.done ? 'done' : ''}"><span class="n">${label}</span><input inputmode="numeric" value="${st.reps ?? ''}" data-set="${ei}.${si}" data-k="reps" aria-label="${unitLbl}"><button class="ck" data-a="setDone" data-v="${ei}.${si}" aria-label="Valider">✓</button></div>`;
+      const timed = ps.unit === 's' && !st.done;
+      rows += `<div class="srow ${timed ? 'c4' : 'c3'} ${st.done ? 'done' : ''}"><span class="n">${label}</span><input inputmode="numeric" value="${st.reps ?? ''}" data-set="${ei}.${si}" data-k="reps" aria-label="${unitLbl}">${timed ? `<button class="ck go" data-a="workTimer" data-v="${ei}.${si}" aria-label="Lancer le chrono">▶</button>` : ''}<button class="ck" data-a="setDone" data-v="${ei}.${si}" aria-label="Valider">✓</button></div>`;
     } else {
       rows += `<div class="srow ${st.type} ${st.done ? 'done' : ''}"><span class="n">${label}</span>
         ${loadable ? `<input inputmode="decimal" value="${st.kg ?? ''}" placeholder="kg" data-set="${ei}.${si}" data-k="kg" aria-label="Charge">` : '<span class="tiny dim" style="text-align:center">PDC</span>'}
@@ -1492,7 +1525,7 @@ function sessionExCard(e, ei, p) {
         ${st.adj ? `<span class="adj">↻ ajusté d’après ta série précédente (${st.adj > 0 ? '+' : ''}${fmt(st.adj)} kg)</span>` : ''}</div>`;
     }
   });
-  const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow c3 hdr"><span>#</span><span>${unitLbl}</span><span></span></div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? 'kg' : ''}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
+  const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? 'kg' : ''}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
   return `<div class="exc ${allDone ? 'alldone' : ''}"><div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${ROLE_L[e.role]}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps).replace('<br>', ' · ')} · repos ${Math.round(ps.rest / 15) * 15 >= 60 ? Math.floor(ps.rest / 60) + ' min' + (ps.rest % 60 ? ' ' + ps.rest % 60 + ' s' : '') : ps.rest + ' s'}</div>${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}</div>
     <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div><div class="sets">${hdr}${rows}</div></div>`;
 }
@@ -1517,7 +1550,7 @@ function setDone(ei, si) {
 }
 function finishSession() {
   const s = DB.draft;
-  const mins = Math.max(1, Math.round((Date.now() - s.start) / 60000));
+  const mins = Math.max(1, Math.round(sessElapsed(s) / 60000));
   UI.fin = { min: mins, srpe: null };
   openModal(`<h2>Fin de séance</h2><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="finMin" value="${mins}"></label>
     <div class="field"><span>Difficulté globale de la séance (RPE séance, échelle CR-10 de Foster) — à noter ~30 min après</span>
@@ -1552,18 +1585,18 @@ function beep() {
     [0, 0.25, 0.5].forEach(t => { const o = AUDIO.createOscillator(), g = AUDIO.createGain(); o.frequency.value = 880; o.connect(g); g.connect(AUDIO.destination); g.gain.setValueAtTime(0.25, AUDIO.currentTime + t); g.gain.exponentialRampToValueAtTime(0.001, AUDIO.currentTime + t + 0.2); o.start(AUDIO.currentTime + t); o.stop(AUDIO.currentTime + t + 0.21); });
   } catch (e) { /* audio indisponible */ }
 }
-function startTimer(sec) {
+function startTimer(sec, mode, onEnd) {
   try { AUDIO = AUDIO || new (window.AudioContext || window.webkitAudioContext)(); if (AUDIO.state === 'suspended') AUDIO.resume(); } catch (e) { }
+  TIMER.mode = mode || 'rest'; TIMER.label = TIMER.mode === 'work' ? 'Effort' : 'Repos'; TIMER.onEnd = onEnd || null;
   TIMER.total = sec; TIMER.end = Date.now() + sec * 1000;
   $('#timerbar').classList.add('on');
   clearInterval(TIMER.iv); TIMER.iv = setInterval(tickTimer, 250); tickTimer();
 }
-function stopTimer() { clearInterval(TIMER.iv); $('#timerbar').classList.remove('on'); }
+function stopTimer() { clearInterval(TIMER.iv); TIMER.onEnd = null; $('#timerbar').classList.remove('on'); }
 function tickTimer() {
   const left = Math.max(0, Math.round((TIMER.end - Date.now()) / 1000));
-  $('#timerbar').innerHTML = `<div class="in"><div class="box"><span class="t">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</span><div class="bar"><i style="width:${TIMER.total ? (1 - left / TIMER.total) * 100 : 0}%"></i></div><button class="btn sm" data-a="timerAdd" data-v="-15">−15</button><button class="btn sm" data-a="timerAdd" data-v="15">+15</button><button class="btn sm ghost" data-a="timerStop" aria-label="Arrêter">✕</button></div></div>`;
-  const el = $('#selapsed'); if (el && DB.draft) el.textContent = Math.floor((Date.now() - DB.draft.start) / 60000) + ' min';
-  if (left <= 0) { clearInterval(TIMER.iv); beep(); if (DB.settings.vibrate && navigator.vibrate) navigator.vibrate([300, 150, 300]); setTimeout(stopTimer, 2500); }
+  $('#timerbar').innerHTML = `<div class="in"><div class="box ${TIMER.mode}"><span class="lbl">${TIMER.label}</span><span class="t">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</span><div class="bar"><i style="width:${TIMER.total ? (1 - left / TIMER.total) * 100 : 0}%"></i></div><button class="btn sm" data-a="timerAdd" data-v="-15">−15</button><button class="btn sm" data-a="timerAdd" data-v="15">+15</button><button class="btn sm ghost" data-a="timerStop" aria-label="Arrêter">✕</button></div></div>`;
+  if (left <= 0) { clearInterval(TIMER.iv); beep(); if (DB.settings.vibrate && navigator.vibrate) navigator.vibrate([300, 150, 300]); const cb = TIMER.onEnd; TIMER.onEnd = null; if (cb) cb(); else setTimeout(() => { if (!TIMER.onEnd && TIMER.end <= Date.now()) stopTimer(); }, 2500); }
 }
 
 /* ---------- Modales exercice ---------- */
@@ -1745,7 +1778,7 @@ const A = {
     closeModal();
     if (DB.draft) { UI.sessionOpen = true; render(); toast('Une séance est déjà en cours'); return; }
     if (P().program.progress.week > P().program.weeks) { toast('Programme terminé : crée un nouveau programme'); return; }
-    DB.draft = buildSession(+el.dataset.v, false); UI.sessionOpen = true; save(); render(); window.scrollTo(0, 0);
+    DB.draft = buildSession(+el.dataset.v, false); DB.draft.pausedTotal = 0; DB.draft.pausedAt = null; UI.sessionOpen = true; save(); render(); window.scrollTo(0, 0); toast('Chrono lancé — bonne séance !');
   },
   resumeSession: () => { UI.sessionOpen = true; render(); },
   sessionHide: () => { UI.sessionOpen = false; render(); },
@@ -1771,6 +1804,20 @@ const A = {
   swapEx: el => { const s = DB.draft, p = P(), pr = p.program, wk = pr.plan[Math.min(pr.progress.week, pr.weeks) - 1]; const ei = +el.dataset.e; const role = s.exercises[ei].role; s.exercises[ei] = makeSessionEx(pr, wk, s.ti, { ex: el.dataset.v, role }, p, s.light); save(); closeModal(); renderSession(); },
   platesFor: el => { UI.plateKg = el.dataset.v; const r = platesFor(+el.dataset.v, P()); openModal(`<h2>${fmt(+el.dataset.v)} kg</h2><p>Par côté : <b>${r.side.map(fmt).join(' + ') || 'barre seule'}</b>${r.ok ? '' : ` (reste ${fmt(r.rest)} kg)`}</p><button class="btn block" data-a="closeModal">OK</button>`); },
   setDone: el => { const [ei, si] = el.dataset.v.split('.').map(Number); setDone(ei, si); },
+  workTimer: el => {
+    const [ei, si] = el.dataset.v.split('.').map(Number); const st = DB.draft.exercises[ei].sets[si];
+    const sec = st.reps > 0 ? st.reps : (DB.draft.exercises[ei].presc.rMax || 30);
+    let n = 3;
+    const go = () => startTimer(sec, 'work', () => { if (DB.draft && !st.done) setDone(ei, si); });
+    // décompte 3-2-1 pour se mettre en place
+    TIMER.mode = 'work'; TIMER.label = 'Prêt'; TIMER.total = 3; TIMER.end = Date.now() + 3000; TIMER.onEnd = go;
+    $('#timerbar').classList.add('on'); clearInterval(TIMER.iv); TIMER.iv = setInterval(tickTimer, 250); tickTimer();
+  },
+  sessPause: () => {
+    const s = DB.draft; if (!s) return;
+    if (s.pausedAt) { s.pausedTotal = (s.pausedTotal || 0) + (Date.now() - s.pausedAt); s.pausedAt = null; } else s.pausedAt = Date.now();
+    save(); renderSession(); tickSession();
+  },
   finishSession: () => finishSession(),
   finSave: () => finSave(),
   viewSession: el => {
@@ -1868,6 +1915,7 @@ function init() {
   $('#pchip').addEventListener('click', () => A.pchip());
   if (DB.draft) UI.sessionOpen = false;
   render();
+  setInterval(tickSession, 1000); tickSession();
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     fetch('sw.js', { method: 'HEAD' }).then(r => { if (r.ok) navigator.serviceWorker.register('sw.js').catch(() => { }); }).catch(() => { });
   }
