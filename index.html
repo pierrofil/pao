@@ -245,6 +245,11 @@ table.t th{color:var(--tx3);font-weight:600}
 .cday div{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:3px}.cday i{width:7px;height:7px;border-radius:50%}
 .schema{background:var(--s2);border-radius:14px;padding:8px;margin:8px 0;text-align:center}.schema svg{width:100%;max-width:260px;height:auto}
 
+.gear{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 0 8px;cursor:pointer}.gear .chip{font-size:.72rem;padding:2px 8px}.gear .gkg{font-weight:600;color:var(--tx);margin-left:3px}
+.blk{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 5px;margin-right:6px;border-radius:6px;background:var(--s3,#2a2f37);color:var(--tx);font-weight:800;font-size:.72rem;letter-spacing:.02em}.blk.ss{background:var(--acc);color:#0b0d10}
+.sshead b{color:var(--acc)}
+.card>.sshead{border-radius:8px;margin:8px 0 2px;font-weight:500}
+
 </style>
 </head>
 <body>
@@ -3720,7 +3725,7 @@ function viewProg() {
     ${(() => { const ws = weekSlots(pr, wk, ti, p); const hidden = t.slots.filter(x => (x.role === 'plyo' || x.role === 'power') && !x.fixed).length - ws.filter(x => (x.role === 'plyo' || x.role === 'power') && !x.fixed).length;
       const first = pr.plan.find(w => !w.deload && w.plyo > 0);
       return (hidden > 0 && first ? `<div class="tiny dim" style="margin:2px 0 6px">Pliométrie / puissance : à partir de la semaine ${first.w}${pr.periodization === 'blocs' ? ' (phase ' + esc(PHASES[first.phase].l) + ')' : ''}, d’abord à faible intensité.</div>` : '') +
-      ws.map((sl, k) => { const si = sl.si; const ps = prescribe(pr, wk, ti, sl, p); const linked = sl.ss || (k > 0 && ws[k - 1].ss); return `<div class="exline ${linked ? 'sslink' : ''}" data-a="slotMenu" data-t="${ti}" data-s="${si}"><div><div class="role ${sl.role}">${ROLE_L[sl.role]}${linked ? ' · supersérie' : ''}${sl.fixed ? ' · perso' : ''}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${sl.subst ? `<div class="tiny" style="color:var(--c4)">remplace ${esc(EX[sl.subst].n)} (pas dans cette salle)</div>` : ''}${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}</div><div class="rx">${rxText(ps, sl.ex)}</div></div>`; }).join(''); })()}
+      (() => { const BL = blockLabels(ws); return ws.map((sl, k) => { const si = sl.si; const ps = prescribe(pr, wk, ti, sl, p); const bl = BL[k], linked = bl.size > 1; return `${linked && bl.a === k ? ssHead(ws, bl, x => prescribe(pr, wk, ti, x, p).rest) : ''}<div class="exline ${linked ? 'sslink' : ''}" data-a="slotMenu" data-t="${ti}" data-s="${si}"><div><div class="role ${sl.role}">${blockBadge(bl)}${ROLE_L[sl.role]}${linked ? ' · ' + SS_NAME(bl.size).toLowerCase() + ' ' + bl.n : ''}${sl.fixed ? ' · perso' : ''}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${sl.subst ? `<div class="tiny" style="color:var(--c4)">remplace ${esc(EX[sl.subst].n)} (pas dans cette salle)</div>` : ''}${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}</div><div class="rx">${rxText(ps, sl.ex)}</div></div>`; }).join(''); })(); })()}
     <div class="row" style="margin-top:8px"><button class="btn sm" data-a="startSession" data-v="${ti}">Faire cette séance</button><button class="btn sm ghost" data-a="express" data-v="${ti}">⏱ Version express</button></div></div>`).join('');
   const vol = weeklyVolume(pr, p, wi);
   const tgt = g.volumeTarget;
@@ -4037,7 +4042,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.5</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.6</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4086,7 +4091,8 @@ function renderSession() {
   const doneN = s.exercises.reduce((a, e) => a + e.sets.filter(x => x.type === 'work' && x.done).length, 0);
   el.innerHTML = `<div class="shead"><div class="wrap"><button class="btn sm ghost" data-a="sessionHide">↓ Réduire</button><div style="text-align:center"><b>${esc(s.name)}</b><div class="tiny dim">Semaine ${s.week} · ${doneN}/${work} séries</div></div><button class="btn sm ghost" data-a="sessionMenu">⋯</button></div>
     <div class="wrap schrono"><span class="clock ${s.pausedAt ? 'paused' : ''}" data-chrono>${hms(sessElapsed(s))}</span><button class="btn sm" data-a="sessPause">${s.pausedAt ? '▶ Reprendre' : '⏸ Pause'}</button></div>
-    <div class="prog"><i style="width:${work ? doneN / work * 100 : 0}%"></i></div></div>
+    <div class="prog"><i style="width:${work ? doneN / work * 100 : 0}%"></i></div>
+    <div class="wrap">${gearBar(s, p)}</div></div>
     <div class="wrap">
       ${flag && !s.light ? `<div class="alert warn"><span class="ic">!</span><div>Ton check-in indique une récupération moins bonne que d’habitude. <a href="#" data-a="sessionLight">Passer en séance allégée</a> (RPE −1, une série de moins).</div></div>` : ''}
       ${s.light ? '<div class="alert info"><span class="ic">i</span><div>Séance allégée activée.</div></div>' : ''}
@@ -4122,10 +4128,10 @@ function sessionExCard(e, ei, p) {
     }
   });
   const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? li.head : ''}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
-  const exs = DB.draft.exercises, ssl = ssLabel(exs, ei);
+  const exs = DB.draft.exercises, blk = blockLabels(exs)[ei], ssl = blk.size > 1 ? blk.lab : '';
   const lp = lastPerf(e.ex, DB.draft.id);
   const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}) : ${lp.sets.map(x => `${x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${ps.unit === 's' ? ' s' : ''}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
-  return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && ssl.endsWith('1') ? '<div class="sshead">Supersérie : enchaîne les exercices, puis récupère</div>' : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${ssl ? `<span class="chip acc" style="margin-right:6px">${ssl}</span>` : ''}${ROLE_L[e.role]}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex).replace('<br>', ' · ')} · repos ${Math.round(ps.rest / 15) * 15 >= 60 ? Math.floor(ps.rest / 60) + ' min' + (ps.rest % 60 ? ' ' + ps.rest % 60 + ' s' : '') : ps.rest + ' s'}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
+  return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && blk.a === ei ? ssHead(exs, blk, x => x.presc.rest) : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${blockBadge(blk)}${ROLE_L[e.role]}${ssl ? ' · ' + SS_NAME(blk.size).toLowerCase() + ' ' + blk.n : ''}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex).replace('<br>', ' · ')} · repos ${Math.round(ps.rest / 15) * 15 >= 60 ? Math.floor(ps.rest / 60) + ' min' + (ps.rest % 60 ? ' ' + ps.rest % 60 + ' s' : '') : ps.rest + ' s'}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
     <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div><div class="sets">${hdr}${rows}</div></div>`;
 }
 function setDone(ei, si) {
@@ -4152,7 +4158,7 @@ function setDone(ei, si) {
       }
       const exs = s.exercises, [ga, gb] = groupOf(exs, ei);
       if (ga !== gb && ei < gb) {
-        const nx = exs[ei + 1]; stopTimer(); toast(`Enchaîne : ${EX[nx.ex].n}`);
+        const nx = exs[ei + 1]; stopTimer(); toast(`Enchaîne ${blockLabels(exs)[ei + 1].lab} : ${EX[nx.ex].n}`);
         setTimeout(() => { const cards = document.querySelectorAll('#session .exc'); if (cards[ei + 1]) cards[ei + 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
       } else if (ga !== gb) startTimer(Math.max(...exs.slice(ga, gb + 1).map(x => x.presc.rest)));
       else startTimer(e.presc.rest);
@@ -4272,7 +4278,8 @@ function printProgram() {
     h += `<h2 ${wi && wi % 2 === 0 ? 'class="pb"' : ''}>Semaine ${wi + 1} — ${esc(wk.label)}</h2>`;
     pr.templates.forEach((t, ti) => {
       h += `<table><tr><th colspan="4">${esc(t.name)}</th></tr><tr><th>Exercice</th><th>Séries × reps</th><th>RPE</th><th>Charge</th></tr>`;
-      weekSlots(pr, wk, ti, p).forEach(sl => { const ps = prescribe(pr, wk, ti, sl, p); h += `<tr><td>${esc(EX[sl.ex].n)}</td><td>${ps.sets} × ${ps.rMin}${ps.rMax !== ps.rMin ? '-' + ps.rMax : ''}${ps.unit ? ' ' + ps.unit : ''}</td><td>${ps.rpe ? fmt(ps.rpe) : ''}</td><td>${ps.kg ? esc(loadInfo(EX[sl.ex], p).fmt(ps.kg)) : ''}</td></tr>`; });
+      const wsl = weekSlots(pr, wk, ti, p), BL = blockLabels(wsl);
+      wsl.forEach((sl, k) => { const ps = prescribe(pr, wk, ti, sl, p), bl = BL[k]; h += `<tr><td><b>${bl.lab}</b>${bl.size > 1 && bl.a === k ? ` <i>(${SS_NAME(bl.size).toLowerCase()} : ${wsl.slice(bl.a, bl.b + 1).map((x, j) => bl.n + String.fromCharCode(65 + j)).join(' → ')} sans repos)</i>` : ''} ${esc(EX[sl.ex].n)}</td><td>${ps.sets} × ${ps.rMin}${ps.rMax !== ps.rMin ? '-' + ps.rMax : ''}${ps.unit ? ' ' + ps.unit : ''}</td><td>${ps.rpe ? fmt(ps.rpe) : ''}</td><td>${ps.kg ? esc(loadInfo(EX[sl.ex], p).fmt(ps.kg)) : ''}</td></tr>`; });
       h += `</table>`;
     });
   });
@@ -4642,11 +4649,24 @@ function groupOf(exs, ei) {
   while (b < exs.length - 1 && exs[b].ss) b++;
   return [a, b];
 }
-function ssLabel(exs, ei) {
-  const [a, b] = groupOf(exs, ei);
-  if (a === b) return '';
-  let n = 0; for (let i = 0; i < a; i++) { const [x, y] = groupOf(exs, i); if (x !== y && i === x) n++; }
-  return String.fromCharCode(65 + n) + (ei - a + 1);
+/* Numérotation des blocs : 1, 2A/2B (supersérie), 3A/3B/3C (tri-série)… */
+function blockLabels(list) {
+  const out = []; let n = 0, i = 0;
+  while (i < list.length) {
+    let j = i; while (j < list.length - 1 && list[j].ss) j++;
+    n++; const size = j - i + 1;
+    for (let k = i; k <= j; k++) out[k] = { n, size, a: i, b: j, lab: size > 1 ? n + String.fromCharCode(65 + k - i) : String(n) };
+    i = j + 1;
+  }
+  return out;
+}
+function ssLabel(exs, ei) { const b = blockLabels(exs)[ei]; return b && b.size > 1 ? b.lab : ''; }
+const SS_NAME = n => n === 2 ? 'Supersérie' : n === 3 ? 'Tri-série' : 'Circuit';
+function blockBadge(b) { return `<span class="blk ${b.size > 1 ? 'ss' : ''}">${b.lab}</span>`; }
+function ssHead(list, b, restOf) {
+  const labs = list.slice(b.a, b.b + 1).map((x, k) => b.n + String.fromCharCode(65 + k));
+  const rest = restOf ? Math.max(...list.slice(b.a, b.b + 1).map(restOf)) : 0;
+  return `<div class="sshead"><b>${SS_NAME(b.size)} ${b.n}</b> : ${labs.join(' → ')} sans repos${rest ? `, puis ${rest >= 60 ? fmt(Math.round(rest / 6) / 10) + ' min' : rest + ' s'} de récup` : ', puis récupère'}. Répète pour chaque série.</div>`;
 }
 /* Dernière performance sur un exercice */
 function lastPerf(exId, excludeId) {
@@ -5727,6 +5747,48 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('input', e => { const el = e.target; if (el.dataset.sv && UI.sv) { UI.sv[el.dataset.sv] = el.value; if (el.dataset.sv === 'from') stravaModal(); }
   if (el.dataset.ce) { const c = P().cardio.find(x => x.id === UI.cardioEdit); if (c) { const v = num(el.value); if (el.dataset.ce === 'min' && v) c.min = v; if (el.dataset.ce === 'dist') c.dist = v; save(); } } });
+
+/* ================= v1.6 : matériel nécessaire en haut de la séance ================= */
+const GEAR_L = { barre: 'Barre + disques', rack: 'Rack / cage', banc: 'Banc', halteres: 'Haltères', kb: 'Kettlebell', machines: 'Machines', poulie: 'Poulie', traction: 'Barre de traction / dips', elastiques: 'Élastique', box: 'Box / step', medball: 'Médecine-ball', trx: 'TRX / sangles' };
+const GEAR_I = { barre: '🏋', rack: '▥', banc: '▭', halteres: '⚖', kb: '🔔', machines: '⚙', poulie: '⛓', traction: '⊓', elastiques: '〰', box: '▣', medball: '●', trx: '⋎' };
+const RACK_EX = new Set(['squat_barre', 'squat_avant', 'dc_barre', 'dc_incline_b', 'dm_barre', 'push_press', 'good_morning']);
+function exGear(ex, p) {
+  if (!ex || !ex.eq || !ex.eq.length) return [];
+  const have = equipSet(p);
+  const opt = ex.eq.find(o => o.every(i => have.has(i))) || ex.eq[0];
+  const g = opt.slice();
+  if (g.includes('barre') && RACK_EX.has(ex.id)) g.push('rack');
+  return g;
+}
+function sessionGear(s, p) {
+  const m = {}; // clé -> {ex:Set, kg:Set}
+  s.exercises.forEach(e => {
+    const ex = EX[e.ex]; if (!ex) return;
+    exGear(ex, p).forEach(k => {
+      const it = m[k] = m[k] || { ex: [], kg: new Set() };
+      if (!it.ex.includes(ex.n)) it.ex.push(ex.n);
+      if (k === 'halteres' || k === 'kb') {
+        const li = loadInfo(ex, p);
+        if (li.lt === k) e.sets.filter(x => x.type === 'work' && x.kg).forEach(x => it.kg.add((li.n === 2 ? '2×' : '1×') + fmtN(x.kg)));
+      }
+    });
+  });
+  return m;
+}
+function gearBar(s, p) {
+  const m = sessionGear(s, p), keys = Object.keys(GEAR_L).filter(k => m[k]);
+  if (!keys.length) return `<div class="gear"><span class="tiny dim">Matériel : aucun, poids du corps</span></div>`;
+  return `<div class="gear" data-a="gearInfo" title="Détail du matériel"><span class="tiny dim">Matériel</span>${keys.map(k => {
+    const kg = m[k].kg.size ? ' ' + [...m[k].kg].sort((a, b) => parseFloat(a.slice(2)) - parseFloat(b.slice(2))).map(x => x + ' kg').join(', ') : '';
+    return `<span class="chip"><span aria-hidden="true">${GEAR_I[k]}</span> ${GEAR_L[k]}${kg ? `<b class="gkg">${esc(kg)}</b>` : ''}</span>`;
+  }).join('')}</div>`;
+}
+A.gearInfo = () => {
+  const s = DB.draft, p = P(); if (!s) return;
+  const m = sessionGear(s, p), keys = Object.keys(GEAR_L).filter(k => m[k]);
+  openModal(`<h2>Matériel de la séance</h2><div class="list">${keys.map(k => `<div class="it"><div><b>${GEAR_I[k]} ${GEAR_L[k]}</b>${m[k].kg.size ? ` <span class="tiny">(${[...m[k].kg].map(x => x + ' kg').join(', ')})</span>` : ''}<div class="tiny dim">${m[k].ex.map(esc).join(' · ')}</div></div></div>`).join('')}</div>
+    <p class="tiny dim">Charges des séries de travail prévues ; ajuste selon tes sensations (RPE). Le matériel suit ta salle active (Profil).</p><button class="btn primary block" data-a="closeModal">OK</button>`);
+};
 
 </script>
 </body>
