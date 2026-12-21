@@ -90,7 +90,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--acc);flex:none}
 .exline .nm{font-weight:600}
 .exline .rx{color:var(--tx2);font-size:.84rem;text-align:right;white-space:nowrap}
 .role{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3)}
-.role.main{color:var(--acc)}.role.plyo,.role.power{color:var(--c2)}
+.role.main,.role.main2{color:var(--acc)}.role.plyo,.role.power{color:var(--c2)}
 .days7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .day{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;min-height:74px}
 .day.today{border-color:var(--acc)}
@@ -222,6 +222,10 @@ table.t th{color:var(--tx3);font-weight:600}
 .wlap{display:block;width:100%;max-width:360px;margin:14px auto 0;padding:22px;border-radius:20px;border:2px solid var(--acc);background:var(--acc-dim);color:var(--acc);font-size:1.3rem;font-weight:800;cursor:pointer}
 .wlap b{font-size:1.8rem;margin-left:8px}
 .wlap[disabled]{opacity:.4}
+
+.phasebar{position:relative;display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.phasebar i{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;background:var(--tx);border-radius:2px}
+.unit{font-size:.75rem;color:var(--c4);margin-top:3px}
 
 </style>
 </head>
@@ -2580,13 +2584,20 @@ const EX_RAW = [
   ['fente_arr', 'Fente arrière', 'uni_jambe', 'comp', 'halteres', 'quad,fess', 'isch', '', 1, 'us', ['Grand pas en arrière, genou arrière près du sol', 'Poids sur la jambe avant', 'Version santé : se tenir à un support'], ['bulgare', 'step_up']],
   ['fente_marchee', 'Fentes marchées', 'uni_jambe', 'comp', 'halteres', 'quad,fess', 'isch', '', 1, 'u', ['Pas long, buste droit', 'Genou arrière effleure le sol', 'Pousser avec la jambe avant'], ['fente_arr', 'bulgare']],
   ['step_up', 'Step-up sur box', 'uni_jambe', 'comp', 'halteres', 'quad,fess', '', 'box|banc', 1, 'us', ['Tout le pied sur la box', 'Monter avec la jambe du haut, pas en poussant avec celle du bas', 'Redescendre en contrôle'], ['fente_arr', 'bulgare']],
+  ['split_squat', 'Fente statique (split squat)', 'uni_jambe', 'comp', 'halteres', 'quad,fess', 'isch', '', 1, 'us', ['Pieds décalés, largeur de hanches', 'Descendre verticalement, genou arrière vers le sol', 'Pousser dans le pied avant'], ['bulgare', 'fente_arr']],
+  ['fente_avant', 'Fente avant', 'uni_jambe', 'comp', 'halteres', 'quad,fess', 'isch', '', 1, 'u', ['Grand pas devant, freiner avec la jambe avant', 'Genou avant dans l’axe du pied', 'Repousser pour revenir'], ['fente_arr', 'split_squat']],
+  ['fente_lat', 'Fente latérale', 'uni_jambe', 'comp', 'halteres', 'quad,fess', '', '', 1, 'us', ['Grand pas sur le côté, fesses vers l’arrière', 'Jambe opposée tendue, pieds à plat', 'Repousser pour revenir au centre'], ['fente_arr']],
+  ['step_down', 'Step-down (descente sur une jambe)', 'uni_jambe', 'comp', 'halteres', 'quad,fess', '', 'box|banc', 1, 'us', ['Debout sur la box, une jambe dans le vide', 'Descendre lentement (3 s) jusqu’à effleurer le sol du talon', 'Genou dans l’axe, bassin horizontal'], ['step_up', 'split_squat']],
+  ['squat_uni_box', 'Squat unipodal sur box', 'uni_jambe', 'comp', 'poids', 'quad,fess', 'tronc', 'box|banc', 2, 'u', ['Assis sur une box à hauteur de genou', 'Se lever sur une jambe sans élan', 'Redescendre en contrôle'], ['bulgare', 'step_up']],
+  ['presse_uni', 'Presse à cuisses unilatérale', 'uni_jambe', 'comp', 'machine', 'quad,fess', 'isch', 'machines', 1, 'us', ['Un pied au centre du plateau', 'Bassin plaqué, genou dans l’axe', 'Ne pas verrouiller en haut'], ['presse', 'bulgare']],
   ['pistol', 'Pistol squat assisté', 'uni_jambe', 'comp', 'poids', 'quad,fess', 'tronc', '', 3, 'u', ['Se tenir à un support ou un TRX', 'Descendre lentement sur une jambe', 'Talon au sol'], ['bulgare', 'step_up']],
   // ---- Charnière de hanche
   ['sdt', 'Soulevé de terre', 'hinge', 'comp', 'barre', 'fess,isch', 'dos,quad,tronc', 'barre', 1, '', ['Barre au-dessus du milieu du pied', 'Dos neutre, épaules au-dessus de la barre', 'Pousser le sol, barre collée aux jambes'], ['sdt_roumain', 'sdt_roumain_h', 'hip_thrust']],
   ['sdt_roumain', 'Soulevé de terre roumain (barre)', 'hinge', 'comp', 'barre', 'isch,fess', 'dos', 'barre', 1, '', ['Genoux légèrement fléchis et fixes', 'Hanches vers l’arrière, dos neutre', 'Descendre jusqu’à bien sentir les ischios'], ['sdt_roumain_h', 'good_morning', 'sdt']],
   ['sdt_roumain_h', 'Soulevé de terre roumain (haltères)', 'hinge', 'comp', 'halteres', 'isch,fess', 'dos', 'halteres|kb', 1, 's', ['Haltères le long des cuisses', 'Hanches vers l’arrière, dos neutre', 'Remonter en serrant les fessiers'], ['sdt_roumain', 'sdt_uni']],
-  ['sdt_uni', 'Soulevé de terre roumain unilatéral', 'hinge', 'comp', 'halteres', 'isch,fess', 'tronc', 'halteres|kb', 2, 'u', ['Bassin parallèle au sol', 'Jambe libre alignée avec le buste', 'Une main sur un support si besoin'], ['sdt_roumain_h', 'pont_uni']],
+  ['sdt_uni', 'Soulevé de terre roumain unilatéral', 'hinge', 'comp', 'halteres', 'isch,fess', 'tronc', 'halteres|kb', 1, 'u', ['Bassin parallèle au sol', 'Jambe libre alignée avec le buste', 'Une main sur un support si besoin'], ['sdt_roumain_h', 'pont_uni']],
   ['hip_thrust', 'Hip thrust (barre)', 'hinge', 'comp', 'barre', 'fess', 'isch', 'barre+banc', 1, '', ['Haut du dos sur le banc, menton rentré', 'Pousser dans les talons', 'Serrer les fessiers en haut sans cambrer'], ['pont_fessier', 'sdt_roumain']],
+  ['hip_thrust_uni', 'Hip thrust unilatéral', 'hinge', 'comp', 'halteres', 'fess', 'isch', 'banc', 1, 'u', ['Haut du dos sur le banc, une jambe repliée', 'Pousser dans le talon d’appui', 'Bassin horizontal en haut'], ['pont_uni', 'hip_thrust']],
   ['pont_fessier', 'Pont fessier au sol', 'hinge', 'comp', 'poids', 'fess', 'isch', '', 1, 's', ['Pieds proches des fesses', 'Monter le bassin en serrant les fessiers', 'Ne pas cambrer en haut'], ['hip_thrust', 'pont_uni']],
   ['pont_uni', 'Pont fessier unilatéral', 'hinge', 'comp', 'poids', 'fess', 'isch', '', 1, 'us', ['Une jambe tendue ou genou vers la poitrine', 'Bassin bien horizontal', 'Pause 1 s en haut'], ['pont_fessier']],
   ['good_morning', 'Good morning', 'hinge', 'comp', 'barre', 'isch,fess', 'dos', 'barre', 2, '', ['Barre sur les trapèzes', 'Hanches vers l’arrière, dos neutre', 'Charge légère, amplitude contrôlée'], ['sdt_roumain']],
@@ -2596,6 +2607,12 @@ const EX_RAW = [
   ['nordic', 'Nordic hamstring curl', 'leg_curl', 'iso', 'poids', 'isch', '', '', 2, '', ['Chevilles bloquées (partenaire ou support)', 'Descendre le plus lentement possible', 'Mains prêtes à amortir'], ['leg_curl']],
   ['leg_ext', 'Leg extension', 'quad_iso', 'iso', 'machine', 'quad', '', 'machines', 1, 's', ['Genou aligné avec l’axe de la machine', 'Pause 1 s jambes tendues'], ['step_up', 'squat_pdc']],
   ['mollets', 'Mollets debout', 'mollets', 'iso', 'poids', 'mol', '', '', 1, 's', ['Monter le plus haut possible, pause 1 s', 'Talons sous la marche si possible', 'Tenir un haltère pour charger'], ['mollets_machine']],
+  ['mollet_uni', 'Mollets debout unipodal', 'mollets', 'iso', 'halteres', 'mol', '', '', 1, 'us', ['Sur une marche, une main au mur', 'Monter haut, pause 1 s', 'Descendre lentement talon sous la marche'], ['mollets']],
+  ['mollet_assis', 'Mollets assis (soléaire)', 'mollets', 'iso', 'machine', 'mol', '', 'machines|halteres', 1, 's', ['Genoux fléchis à 90° (cible le soléaire)', 'Amplitude complète, pause en haut'], ['mollet_uni']],
+  ['tibial', 'Relevés de pointes (tibial antérieur)', 'mollets', 'iso', 'poids', 'mol', '', '', 1, 's', ['Dos au mur, talons à 30 cm du mur', 'Relever les pointes de pied le plus haut possible', 'Redescendre lentement'], ['mollets']],
+  ['flex_hanche', 'Flexion de hanche unilatérale (poulie ou élastique)', 'hip_flex', 'iso', 'machine', 'quad', 'tronc', 'poulie|elastiques', 1, 'us', ['Attache à la cheville, debout en appui', 'Monter le genou vers la poitrine', 'Buste droit, sans élan'], ['releves']],
+  ['marche_lat', 'Marche latérale à l’élastique (moyen fessier)', 'abd', 'iso', 'elastique', 'fess', '', 'elastiques', 1, 's', ['Élastique au-dessus des genoux ou aux chevilles', 'Demi-squat, pas latéraux sans relâcher la tension', 'Pieds parallèles'], ['abd_couche']],
+  ['abd_couche', 'Abduction de hanche couché sur le côté', 'abd', 'iso', 'poids', 'fess', '', '', 1, 'us', ['Allongé sur le côté, jambe du dessus tendue', 'Monter la jambe légèrement en arrière', 'Bassin immobile'], ['marche_lat']],
   ['mollets_machine', 'Mollets à la machine / presse', 'mollets', 'iso', 'machine', 'mol', '', 'machines', 1, 's', ['Amplitude complète', 'Pause en bas et en haut'], ['mollets']],
   // ---- Poussée horizontale
   ['dc_barre', 'Développé couché (barre)', 'push_h', 'comp', 'barre', 'pec', 'tri,epa', 'barre+banc', 1, '', ['Omoplates serrées, pieds ancrés', 'Barre vers le bas des pectoraux', 'Coudes à ~45° du buste'], ['dc_halteres', 'chest_press', 'pompes']],
@@ -2606,6 +2623,7 @@ const EX_RAW = [
   ['pompes_inclinees', 'Pompes mains surélevées (banc ou mur)', 'push_h', 'comp', 'poids', 'pec', 'tri', '', 1, 's', ['Plus les mains sont hautes, plus c’est facile', 'Corps gainé', 'Coudes à ~45°'], ['pompes']],
   ['chest_press', 'Chest press (machine)', 'push_h', 'comp', 'machine', 'pec', 'tri,epa', 'machines', 1, 's', ['Poignées à hauteur de poitrine', 'Dos plaqué', 'Ne pas verrouiller les coudes'], ['dc_halteres']],
   ['dips', 'Dips', 'push_h', 'comp', 'poids', 'pec,tri', 'epa', 'traction', 2, '', ['Épaules basses, buste légèrement penché', 'Descendre jusqu’à ~90° aux coudes', 'Version assistée si besoin'], ['dc_barre', 'pompes']],
+  ['dc_uni', 'Développé couché unilatéral (haltère)', 'push_h', 'comp', 'halteres', 'pec', 'tri,tronc', 'halteres+banc', 2, 'u', ['Un haltère, l’autre main sur la hanche', 'Le corps ne doit pas tourner', 'Omoplates serrées'], ['dc_halteres']],
   ['ecarte_poulie', 'Écarté à la poulie', 'pec_iso', 'iso', 'machine', 'pec', 'epa', 'poulie', 1, 's', ['Coudes légèrement fléchis et fixes', 'Rapprocher les mains devant la poitrine'], ['pompes']],
   // ---- Poussée verticale
   ['dm_barre', 'Développé militaire debout (barre)', 'push_v', 'comp', 'barre', 'epa', 'tri,tronc', 'barre', 1, '', ['Fessiers et abdos serrés', 'La barre passe près du visage', 'Finir bras tendus, tête sous la barre'], ['dm_halteres', 'landmine']],
@@ -2617,17 +2635,20 @@ const EX_RAW = [
   ['elev_lat', 'Élévations latérales', 'epa_iso', 'iso', 'halteres', 'epa', '', 'halteres|poulie|elastiques', 1, 's', ['Monter jusqu’à hauteur d’épaules', 'Coudes légèrement fléchis', 'Pas d’élan'], ['face_pull']],
   ['face_pull', 'Face pull', 'arr_epa', 'iso', 'machine', 'epa', 'dos', 'poulie|elastiques', 1, 's', ['Tirer vers le front, coudes hauts', 'Rotation externe en fin de mouvement'], ['oiseau']],
   ['ytw', 'Y-T-W allongé sur le ventre', 'arr_epa', 'iso', 'poids', 'epa', 'dos', '', 1, 's', ['Front au sol, pouces vers le ciel', 'Décoller les bras en Y, puis T, puis W', 'Omoplates serrées, sans cambrer'], ['face_pull']],
+  ['rot_ext', 'Rotation externe d’épaule (élastique)', 'arr_epa', 'iso', 'elastique', 'epa', '', 'elastiques|poulie|halteres', 1, 'us', ['Coude au corps, serviette roulée sous le bras', 'Tourner l’avant-bras vers l’extérieur', 'Lentement, sans hausser l’épaule'], ['face_pull']],
   ['oiseau', 'Oiseau (élévations buste penché)', 'arr_epa', 'iso', 'halteres', 'epa', 'dos', 'halteres', 1, 's', ['Buste penché, dos neutre', 'Écarter les bras sans élan'], ['face_pull']],
   // ---- Tirage vertical
   ['tractions', 'Tractions', 'pull_v', 'comp', 'poids', 'dos', 'bic', 'traction', 2, '', ['Partir bras tendus, épaules engagées', 'Monter la poitrine vers la barre', 'Descente contrôlée'], ['tractions_assist', 'tirage_vert']],
   ['tractions_assist', 'Tractions assistées (élastique ou machine)', 'pull_v', 'comp', 'poids', 'dos', 'bic', 'traction+elastiques|machines', 1, 's', ['Élastique sous les pieds ou les genoux', 'Monter la poitrine vers la barre', 'Réduire l’assistance au fil des semaines'], ['tirage_vert', 'tractions']],
   ['tirage_vert', 'Tirage vertical (poulie)', 'pull_v', 'comp', 'machine', 'dos', 'bic', 'poulie', 1, 's', ['Tirer la barre vers le haut de la poitrine', 'Buste légèrement en arrière', 'Coudes vers les hanches'], ['tractions_assist', 'tractions']],
   ['tirage_vert_uni', 'Tirage vertical unilatéral', 'pull_v', 'comp', 'machine', 'dos', 'bic', 'poulie', 1, 'us', ['Coude vers la hanche', 'Pas de rotation du buste'], ['tirage_vert']],
+  ['pullover', 'Pull-over bras tendus (poulie haute)', 'pull_v', 'iso', 'machine', 'dos', 'tri,tronc', 'poulie|elastiques', 1, 's', ['Bras presque tendus, buste penché', 'Ramener la barre vers les cuisses', 'Gainage, sans cambrer'], ['tirage_vert']],
   ['tirage_elast', 'Tirage vertical à l’élastique', 'pull_v', 'comp', 'elastique', 'dos', 'bic', 'elastiques', 1, 's', ['Élastique accroché en hauteur', 'Coudes vers les hanches', 'Omoplates vers le bas'], ['tirage_vert']],
   // ---- Tirage horizontal
   ['rowing_barre', 'Rowing barre buste penché', 'pull_h', 'comp', 'barre', 'dos', 'bic,tronc', 'barre', 2, '', ['Buste penché ~45°, dos neutre', 'Tirer la barre vers le nombril', 'Omoplates serrées en fin de mouvement'], ['rowing_h_uni', 'tirage_horiz']],
   ['rowing_h_uni', 'Rowing haltère unilatéral', 'pull_h', 'comp', 'halteres', 'dos', 'bic', 'halteres', 1, 'us', ['Main et genou en appui sur le banc', 'Tirer le coude vers la hanche', 'Ne pas tourner le buste'], ['rowing_barre', 'tirage_horiz']],
   ['tirage_horiz', 'Tirage horizontal (poulie)', 'pull_h', 'comp', 'machine', 'dos', 'bic', 'poulie', 1, 's', ['Buste droit', 'Tirer vers le bas du sternum', 'Omoplates serrées'], ['rowing_h_uni']],
+  ['tirage_horiz_uni', 'Tirage horizontal unilatéral (poulie)', 'pull_h', 'comp', 'machine', 'dos', 'bic,tronc', 'poulie', 1, 'us', ['Debout en fente ou assis', 'Tirer le coude vers la hanche', 'Laisser l’omoplate avancer en fin de retour'], ['rowing_h_uni']],
   ['rowing_machine', 'Rowing machine (appui poitrine)', 'pull_h', 'comp', 'machine', 'dos', 'bic', 'machines', 1, 's', ['Poitrine contre l’appui', 'Coudes le long du corps'], ['tirage_horiz']],
   ['rowing_inverse', 'Rowing inversé (TRX ou barre basse)', 'pull_h', 'comp', 'poids', 'dos', 'bic,tronc', 'trx|barre', 1, 's', ['Corps gainé, une ligne', 'Poitrine vers les poignées', 'Plus le corps est vertical, plus c’est facile'], ['rowing_h_uni']],
   ['rowing_table', 'Rowing inversé sous une table solide', 'pull_h', 'comp', 'poids', 'dos', 'bic', '', 1, '', ['Allongé sous une table stable, mains au bord', 'Corps gainé, tirer la poitrine vers la table', 'Vérifier que la table ne peut pas basculer'], ['rowing_inverse']],
@@ -2649,12 +2670,14 @@ const EX_RAW = [
   ['pallof', 'Pallof press (anti-rotation)', 'tronc', 'core', 'machine', 'tronc', '', 'poulie|elastiques', 1, 'us', ['Debout de profil face à la poulie', 'Pousser les mains devant soi sans laisser le buste tourner'], ['planche_lat']],
   ['releves', 'Relevés de jambes suspendu', 'tronc', 'core', 'poids', 'tronc', '', 'traction', 2, '', ['Pas de balancement', 'Enrouler le bassin en fin de mouvement'], ['dead_bug']],
   ['ab_rollout', 'Rollout abdominal (barre ou TRX)', 'tronc', 'core', 'poids', 'tronc', '', 'barre|trx', 2, '', ['Bassin rentré, dos neutre', 'Aller aussi loin que le dos reste neutre'], ['planche']],
+  ['copenhague', 'Gainage Copenhague (adducteurs)', 'tronc', 'core', 'poids', 'tronc', '', 'banc', 2, 'ust', ['Planche latérale, jambe du dessus posée sur le banc', 'Version facile : genou sur le banc', 'Bassin haut, corps aligné'], ['planche_lat']],
   ['farmer', 'Farmer walk (marche chargée)', 'carry', 'core', 'halteres', 'tronc', 'epa,fess', 'halteres|kb', 1, 'st', ['Épaules basses, buste droit', 'Pas courts et réguliers'], ['suitcase']],
   ['suitcase', 'Suitcase carry (une main)', 'carry', 'core', 'halteres', 'tronc', '', 'halteres|kb', 1, 'ust', ['Charge d’un seul côté', 'Rester parfaitement droit'], ['farmer']],
   // ---- Pliométrie
   ['pogo', 'Pogo jumps (sauts de cheville)', 'plyo', 'plyo', 'poids', 'mol', '', '', 1, 'c', ['Genoux presque tendus, rebond sur l’avant-pied', 'Contact au sol très court'], ['squat_jump']],
   ['squat_jump', 'Squat jump', 'plyo', 'plyo', 'poids', 'quad,fess', '', '', 1, 'c', ['Descente rapide à mi-squat', 'Sauter le plus haut possible', 'Atterrir souple, genoux dans l’axe'], ['cmj']],
   ['cmj', 'Saut en contre-mouvement (CMJ)', 'plyo', 'plyo', 'poids', 'quad,fess', '', '', 1, 'c', ['Descente rapide puis saut maximal', 'Bras actifs', 'Atterrissage stable'], ['squat_jump']],
+  ['recep_uni', 'Saut et réception sur une jambe (stabilisée)', 'plyo', 'plyo', 'poids', 'quad,fess', '', '', 1, 'uc', ['Petit saut en avant sur 2 pieds', 'Réception sur 1 pied, genou souple dans l’axe', 'Tenir 2 s immobile'], ['cmj']],
   ['box_jump', 'Box jump', 'plyo', 'plyo', 'poids', 'quad,fess', '', 'box', 1, 'c', ['Atterrir en quart de squat', 'Redescendre en marchant, pas en sautant'], ['squat_jump']],
   ['broad_jump', 'Saut en longueur sans élan', 'plyo', 'plyo', 'poids', 'quad,fess', '', '', 1, 'c', ['Bras qui lancent le saut', 'Atterrir et tenir 2 s'], ['cmj']],
   ['skater', 'Bonds latéraux (skater)', 'plyo', 'plyo', 'poids', 'fess,quad', '', '', 2, 'uc', ['Bondir latéralement d’une jambe sur l’autre', 'Stabiliser 1 s à chaque réception'], ['broad_jump']],
@@ -2684,6 +2707,9 @@ const CHAIR_NORMS = {
 };
 const CHAIR_CRIT = { F: { '60': 15, '65': 15, '70': 14, '75': 13, '80': 12, '85': 11, '90': 9 }, M: { '60': 17, '65': 16, '70': 15, '75': 14, '80': 13, '85': 11, '90': 9 } };
 
+/* Nombre d’haltères / kettlebells utilisés (la charge saisie = poids d’UN haltère). Par défaut 2. */
+const IMPL_ONE = new Set(['squat_goblet', 'fente_lat', 'sdt_uni', 'hip_thrust_uni', 'mollet_uni', 'dc_uni', 'dm_uni', 'rowing_h_uni', 'ext_tri_h', 'suitcase', 'swing']);
+
 const EX = {};
 EX_RAW.forEach(r => {
   const [id, n, p, t, load, m, s, eq, lvl, fl, cues, alt] = r;
@@ -2701,7 +2727,7 @@ const PATTERN_LABEL = {
   quad_iso: 'Quadriceps (isolation)', mollets: 'Mollets', push_h: 'Poussée horizontale', pec_iso: 'Pectoraux (isolation)',
   push_v: 'Poussée verticale', epa_iso: 'Épaules (isolation)', arr_epa: 'Arrière d’épaule', pull_v: 'Tirage vertical',
   pull_h: 'Tirage horizontal', biceps: 'Biceps', triceps: 'Triceps', tronc: 'Tronc / gainage', carry: 'Portés',
-  plyo: 'Pliométrie', power: 'Puissance', equilibre: 'Équilibre',
+  plyo: 'Pliométrie', power: 'Puissance', equilibre: 'Équilibre', hip_flex: 'Fléchisseurs de hanche', abd: 'Abducteurs / moyen fessier',
 };
 
 /* Listes de préférence par emplacement de séance */
@@ -2711,8 +2737,26 @@ const SLOTS = {
   hingeA: ['sdt', 'sdt_roumain_h', 'hyperext', 'pont_fessier'],
   hingeB: ['sdt_roumain', 'sdt_roumain_h', 'sdt_uni', 'pont_uni'],
   hingeC: ['hip_thrust', 'pont_fessier', 'pont_uni'],
-  uniA: ['bulgare', 'fente_arr', 'step_up', 'fente_marchee'],
+  uniA: ['bulgare', 'split_squat', 'fente_arr', 'step_up', 'fente_marchee'],
   uniB: ['fente_arr', 'step_up', 'fente_marchee', 'bulgare'],
+  uniC: ['step_up', 'presse_uni', 'fente_avant', 'split_squat'],
+  uniSpA: ['bulgare', 'split_squat', 'fente_arr', 'step_up'],
+  uniSpB: ['step_up', 'fente_arr', 'fente_avant', 'split_squat'],
+  uniSpC: ['presse_uni', 'step_down', 'squat_uni_box', 'fente_lat', 'fente_avant'],
+  hingeUni: ['sdt_uni', 'hip_thrust_uni', 'pont_uni'],
+  hingeUni2: ['hip_thrust_uni', 'sdt_uni', 'pont_uni'],
+  hingeSp: ['sdt', 'hip_thrust', 'sdt_roumain', 'sdt_roumain_h', 'pont_fessier'],
+  squatSp: ['squat_barre', 'presse', 'hack', 'squat_goblet', 'squat_pdc'],
+  calfUni: ['mollet_uni', 'mollets'],
+  calfSol: ['mollet_assis', 'mollet_uni'],
+  tibial: ['tibial'],
+  hipFlex: ['flex_hanche', 'releves', 'dead_bug'],
+  abd: ['marche_lat', 'abd_couche'],
+  copen: ['copenhague', 'planche_lat', 'pallof'],
+  rotExt: ['rot_ext', 'face_pull'],
+  pullover: ['pullover', 'tirage_vert'],
+  pullHUni: ['rowing_h_uni', 'tirage_horiz_uni', 'rowing_inverse', 'rowing_elast', 'rowing_table'],
+  pushVUni: ['dm_uni', 'landmine', 'dm_halteres', 'pike'],
   pushHA: ['dc_barre', 'dc_halteres', 'chest_press', 'pompes', 'pompes_inclinees'],
   pushHB: ['dc_incline_h', 'dc_incline_b', 'dc_halteres', 'pompes', 'pompes_inclinees'],
   pushVA: ['dm_barre', 'dm_halteres', 'shoulder_press_m', 'landmine', 'pike', 'pompes_inclinees'],
@@ -2735,10 +2779,10 @@ const SLOTS = {
   lcurl: ['leg_curl', 'nordic', 'pont_uni'],
   qiso: ['leg_ext', 'step_up', 'squat_pdc'],
   calf: ['mollets', 'mollets_machine'],
-  plyoL: ['box_jump', 'squat_jump', 'cmj', 'broad_jump', 'pogo'],
-  plyoL2: ['broad_jump', 'skater', 'pogo', 'squat_jump'],
-  plyoRun: ['pogo', 'skater', 'bounds', 'saut_uni', 'squat_jump'],
-  plyoRun2: ['skater', 'saut_uni', 'bounds', 'pogo', 'broad_jump'],
+  plyoL: ['squat_jump', 'cmj', 'box_jump', 'broad_jump', 'drop_jump'],
+  plyoL2: ['pogo', 'recep_uni', 'broad_jump', 'skater', 'saut_uni'],
+  plyoRun: ['pogo', 'squat_jump', 'skater', 'bounds', 'saut_uni', 'drop_jump'],
+  plyoRun2: ['recep_uni', 'cmj', 'broad_jump', 'skater', 'saut_uni', 'bounds'],
   powerU: ['mb_chest', 'pompes_expl', 'push_press', 'mb_slam'],
   powerT: ['hang_clean', 'power_clean', 'swing', 'jump_squat', 'mb_slam'],
   powerSenior: ['assis_debout_rapide'],
@@ -2747,9 +2791,9 @@ const SLOTS = {
 
 /* Séances types : [emplacement, rôle] */
 const SPLITS = {
-  FB_A: { name: 'Full body A', slots: [['plyoL', 'plyo'], ['powerT', 'power'], ['squatA', 'main'], ['pushHA', 'main'], ['pullVA', 'sec'], ['hingeB', 'sec'], ['uniA', 'acc'], ['coreA', 'core'], ['bic', 'acc']] },
+  FB_A: { name: 'Full body A', slots: [['plyoL', 'plyo'], ['powerT', 'power'], ['squatA', 'main'], ['pushHA', 'main'], ['pullVA', 'sec'], ['hingeB', 'sec'], ['uniA', 'sec'], ['coreA', 'core'], ['bic', 'acc']] },
   FB_B: { name: 'Full body B', slots: [['plyoL2', 'plyo'], ['powerU', 'power'], ['hingeA', 'main'], ['pushVA', 'main'], ['pullHA', 'sec'], ['uniB', 'sec'], ['pushHB', 'acc'], ['coreB', 'core'], ['tri', 'acc']] },
-  FB_C: { name: 'Full body C', slots: [['plyoL', 'plyo'], ['powerT', 'power'], ['squatB', 'main'], ['pushHB', 'main'], ['pullVB', 'sec'], ['hingeC', 'sec'], ['pullHB', 'acc'], ['carry', 'core'], ['latr', 'acc']] },
+  FB_C: { name: 'Full body C', slots: [['plyoL', 'plyo'], ['powerT', 'power'], ['squatB', 'main'], ['pushHB', 'main'], ['pullVB', 'sec'], ['uniC', 'sec'], ['hingeUni2', 'acc'], ['pullHB', 'acc'], ['carry', 'core'], ['latr', 'acc']] },
   U1: { name: 'Haut du corps 1', slots: [['powerU', 'power'], ['pushHA', 'main'], ['pullHA', 'main'], ['pushVA', 'sec'], ['pullVB', 'sec'], ['latr', 'acc'], ['bic', 'acc'], ['tri', 'acc']] },
   L1: { name: 'Bas du corps 1', slots: [['plyoL', 'plyo'], ['powerT', 'power'], ['squatA', 'main'], ['hingeB', 'sec'], ['uniA', 'sec'], ['lcurl', 'acc'], ['calf', 'acc'], ['coreA', 'core']] },
   U2: { name: 'Haut du corps 2', slots: [['powerU', 'power'], ['pushVA', 'main'], ['pullVA', 'main'], ['pushHB', 'sec'], ['pullHB', 'sec'], ['rear', 'acc'], ['bic2', 'acc'], ['tri2', 'acc']] },
@@ -2769,21 +2813,21 @@ const SPLITS = {
 const GOALS = {
   hypertrophie: {
     label: 'Hypertrophie', desc: 'Prendre du muscle', src: ['acsm2026', 'acsm2009', 'schoenfeld2017', 'schoenfeld2021'],
-    main: { hi: 12, lo: 6, rpe: [7, 9], sets: 3, rest: 150 },
+    main: { hi: 15, lo: 6, rpe: [7, 9], sets: 3, rest: 150 },
     dup: [{ k: 'Lourd', r: [6, 8], rpe: 8, rest: 180 }, { k: 'Modéré', r: [8, 12], rpe: 8, rest: 120 }, { k: 'Léger', r: [12, 15], rpe: 8.5, rest: 90 }],
     blocks: { acc: { r: [10, 15], rpe: 7.5, sets: 1 }, int: { r: [6, 10], rpe: 8, sets: 0 }, real: { r: [6, 8], rpe: 8.5, sets: 0 } },
     acc: { r: [10, 15], rpe: 8.5, sets: 3, rest: 75 }, volumeTarget: [10, 20],
   },
   force: {
     label: 'Force', desc: 'Soulever plus lourd', src: ['acsm2026', 'schoenfeld2021', 'acsm2009'],
-    main: { hi: 6, lo: 3, rpe: [7, 9], sets: 4, rest: 210 },
+    main: { hi: 10, lo: 3, rpe: [7, 9], sets: 4, rest: 210 },
     dup: [{ k: 'Lourd', r: [2, 4], rpe: 8.5, rest: 240 }, { k: 'Modéré', r: [4, 6], rpe: 8, rest: 180 }, { k: 'Volume', r: [6, 8], rpe: 7.5, rest: 150 }],
     blocks: { acc: { r: [6, 8], rpe: 7.5, sets: 1 }, int: { r: [3, 5], rpe: 8, sets: 0 }, real: { r: [1, 3], rpe: 8.5, sets: -1 } },
     acc: { r: [8, 12], rpe: 8, sets: 2, rest: 90 },
   },
   puissance: {
     label: 'Puissance / vitesse', desc: 'Explosivité, détente, vitesse', src: ['acsm2026', 'acsm2009', 'potach', 'devillarreal'],
-    main: { hi: 6, lo: 3, rpe: [7, 8.5], sets: 3, rest: 180 },
+    main: { hi: 10, lo: 3, rpe: [7, 8.5], sets: 3, rest: 180 },
     dup: [{ k: 'Force', r: [3, 5], rpe: 8, rest: 180 }, { k: 'Vitesse', r: [3, 3], rpe: 6, rest: 150, speed: true }, { k: 'Mixte', r: [4, 6], rpe: 7.5, rest: 150 }],
     blocks: { acc: { r: [6, 8], rpe: 7.5, sets: 0 }, int: { r: [3, 5], rpe: 8, sets: 0 }, real: { r: [3, 3], rpe: 6, sets: 0, speed: true } },
     acc: { r: [8, 12], rpe: 7.5, sets: 2, rest: 75 }, plyo: true, power: true,
@@ -2804,7 +2848,7 @@ const GOALS = {
   },
   sport: {
     label: 'Prépa sport d’endurance', desc: 'Course, natation, triathlon : force lourde + pliométrie, volume réduit', src: ['ronnestad2014', 'acsm2026', 'schumann2022', 'wilson2012'],
-    main: { hi: 6, lo: 4, rpe: [7, 8.5], sets: 3, rest: 180 },
+    main: { hi: 10, lo: 4, rpe: [7, 8.5], sets: 3, rest: 180 },
     dup: [{ k: 'Lourd', r: [3, 5], rpe: 8, rest: 180 }, { k: 'Explosif', r: [3, 3], rpe: 6, rest: 150, speed: true }, { k: 'Modéré', r: [6, 8], rpe: 7.5, rest: 120 }],
     blocks: { acc: { r: [8, 10], rpe: 7, sets: 0 }, int: { r: [4, 6], rpe: 8, sets: 0 }, real: { r: [3, 5], rpe: 8, sets: -1 } },
     acc: { r: [8, 12], rpe: 7, sets: 2, rest: 60 }, plyo: true, run: true,
@@ -2818,6 +2862,35 @@ const GOALS = {
   },
 };
 
+/* Intensité des exercices de pliométrie (1 faible · 2 modérée · 3 élevée), d’après Potach & Chu (NSCA) */
+const PLYO_INT = { pogo: 1, squat_jump: 1, cmj: 1, recep_uni: 1, box_jump: 2, broad_jump: 2, skater: 2, saut_uni: 3, bounds: 3, drop_jump: 3 };
+
+/* Phases de la périodisation par blocs (séquence : volume → force → puissance).
+   r : reps de l’exercice principal ; plyo / power : intensité max autorisée (0 = pas encore) */
+const PHASES = {
+  aa: { l: 'Adaptation anatomique', r: [12, 15], rpe: [6.5, 7.5], sets: 0, rest: 75, plyo: 0, power: 0 },
+  hyp: { l: 'Hypertrophie', r: [8, 12], rpe: [7.5, 8.5], sets: 1, rest: 120, plyo: 0, power: 0 },
+  hypf: { l: 'Hypertrophie fonctionnelle', r: [5, 8], rpe: [7.5, 8.5], sets: 0, rest: 150, plyo: 0, power: 0 },
+  force: { l: 'Force', r: [3, 5], rpe: [8, 9], sets: 0, rest: 210, plyo: 1, power: 1 },
+  fv: { l: 'Force-vitesse', r: [2, 4], rpe: [7.5, 8.5], sets: -1, rest: 180, plyo: 3, power: 2 },
+  vit: { l: 'Vitesse / puissance', r: [3, 3], rpe: [6, 6], sets: 0, rest: 150, plyo: 3, power: 3, speed: true },
+  pic: { l: 'Pic de force', r: [1, 3], rpe: [8.5, 9], sets: -1, rest: 240, plyo: 1, power: 1 },
+  end: { l: 'Force-endurance', r: [15, 20], rpe: [7.5, 8.5], sets: 0, rest: 60, plyo: 0, power: 0 },
+  end2: { l: 'Endurance musculaire', r: [20, 25], rpe: [8, 8.5], sets: 0, rest: 45, plyo: 0, power: 0 },
+  renfo: { l: 'Renforcement', r: [10, 12], rpe: [6, 7], sets: 0, rest: 90, plyo: 0, power: 0 },
+  fonc: { l: 'Force fonctionnelle', r: [8, 10], rpe: [6.5, 7], sets: 0, rest: 120, plyo: 0, power: 1 },
+};
+const PHASE_SEQ = {
+  sport: [['hyp', .25], ['hypf', .25], ['force', .25], ['fv', .25]],
+  force: [['hyp', .3], ['hypf', .25], ['force', .3], ['pic', .15]],
+  puissance: [['hyp', .2], ['hypf', .2], ['force', .3], ['fv', .3]],
+  hypertrophie: [['aa', .2], ['hyp', .5], ['hypf', .3]],
+  recompo: [['aa', .2], ['hyp', .5], ['hypf', .3]],
+  endurance: [['aa', .35], ['end', .35], ['end2', .3]],
+  sante: [['aa', .4], ['renfo', .35], ['fonc', .25]],
+};
+const SPORTS = { course: 'Course à pied', velo: 'Vélo', natation: 'Natation' };
+
 const LEVELS = { 1: 'Débutant (< 6 mois)', 2: 'Intermédiaire', 3: 'Avancé' };
 const PUBLICS = {
   standard: 'Sportif / adulte en bonne santé',
@@ -2827,7 +2900,7 @@ const PUBLICS = {
 const PERIODS = {
   lineaire: { label: 'Linéaire', desc: 'Les reps baissent et l’intensité monte de semaine en semaine, puis décharge.' },
   ondulatoire: { label: 'Ondulatoire (DUP)', desc: 'Chaque séance de la semaine a sa zone : lourd, modéré, léger/vitesse.' },
-  blocs: { label: 'Par blocs', desc: 'Accumulation (volume) → intensification (lourd) → réalisation (pic). 6 semaines minimum.' },
+  blocs: { label: 'Par phases (recommandé)', desc: 'Une qualité après l’autre : volume puis force puis puissance. La pliométrie arrive après la phase de volume.' },
 };
 
 /* Mobilité : doses selon l'ACSM (tenues statiques 10-30 s, 30-60 s chez les seniors) */
@@ -2872,6 +2945,10 @@ const SOURCES = {
   foster2001: 'Foster C et al. (2001). A new approach to monitoring exercise training. J Strength Cond Res 15(1):109-115. — Haddad M et al. (2017). Session-RPE method for training load monitoring. Front Neurosci 11:612.',
   hooper1995: 'Hooper SL, Mackinnon LT (1995). Monitoring overtraining in athletes. Sports Med 20(5):321-327.',
   silbernagel2007: 'Silbernagel KG et al. (2007). Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy. Am J Sports Med 35(6):897-906.',
+  bompa2022: 'Bompa TO, Buzzichelli C (2022). Periodization of Strength Training for Sports, 4e éd. Human Kinetics : phases adaptation anatomique → hypertrophie → force maximale → conversion (puissance ou endurance musculaire) → maintien.',
+  haff2016: 'Haff GG, Triplett NT (dir.) (2016). Essentials of Strength Training and Conditioning, 4e éd. (NSCA) : modèle linéaire hypertrophie/endurance (10-20 reps) → force de base (4-8) → force/puissance (2-5) → pic (1-3).',
+  suchomel2018: 'Suchomel TJ, Nimphius S, Bellon CR, Stone MH (2018). The importance of muscular strength: training considerations. Sports Med 48(4):765-785 — les athlètes moins forts développent d’abord la force avant de mettre l’accent sur la puissance.',
+  ronnestad2010: 'Rønnestad BR, Hansen EA, Raastad T (2010). Effect of heavy strength training on thigh muscle cross-sectional area, performance determinants, and performance in well-trained cyclists. Eur J Appl Physiol 108(5):965-975 — demi-squat, presse à une jambe, flexion de hanche à une jambe, mollets ; 3 × 4-10 RM, 2 fois/semaine.',
   iversen2021: 'Iversen VM, Norum M, Schoenfeld BJ, Fimland MS (2021). No time to lift? Designing time-efficient training programs for strength and hypertrophy: a narrative review. Sports Med 51(10):2079-2095.',
   rikli1999: 'Jones CJ, Rikli RE, Beam WC (1999). A 30-s chair-stand test as a measure of lower body strength in community-residing older adults. Res Q Exerc Sport 70(2):113-119. — Normes : Rikli RE, Jones CJ, Senior Fitness Test Manual (2001/2013) ; seuils d’autonomie : Rikli & Jones (2013).',
   tug: 'Shumway-Cook A, Brauer S, Woollacott M (2000). Predicting the probability for falls in community-dwelling older adults using the Timed Up & Go Test. Phys Ther 80(9):896-903 (seuil 13,5 s). — CDC STEADI : risque de chute accru à partir de 12 s.',
@@ -2920,6 +2997,16 @@ function loadType(ex, profile) {
   if (ex.load === 'halteres' && !set.has('halteres') && !set.has('kb')) return 'poids';
   if (ex.load === 'kb' && !set.has('kb')) return 'poids';
   return ex.load;
+}
+/* Unité de charge d’un exercice : charge saisie = poids d’un haltère, d’une kettlebell, total barre comprise, ou machine */
+function implCount(ex) { return ex.custom ? (ex.impl || 2) : (IMPL_ONE.has(ex.id) ? 1 : 2); }
+function loadInfo(ex, profile) {
+  const lt = loadType(ex, profile);
+  if (lt === 'halteres') { const n = implCount(ex); return { lt, n, head: n === 2 ? 'kg ×2' : 'kg ×1', long: n === 2 ? 'Charge = poids d’UN haltère (tu en tiens 2)' : 'Charge = poids de l’haltère (1 seul)', fmt: kg => n === 2 ? `2 × ${fmtN(kg)} kg` : `1 × ${fmtN(kg)} kg` }; }
+  if (lt === 'kb') { const n = implCount(ex); return { lt, n, head: n === 2 ? 'KB ×2' : 'KB', long: n === 2 ? 'Charge = poids d’UNE kettlebell (tu en tiens 2)' : 'Charge = poids de la kettlebell', fmt: kg => n === 2 ? `2 KB × ${fmtN(kg)} kg` : `KB ${fmtN(kg)} kg` }; }
+  if (lt === 'barre') return { lt, n: 1, head: 'kg total', long: 'Charge totale, barre comprise', fmt: kg => `${fmtN(kg)} kg` };
+  if (lt === 'machine') return { lt, n: 1, head: 'kg', long: 'Charge affichée sur la machine ou la poulie', fmt: kg => `${fmtN(kg)} kg` };
+  return { lt, n: 0, head: '', long: '', fmt: kg => `${fmtN(kg)} kg` };
 }
 function isLoadable(ex, profile) {
   const lt = loadType(ex, profile);
@@ -2973,9 +3060,22 @@ function pickExercise(slotKey, profile, opts, used) {
 }
 
 /* ---------- Choix de la répartition ---------- */
+/* Séances des sports d’endurance : unilatéral en exercice principal (Rønnestad 2010 : presse à une jambe,
+   flexion de hanche à une jambe, mollets à côté du demi-squat), accessoires selon les sports pratiqués */
+function sportTemplates(o) {
+  const sp = o.sports && o.sports.length ? o.sports : ['course'];
+  const run = sp.includes('course'), bike = sp.includes('velo'), swim = sp.includes('natation');
+  // ordre pensé pour les superséries : chaque exercice lourd est suivi d’un exercice léger fait pendant sa récup
+  const A = { key: 'SP_A', name: 'Force bas du corps', slots: [['plyoRun', 'plyo'], ['squatSp', 'main'], [run ? 'calfUni' : 'calfSol', 'acc'], ['uniSpA', 'main2'], [run ? 'copen' : 'coreB', 'core'], ['hingeUni', 'sec'], ['pullHUni', 'sec']] };
+  const B = { key: 'SP_B', name: 'Chaîne postérieure & unilatéral', slots: [['plyoRun2', 'plyo'], ['hingeSp', 'main'], [run ? 'tibial' : 'calfUni', 'acc'], ['uniSpB', 'main2'], [run || bike ? 'hipFlex' : 'abd', 'acc'], ['pullVA', 'sec'], ['coreA', 'core']] };
+  const C = { key: 'SP_C', name: 'Unilatéral & haut du corps', slots: [['plyoRun', 'plyo'], ['uniSpC', 'main2'], ['abd', 'acc'], ['pullVA', 'main'], ['carry', 'core'], ['pushVUni', 'sec'], ['hingeUni2', 'sec']] };
+  if (swim) { A.slots.push(['rotExt', 'acc']); B.slots.splice(6, 0, ['pullover', 'acc']); C.slots.push(['rotExt', 'acc']); }
+  return [A, B, C].slice(0, Math.min(3, Math.max(1, o.days)));
+}
+
 function chooseSplit(o) {
   const fbSeq = ['FB_A', 'FB_B', 'FB_C', 'FB_A', 'FB_B', 'FB_C'];
-  const fullBody = o.days <= 3 || o.public !== 'standard' || o.goal === 'sport' || o.goal === 'sante' || (o.level === 1 && o.days <= 4);
+  const fullBody = o.days <= 3 || o.public !== 'standard' || o.goal === 'sante' || (o.level === 1 && o.days <= 4);
   if (fullBody) return fbSeq.slice(0, o.days);
   if (o.days === 4) return ['U1', 'L1', 'U2', 'L2'];
   if (o.days === 5) return ['U1', 'L1', 'PUSH', 'PULL', 'LEGS'];
@@ -2993,20 +3093,22 @@ function slotMinutes(slot, presc) {
 
 /* ---------- Durée d’une séance type ---------- */
 function templateMinutes(prog, ti, profile, wk) {
-  const t = prog.templates[ti];
-  return 8 + t.slots.reduce((sum, sl, i) => {
-    const ps = prescribe(prog, wk || prog.plan[0], ti, sl, profile);
+  wk = wk || prog.plan[0];
+  const slots = weekSlots(prog, wk, ti, profile);
+  return 8 + slots.reduce((sum, sl, i) => {
+    const ps = prescribe(prog, wk, ti, sl, profile);
     let m = slotMinutes(sl, ps);
-    if (sl.ss && t.slots[i + 1]) m -= ps.sets * (ps.rest / 60) * 0.85; // supersérie : on enchaîne sans récupérer
+    if (sl.ss && slots[i + 1]) m -= ps.sets * (ps.rest / 60) * 0.85; // supersérie : on enchaîne sans récupérer
     return sum + m;
   }, 0);
 }
-function pairSupersets(t) {
+function pairSupersets(t, fill) {
   // relie deux à deux les secondaires consécutifs, puis accessoires/gainage consécutifs (Iversen 2021 : les superséries réduisent le temps à volume égal)
   for (let i = 0; i < t.slots.length - 1; i++) {
     const a = t.slots[i], b = t.slots[i + 1];
     const light = r => r === 'acc' || r === 'core';
-    const ok = (a.role === 'sec' && b.role === 'sec') || (light(a.role) && light(b.role));
+    const heavy = r => r === 'main' || r === 'main2' || r === 'sec';
+    const ok = (a.role === 'sec' && b.role === 'sec') || (light(a.role) && light(b.role)) || (fill && heavy(a.role) && light(b.role));
     if (ok && !a.ss && !(i > 0 && t.slots[i - 1].ss)) { a.ss = true; i++; }
   }
 }
@@ -3016,22 +3118,22 @@ function generateProgram(profile, o) {
   const goal = GOALS[o.goal];
   const wantPlyo = (goal.plyo || o.plyo) && o.public !== 'sante';
   const wantPower = goal.power && o.public === 'standard';
-  const keys = chooseSplit(o);
+  const defs = goal.run && o.public === 'standard' ? sportTemplates(o) : chooseSplit(o).map(k => ({ key: k, name: SPLITS[k].name, slots: SPLITS[k].slots }));
   const prog = {
     id: uid(), createdAt: todayISO(), goal: o.goal, level: o.level, public: o.public, days: o.days,
     weekdays: o.weekdays || [], duration: o.duration, periodization: o.periodization,
     weeks: o.weeks, deloadEvery: o.deloadEvery, plyo: wantPlyo, cardio: o.cardio || {}, mobility: o.mobility || [],
-    templates: [], progress: { week: 1, idx: 0 },
+    templates: [], progress: { week: 1, idx: 0 }, engine: 2, sports: o.sports || [],
   };
-  keys.forEach((k, ti) => {
-    const def = SPLITS[k];
+  defs.forEach((def, ti) => {
+    const k = def.key;
     const used = new Set();
     const slots = [];
     def.slots.forEach(([slotKey, role]) => {
       if (role === 'plyo') {
         if (!wantPlyo && o.public !== 'senior') return;
         if (o.public === 'senior') { if (used.has('assis_debout_rapide') || slots.some(s => s.ex === 'assis_debout_rapide')) return; const id = pickExercise('powerSenior', profile, o, used); if (id) { used.add(id); slots.push({ ex: id, role: 'power', slot: 'powerSenior' }); } return; }
-        const key = goal.run ? (slotKey === 'plyoL2' ? 'plyoRun2' : 'plyoRun') : slotKey;
+        const key = goal.run && !slotKey.startsWith('plyoRun') ? (slotKey === 'plyoL2' ? 'plyoRun2' : 'plyoRun') : slotKey;
         const id = pickExercise(key, profile, o, used); if (id) { used.add(id); slots.push({ ex: id, role: 'plyo', slot: key }); }
         return;
       }
@@ -3039,24 +3141,27 @@ function generateProgram(profile, o) {
       const id = pickExercise(slotKey, profile, o, used);
       if (id) { used.add(id); slots.push({ ex: id, role, slot: slotKey }); }
     });
-    if (o.public === 'senior' && (k.startsWith('FB') || k.startsWith('L'))) {
+    if (o.public === 'senior' && (k.startsWith('FB') || k.startsWith('L') || k.startsWith('SP'))) {
       const id = pickExercise('bal', profile, o, used); if (id) { used.add(id); slots.push({ ex: id, role: 'bal', slot: 'bal' }); }
     }
     const tpl = { key: k, name: def.name, slots };
-    if (o.supersets) pairSupersets(tpl);
+    if (o.supersets || (goal.run && o.supersets !== false)) pairSupersets(tpl, !!goal.run);
     prog.templates.push(tpl);
   });
   prog.plan = buildPlan(prog);
-  // ajustement à la durée de séance (on retire d’abord les accessoires, en partant de la fin)
+  // ajustement à la durée de séance : on retire d’abord les accessoires (en gardant l’unilatéral le plus longtemps)
+  const refWeeks = repWeeks(prog);
   prog.templates.forEach((t, ti) => {
-    const order = ['acc', 'bal', 'core', 'sec', 'power', 'plyo'].filter(r => !(goal.plyo && (r === 'plyo' || r === 'power')));
-    const total = () => templateMinutes(prog, ti, profile);
+    const order = ['acc', 'bal', 'core', 'sec', 'power', 'plyo'].filter(r => !(goal.plyo && r === 'plyo'));
+    const total = () => Math.max(...refWeeks.map(w => templateMinutes(prog, ti, profile, w)));
     let guard = 0;
     while (total() > o.duration && guard++ < 20) {
       let removed = false;
       for (const r of order) {
-        const idx = t.slots.map(s => s.role).lastIndexOf(r);
-        if (idx >= 0 && !(r === 'sec' && t.slots.filter(s => s.role === 'sec').length <= 1)) { if (idx > 0 && t.slots[idx - 1].ss) t.slots[idx - 1].ss = false; t.slots.splice(idx, 1); removed = true; break; }
+        const cand = t.slots.map((s, i) => s.role === r ? i : -1).filter(i => i >= 0);
+        const nonUni = cand.filter(i => !EX[t.slots[i].ex].uni);
+        const idx = nonUni.length ? nonUni[nonUni.length - 1] : cand.length ? cand[cand.length - 1] : -1;
+        if (idx >= 0 && !(r === 'sec' && t.slots.filter(s => s.role === 'sec').length <= 1)) { if (idx > 0 && t.slots[idx - 1].ss) t.slots[idx - 1].ss = !!t.slots[idx].ss && false; t.slots.splice(idx, 1); removed = true; break; }
       }
       if (!removed) break;
     }
@@ -3065,52 +3170,107 @@ function generateProgram(profile, o) {
   return prog;
 }
 
-/* ---------- Plan des semaines ---------- */
+/* ---------- Plan des semaines ----------
+   Par phases : séquence volume → force → puissance (Bompa 2022 ; Haff & Triplett 2016), une décharge entre deux phases.
+   Linéaire et ondulatoire : progression sur tout le programme ; la pliométrie n’arrive qu’après le premier tiers
+   (force avant puissance : Suchomel 2018), d’abord à faible intensité. */
+function plyoFromT(t) { return t < 1 / 3 ? 0 : t < 0.55 ? 1 : t < 0.8 ? 2 : 3; }
 function buildPlan(prog) {
   const W = prog.weeks, M = prog.deloadEvery || 0, plan = [];
-  if (prog.periodization === 'blocs' && W >= 6) {
-    const realW = Math.max(1, Math.round(W * 0.2));
-    const rest = W - realW - 2;
-    const accW = Math.ceil(rest / 2), intW = rest - accW;
-    const seq = [];
-    for (let i = 0; i < accW; i++) seq.push({ block: 'acc', i, n: accW });
-    seq.push({ block: 'acc', deload: true });
-    for (let i = 0; i < intW; i++) seq.push({ block: 'int', i, n: intW });
-    seq.push({ block: 'int', deload: true });
-    for (let i = 0; i < realW; i++) seq.push({ block: 'real', i, n: realW });
-    const names = { acc: 'Accumulation', int: 'Intensification', real: 'Réalisation' };
-    seq.forEach((s, k) => plan.push({
-      w: k + 1, block: s.block, deload: !!s.deload,
-      t: s.deload ? 0 : (s.n > 1 ? s.i / (s.n - 1) : 0.5),
-      label: s.deload ? 'Décharge' : `${names[s.block]} · sem. ${s.i + 1}/${s.n}`,
-    }));
+  if (prog.periodization === 'blocs') {
+    let seq = (PHASE_SEQ[prog.goal] || PHASE_SEQ.hypertrophie).map(x => x.slice());
+    if (prog.level === 1 && ['sport', 'force', 'puissance'].includes(prog.goal)) seq.unshift(['aa', 0.2]);
+    const D0 = M ? Math.floor(W / M) : 0;
+    let L = W - D0;
+    while (seq.length > 2 && L < seq.length * 2) seq.shift();
+    while (seq.length > 1 && L < seq.length) seq.shift();
+    const tot = seq.reduce((a, x) => a + x[1], 0);
+    const raw = seq.map(x => x[1] / tot * L);
+    const n = raw.map(x => Math.max(1, Math.floor(x)));
+    let left = L - n.reduce((a, b) => a + b, 0);
+    const order = raw.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]);
+    for (let k = 0; left > 0; k = (k + 1) % order.length, left--) n[order[k][1]]++;
+    while (left < 0) { const i = n.indexOf(Math.max(...n)); n[i]--; left++; }
+    // décharge dès que (deloadEvery − 1) semaines de charge se sont enchaînées, y compris au milieu d’une phase
+    let since = 0;
+    const totalLoad = n.reduce((a, b) => a + b, 0); let done = 0;
+    seq.forEach(([key], pi) => {
+      const ph = PHASES[key];
+      for (let i = 0; i < n[pi]; i++) {
+        const half = n[pi] > 1 ? i >= n[pi] / 2 : true;
+        const pl = (key === 'fv' || key === 'vit') ? (half ? 3 : 2) : ph.plyo;
+        plan.push({ w: plan.length + 1, phase: key, deload: false, t: n[pi] > 1 ? i / (n[pi] - 1) : 0.5, plyo: pl, power: ph.power, label: `${ph.l} · sem. ${i + 1}/${n[pi]}` });
+        since++; done++;
+        if (M && since >= M - 1 && done < totalLoad) { plan.push({ w: plan.length + 1, phase: key, deload: true, t: 0, plyo: pl, power: ph.power, label: 'Décharge' }); since = 0; }
+      }
+    });
+    while (plan.length > W) { const i = plan.map(x => x.deload).lastIndexOf(true); plan.splice(i >= 0 ? i : plan.length - 1, 1); }
+    while (plan.length < W) { const lastW = plan[plan.length - 1]; plan.push(Object.assign({}, lastW, { deload: false, t: 1, label: PHASES[lastW.phase].l + ' · sem. +' })); }
+    plan.forEach((x, i) => x.w = i + 1);
     return plan;
   }
+  const loadingIdx = [];
+  for (let w = 1; w <= W; w++) { const pos = M ? (w - 1) % M : 1; if (!(M && pos === M - 1)) loadingIdx.push(w); }
+  const L = loadingIdx.length;
+  let k = 0, last = 0;
   for (let w = 1; w <= W; w++) {
-    const pos = M ? (w - 1) % M : w - 1;
+    const pos = M ? (w - 1) % M : 1;
     const deload = !!M && pos === M - 1;
-    const L = M ? M - 1 : W;
-    const t = L > 1 ? Math.min(1, pos / (L - 1)) : 0.5;
-    const meso = M ? Math.floor((w - 1) / M) + 1 : 1;
-    plan.push({ w, deload, t: deload ? 0 : t, label: deload ? 'Décharge' : (M ? `Cycle ${meso} · sem. ${pos + 1}/${L}` : `Semaine ${w}`) });
+    let t;
+    if (deload) t = last; else { t = L > 1 ? k / (L - 1) : 0.5; k++; last = t; }
+    const pl = plyoFromT(t);
+    plan.push({ w, deload, t: deload ? 0 : t, tt: t, plyo: pl, power: pl, label: deload ? 'Décharge' : `Semaine ${w}` });
   }
   return plan;
 }
+/* Semaines représentatives (une par phase / par niveau de plio) pour estimer la durée des séances */
+function repWeeks(prog) {
+  const seen = new Set(), out = [];
+  prog.plan.forEach(w => { if (w.deload) return; const k = (w.phase || '') + '|' + w.plyo; if (!seen.has(k)) { seen.add(k); out.push(w); } });
+  return out.length ? out : [prog.plan[0]];
+}
+/* Exercices réellement faits une semaine donnée : la plio et la puissance n’apparaissent qu’à partir de la bonne phase,
+   et l’exercice de plio monte en intensité avec la phase (faible → modérée → élevée) */
+function weekSlots(prog, wk, ti, profile) {
+  const t = prog.templates[ti]; if (!t) return [];
+  const opts = { level: prog.level, public: prog.public };
+  const cap = Math.min(wk.plyo == null ? 3 : wk.plyo, prog.level === 1 ? 2 : 3);
+  return t.slots.map((sl, si) => Object.assign({}, sl, { si })).filter(sl => {
+    if (sl.fixed) return true;
+    if (sl.role === 'plyo') return cap > 0;
+    if (sl.role === 'power') return (wk.power == null ? 1 : wk.power) > 0;
+    return true;
+  }).map(sl => {
+    if (sl.role !== 'plyo' || sl.fixed || sl.locked) return sl;
+    const list = SLOTS[sl.slot] || [sl.ex];
+    let best = null;
+    list.forEach(id => {
+      if (!allowedEx(id, profile, opts, new Set())) return;
+      const it = PLYO_INT[id] || 1;
+      if (it <= cap && (!best || it > (PLYO_INT[best] || 1))) best = id;
+    });
+    return best ? Object.assign(sl, { ex: best }) : sl;
+  });
+}
+function phaseTag(wk) { return wk.phase ? PHASES[wk.phase].l : ''; }
 
 /* ---------- Prescription d’un emplacement ---------- */
 function mainZone(prog, wk, ti) {
   const g = GOALS[prog.goal];
-  if (prog.periodization === 'blocs' && wk.block) {
-    const b = g.blocks[wk.block];
-    return { r: b.r, rpe: b.rpe + wk.t * 0.5, sets: g.main.sets + (b.sets || 0), rest: g.main.rest, speed: b.speed, tag: '' };
+  if (prog.periodization === 'blocs' && wk.phase) {
+    const ph = PHASES[wk.phase];
+    return { r: ph.r, rpe: ph.rpe[0] + (ph.rpe[1] - ph.rpe[0]) * wk.t, sets: Math.max(2, g.main.sets + ph.sets), rest: ph.rest, speed: ph.speed, tag: ph.l };
   }
   if (prog.periodization === 'ondulatoire') {
-    const d = g.dup[ti % g.dup.length];
+    let d = g.dup[ti % g.dup.length];
+    if (d.speed && (wk.plyo == null ? 3 : wk.plyo) < 2) d = { k: 'Modéré', r: [6, 8], rpe: 7.5, rest: 120 };
     return { r: d.r, rpe: d.rpe + (wk.t - 0.5), sets: g.main.sets, rest: d.rest, speed: d.speed, tag: d.k };
   }
-  const target = Math.round(g.main.hi + (g.main.lo - g.main.hi) * wk.t);
+  const target = Math.round(g.main.hi + (g.main.lo - g.main.hi) * (wk.tt != null ? wk.tt : wk.t));
   const spread = g.main.hi >= 10 ? 2 : 1;
-  return { r: [target, Math.min(g.main.hi, target + spread)], rpe: g.main.rpe[0] + (g.main.rpe[1] - g.main.rpe[0]) * wk.t, sets: g.main.sets, rest: g.main.rest, tag: '' };
+  const tl = wk.tt != null ? wk.tt : wk.t;
+  const tag = target >= 8 ? 'Volume' : target >= 5 ? 'Force de base' : (wk.plyo >= 2 ? 'Force-vitesse' : 'Force');
+  return { r: [target, Math.min(g.main.hi, target + spread)], rpe: g.main.rpe[0] + (g.main.rpe[1] - g.main.rpe[0]) * tl, sets: g.main.sets, rest: target >= 8 ? Math.min(g.main.rest, 150) : g.main.rest, tag };
 }
 
 function prescribe(prog, wk, ti, slot, profile, light) {
@@ -3127,6 +3287,9 @@ function prescribe(prog, wk, ti, slot, profile, light) {
     if (p.plyo) p.rpe = null;
   } else if (slot.role === 'main') {
     p = { sets: z.sets, rMin: z.r[0], rMax: z.r[1], rpe: z.rpe, rest: z.rest, speed: z.speed, tag: z.tag };
+  } else if (slot.role === 'main2') {
+    // principal unilatéral : même zone, sans vitesse ; récup plus courte car on alterne les jambes
+    p = z.speed ? { sets: 3, rMin: 4, rMax: 6, rpe: 7.5, rest: 120, tag: z.tag } : { sets: Math.max(2, z.sets - 1), rMin: Math.max(z.r[0], 4), rMax: Math.max(z.r[1], 6), rpe: z.rpe, rest: Math.min(z.rest, 150), tag: z.tag };
   } else if (slot.role === 'sec') {
     const add = z.r[1] >= 15 ? 0 : 2;
     p = { sets: Math.max(2, z.sets - 1), rMin: z.r[0] + add, rMax: z.r[1] + add, rpe: z.rpe - 0.5, rest: Math.max(60, z.rest - 60), tag: z.tag };
@@ -3142,19 +3305,19 @@ function prescribe(prog, wk, ti, slot, profile, light) {
     const plyoCount = prog.templates[ti] ? prog.templates[ti].slots.filter(s => s.role === 'plyo').length || 1 : 1;
     const per = slot.ex === 'pogo' ? 10 : 5;
     const sets = clamp(Math.round(budget[0] / per / plyoCount), 3, 6);
-    p = { sets, rMin: per, rMax: per, unit: 'contacts', rpe: null, rest: 120, plyo: true };
+    p = { sets, rMin: per, rMax: per, unit: 'contacts', rpe: null, rest: 60, plyo: true }; // récup 1:5 à 1:10 (NSCA)
   } else if (slot.role === 'power') {
     const reps = ex.load === 'medball' ? 5 : 3;
     p = { sets: Math.min(5, Math.floor(24 / reps)), rMin: reps, rMax: reps, rpe: 7, rest: 150, power: true };
     if (slot.ex === 'assis_debout_rapide') p = { sets: 3, rMin: 5, rMax: 8, rpe: 5, rest: 90, power: true };
   }
   // niveau
-  if (!slot.fixed && level === 1 && (slot.role === 'main' || slot.role === 'sec')) { p.sets = Math.max(2, p.sets - 1); if (p.rpe) p.rpe -= 0.5; }
+  if (!slot.fixed && level === 1 && (slot.role === 'main' || slot.role === 'main2' || slot.role === 'sec')) { p.sets = Math.max(2, p.sets - 1); if (p.rpe) p.rpe -= 0.5; }
   // public santé / senior : plafonds (Fragala 2019 : l’échec n’apporte rien de plus)
   if (careful && !slot.fixed) { p.sets = Math.min(p.sets, 3); if (p.rpe) p.rpe = Math.min(p.rpe, rpeCap); p.rest = Math.max(p.rest, 90); }
   if (prog.public === 'senior' && p.rpe && wk.w <= 2 && slot.role !== 'power') p.rpe = Math.min(p.rpe, 5.5);
   // décharge (Rogerson 2024 : volume réduit, fréquence conservée)
-  if (wk.deload) { p.sets = Math.max(slot.role === 'main' ? 2 : 1, Math.round(p.sets * 0.6)); if (p.rpe) p.rpe = Math.max(5, p.rpe - 2); p.rMax = p.rMin; }
+  if (wk.deload) { p.sets = Math.max(slot.role === 'main' || slot.role === 'main2' ? 2 : 1, Math.round(p.sets * 0.6)); if (p.rpe) p.rpe = Math.max(5, p.rpe - 2); p.rMax = p.rMin; }
   // séance allégée (bien-être bas)
   if (light) { p.sets = Math.max(1, p.sets - 1); if (p.rpe) p.rpe = Math.max(5, p.rpe - 1); }
   if (p.rpe) p.rpe = clamp(round05(p.rpe), 5, 9.5);
@@ -3165,17 +3328,17 @@ function prescribe(prog, wk, ti, slot, profile, light) {
     const one = currentE1(profile, slot.ex);
     if (p.speed) {
       if (one) { p.kg = roundLoad(one * 0.6, ex, profile); }
-      p.sets = Math.min(6, Math.floor(24 / p.rMin)); p.note = 'Vitesse max (≈ 60 % 1RM), arrêter si la vitesse chute';
+      p.sets = Math.min(6, Math.floor(24 / p.rMin)); p.rest = 90; p.note = 'Vitesse max (≈ 60 % 1RM), arrêter si la vitesse chute';
     } else if (slot.ex === 'jump_squat') {
       const sq = currentE1(profile, 'squat_barre');
       if (sq) p.kg = roundLoad(sq * 0.3 / 2, ex, profile);
-      p.note = 'Charge légère (≈ 30 % du 1RM squat, en 2 haltères)';
+      p.note = 'Charge légère : au total ≈ 30 % du 1RM squat, répartie sur 2 haltères';
     } else if (one && !p.plyo) {
       p.kg = roundLoad(loadFor(one, p.rTarget, p.rpe), ex, profile);
     }
     if (!p.kg && !p.note) p.note = p.rpe ? `Trouve une charge à RPE ${fmtN(p.rpe)} — l’appli calibrera ensuite` : '';
   } else if (!p.unit && !p.power) {
-    p.note = 'Poids du corps : progresse en reps puis en variante plus difficile';
+    p.note = loadType(ex, profile) === 'elastique' ? 'Élastique : progresse en reps, puis passe à un élastique plus résistant' : 'Poids du corps : progresse en reps puis en variante plus difficile';
   }
   if (p.power && !p.note) p.note = 'Intention de vitesse maximale à chaque rep';
   return p;
@@ -3249,7 +3412,7 @@ function updateE1FromSession(profile, session) {
 function weeklyVolume(prog, profile, weekIdx) {
   const vol = {}; Object.keys(MUSCLES).forEach(k => vol[k] = 0);
   const wk = prog.plan[weekIdx || 0];
-  prog.templates.forEach((t, ti) => t.slots.forEach(sl => {
+  prog.templates.forEach((t, ti) => weekSlots(prog, wk, ti, profile).forEach(sl => {
     if (sl.role === 'plyo' || sl.role === 'power' || sl.role === 'bal') return;
     const p = prescribe(prog, wk, ti, sl, profile);
     const ex = EX[sl.ex];
@@ -3313,7 +3476,7 @@ function stallCheck(profile) {
   return out;
 }
 
-if (typeof module !== 'undefined') module.exports = { repFactor, e1rm, loadFor, generateProgram, buildPlan, prescribe, warmupSets, platesFor, autoregNext, updateE1FromSession, weeklyVolume, hooperFlag, painLevel, weeklyLoads, roundLoad, stallCheck, chooseSplit };
+if (typeof module !== 'undefined') module.exports = { weekSlots, sportTemplates, repFactor, e1rm, loadFor, generateProgram, buildPlan, prescribe, warmupSets, platesFor, autoregNext, updateE1FromSession, weeklyVolume, hooperFlag, painLevel, weeklyLoads, roundLoad, stallCheck, chooseSplit };
 
 /* PAO — interface */
 'use strict';
@@ -3342,7 +3505,7 @@ const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const fdate = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); };
 const fdateL = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); };
 const CARDIO = { course: { l: 'Course', c: 'co', col: 'var(--c2)' }, natation: { l: 'Natation', c: 'na', col: 'var(--c3)' }, velo: { l: 'Vélo', c: 've', col: 'var(--c4)' }, mobilite: { l: 'Mobilité', c: 'mo', col: 'var(--c5)' }, wod: { l: 'WOD', c: 'wo', col: 'var(--c6)' }, autre: { l: 'Autre', c: 'mo', col: 'var(--tx3)' } };
-const ROLE_L = { main: 'Principal', sec: 'Secondaire', acc: 'Accessoire', core: 'Gainage', plyo: 'Pliométrie', power: 'Puissance', bal: 'Équilibre' };
+const ROLE_L = { main: 'Principal', main2: 'Principal unilatéral', sec: 'Secondaire', acc: 'Accessoire', core: 'Gainage', plyo: 'Pliométrie', power: 'Puissance', bal: 'Équilibre' };
 const FOSTER = ['Repos', 'Très, très facile', 'Facile', 'Modéré', 'Un peu dur', 'Dur', 'Dur +', 'Très dur', 'Très dur +', 'Très dur ++', 'Maximal'];
 const HOOPER_L = ['', 'Très, très bien', 'Très bien', 'Bien', 'Moyen', 'Mal', 'Très mal', 'Très, très mal'];
 
@@ -3369,6 +3532,7 @@ function load() {
   if (DB.settings.wake == null) DB.settings.wake = true;
   if (DB.settings.sound == null) DB.settings.sound = true;
   registerCustomEx();
+  Object.values(DB.profiles).forEach(pf => { const pr = pf.program; if (pr && pr.plan && pr.plan.length && pr.plan[0].plyo == null) { try { pr.plan = buildPlan(pr); } catch (e) { } } });
 }
 function save() {
   if (!STORAGE_OK) return;
@@ -3429,9 +3593,9 @@ function nextSessionCard(p) {
     return `<div class="card hl"><h2>Programme terminé 🎉</h2><p class="muted">Bravo. Refais tes tests pour mesurer tes progrès, puis lance un nouveau cycle.</p><div class="row"><button class="btn" data-a="tool" data-v="tests">Tests</button><button class="btn primary" data-a="newProgram">Nouveau programme</button></div></div>`;
   }
   const wk = pr.plan[pr.progress.week - 1], ti = pr.progress.idx, t = pr.templates[ti];
-  const lines = t.slots.map(sl => {
+  const lines = weekSlots(pr, wk, ti, p).map(sl => {
     const ps = prescribe(pr, wk, ti, sl, p);
-    return `<div class="exline" data-a="exInfo" data-v="${sl.ex}"><div><div class="role ${sl.role}">${ROLE_L[sl.role]}</div><div class="nm">${esc(EX[sl.ex].n)}</div></div><div class="rx">${rxText(ps)}</div></div>`;
+    return `<div class="exline" data-a="exInfo" data-v="${sl.ex}"><div><div class="role ${sl.role}">${ROLE_L[sl.role]}</div><div class="nm">${esc(EX[sl.ex].n)}</div></div><div class="rx">${rxText(ps, sl.ex)}</div></div>`;
   }).join('');
   return `<div class="card hl"><div class="row between"><div><div class="tiny dim">Semaine ${pr.progress.week}/${pr.weeks} · ${esc(wk.label)}</div><h2>${esc(t.name)}</h2></div>${wk.deload ? '<span class="chip warn">Décharge</span>' : ''}</div>
     ${pr.periodization === 'ondulatoire' ? `<div class="chip acc" style="margin:4px 0">${esc(GOALS[pr.goal].dup[ti % GOALS[pr.goal].dup.length].k)}</div>` : ''}
@@ -3439,12 +3603,12 @@ function nextSessionCard(p) {
     <div class="row" style="margin-top:10px"><button class="btn primary" style="flex:1" data-a="startSession" data-v="${ti}">Démarrer la séance</button><button class="btn" data-a="pickSession">Autre</button></div>
     <div class="tiny dim" style="margin-top:6px">≈ ${t.estMin || '?'} min estimées</div></div>`;
 }
-function rxText(ps) {
+function rxText(ps, exId) {
   if (ps.plyo) return `${ps.sets} × ${ps.rMin} contacts`;
   const reps = ps.rMin === ps.rMax ? ps.rMin : `${ps.rMin}-${ps.rMax}`;
   let s = `${ps.sets} × ${reps}${ps.unit === 's' ? ' s' : ''}`;
   if (ps.rpe) s += ` · RPE ${fmt(ps.rpe)}`;
-  if (ps.kg) s += `<br><b style="color:var(--tx)">${fmt(ps.kg)} kg</b>`;
+  if (ps.kg) s += `<br><b style="color:var(--tx)">${exId ? esc(loadInfo(EX[exId], P()).fmt(ps.kg)) : fmt(ps.kg) + ' kg'}</b>`;
   return s;
 }
 
@@ -3516,7 +3680,10 @@ function viewProg() {
   const wi = UI.progWeek, wk = pr.plan[wi];
   const weeks = pr.plan.map((w, i) => `<button class="${i === wi ? 'on' : ''} ${w.deload ? 'dl' : ''} ${i === pr.progress.week - 1 ? 'cur' : ''}" data-a="progWeek" data-v="${i}">S${i + 1}</button>`).join('');
   const sessions = pr.templates.map((t, ti) => `<div class="card"><div class="row between"><h3>${esc(t.name)}</h3><span class="tiny dim">≈ ${t.estMin} min${pr.periodization === 'ondulatoire' ? ' · ' + esc(g.dup[ti % g.dup.length].k) : ''}</span></div>
-    ${t.slots.map((sl, si) => { const ps = prescribe(pr, wk, ti, sl, p); const linked = sl.ss || (si > 0 && t.slots[si - 1].ss); return `<div class="exline ${linked ? 'sslink' : ''}" data-a="slotMenu" data-t="${ti}" data-s="${si}"><div><div class="role ${sl.role}">${ROLE_L[sl.role]}${linked ? ' · supersérie' : ''}${sl.fixed ? ' · perso' : ''}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}</div><div class="rx">${rxText(ps)}</div></div>`; }).join('')}
+    ${(() => { const ws = weekSlots(pr, wk, ti, p); const hidden = t.slots.filter(x => (x.role === 'plyo' || x.role === 'power') && !x.fixed).length - ws.filter(x => (x.role === 'plyo' || x.role === 'power') && !x.fixed).length;
+      const first = pr.plan.find(w => !w.deload && w.plyo > 0);
+      return (hidden > 0 && first ? `<div class="tiny dim" style="margin:2px 0 6px">Pliométrie / puissance : à partir de la semaine ${first.w}${pr.periodization === 'blocs' ? ' (phase ' + esc(PHASES[first.phase].l) + ')' : ''}, d’abord à faible intensité.</div>` : '') +
+      ws.map((sl, k) => { const si = sl.si; const ps = prescribe(pr, wk, ti, sl, p); const linked = sl.ss || (k > 0 && ws[k - 1].ss); return `<div class="exline ${linked ? 'sslink' : ''}" data-a="slotMenu" data-t="${ti}" data-s="${si}"><div><div class="role ${sl.role}">${ROLE_L[sl.role]}${linked ? ' · supersérie' : ''}${sl.fixed ? ' · perso' : ''}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}</div><div class="rx">${rxText(ps, sl.ex)}</div></div>`; }).join(''); })()}
     <button class="btn sm" style="margin-top:8px" data-a="startSession" data-v="${ti}">Faire cette séance</button></div>`).join('');
   const vol = weeklyVolume(pr, p, wi);
   const tgt = g.volumeTarget;
@@ -3524,12 +3691,20 @@ function viewProg() {
     <div class="card"><div class="row between"><h2>${esc(g.label)}</h2><button class="btn sm" data-a="progMenu">⋯</button></div>
       <div class="row small">${[PERIODS[pr.periodization].label, `${pr.weeks} semaines`, `${pr.days} séances/sem.`, pr.deloadEvery ? `Décharge toutes les ${pr.deloadEvery} sem.` : 'Sans décharge planifiée', LEVELS[pr.level].split(' (')[0], PUBLICS[pr.public].split(' /')[0]].map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
       <p class="tiny dim" style="margin:8px 0 0">Touche un exercice pour voir les consignes ou le remplacer. Les charges se recalculent à chaque séance d’après tes RPE.</p></div>
+    ${pr.engine !== 2 ? `<div class="alert info"><span class="ic">i</span><div>Ce programme a été créé avec l’ancienne version du moteur. Pour avoir les phases, la pliométrie progressive et plus d’unilatéral, <a href="#" data-a="regenProgram">regénère-le avec les mêmes réglages</a> (ton historique et tes 1RM sont gardés).</div></div>` : ''}
+    ${pr.periodization === 'blocs' ? phaseBar(pr, wi) : ''}
     <div class="weeks">${weeks}</div>
     <div class="row between"><h3>Semaine ${wi + 1} · ${esc(wk.label)}</h3>${wk.deload ? '<span class="chip warn">Décharge</span>' : ''}</div>
     ${sessions}
     <div class="card"><h3>Volume prévu par muscle (semaine ${wi + 1})</h3><p class="tiny dim" style="margin:0 0 6px">Séries par semaine : 1 pour un muscle principal, 0,5 pour un secondaire (convention de comptage).${tgt ? ' Zone verte : 10-20 séries (≥ 10 recommandé par l’ACSM 2026 ; 12-20 dans la revue de Baz-Valle 2022).' : ''}</p>${volBars(vol, tgt)}</div>
     ${pr.public !== 'standard' ? '<div class="alert info"><span class="ic">i</span><div>Public santé ou senior : ce programme est un point de départ prudent. Pour un patient (sport sur ordonnance), il se valide avec le prescripteur et s’adapte aux contre-indications.</div></div>' : ''}
   </div>`;
+}
+function phaseBar(pr, wi) {
+  const cols = { aa: '#6f7a88', hyp: 'var(--c1)', hypf: 'var(--c3)', force: 'var(--c4)', fv: 'var(--c2)', vit: 'var(--c5)', pic: 'var(--c5)', end: 'var(--c1)', end2: 'var(--c3)', renfo: 'var(--c3)', fonc: 'var(--c4)' };
+  const segs = []; pr.plan.forEach(w => { const last = segs[segs.length - 1]; if (last && last.k === w.phase) last.n++; else segs.push({ k: w.phase, n: 1 }); });
+  return `<div class="card" style="padding:10px 12px"><div class="phasebar">${segs.map(sg => `<div style="flex:${sg.n};background:${cols[sg.k] || 'var(--s3)'}"></div>`).join('')}<i style="left:${(wi + 0.5) / pr.plan.length * 100}%"></i></div>
+    <div class="legend">${[...new Set(segs.map(x => x.k))].map(k => `<span><i style="background:${cols[k]}"></i>${PHASES[k].l}</span>`).join('')}</div></div>`;
 }
 function volBars(vol, tgt) {
   const max = Math.max(22, ...Object.values(vol));
@@ -3543,7 +3718,7 @@ function defaultWiz() {
   const last = p.lastWiz || {};
   return Object.assign({
     goal: 'hypertrophie', level: p.info.level || 2, public: p.info.public || 'standard', days: 3, weekdays: [0, 2, 4],
-    duration: 60, periodization: 'lineaire', weeks: 8, deloadEvery: 5, plyo: false,
+    duration: 60, periodization: 'blocs', weeks: 12, deloadEvery: 4, plyo: false, sports: ['course'],
     cardio: { course: [], natation: [], velo: [] }, mobility: [],
   }, JSON.parse(JSON.stringify(last)));
 }
@@ -3558,6 +3733,7 @@ function viewWizard() {
     <div class="card"><h3>1. Objectif</h3><div class="opts">${Object.entries(GOALS).map(([k, g]) => opt('goal', k, g.label, g.desc)).join('')}</div></div>
     <div class="card"><h3>2. Niveau et public</h3><div class="opts">${Object.entries(LEVELS).map(([k, l]) => opt('level', +k, l)).join('')}</div>
       <div class="opts" style="margin-top:10px">${Object.entries(PUBLICS).map(([k, l]) => opt('public', k, l)).join('')}</div></div>
+    ${GOALS[w.goal].run ? `<div class="card"><h3>Sports pratiqués</h3><div class="row">${Object.entries(SPORTS).map(([k, l]) => `<button class="btn sm ${w.sports.includes(k) ? 'primary' : ''}" data-a="wizSport" data-v="${k}">${l}</button>`).join('')}</div><p class="tiny dim">L’unilatéral devient un exercice principal, avec des accessoires selon le sport : mollets, tibial et adducteurs pour la course, fléchisseurs de hanche pour le vélo, coiffe des rotateurs et pull-over pour la natation. Les exercices viennent des protocoles de Rønnestad (2010) : demi-squat, presse à une jambe, flexion de hanche à une jambe, mollets.</p></div>` : ''}
     <div class="card"><h3>3. Planning</h3>
       <div class="field"><span>Jours de muscu (${w.weekdays.length} séance${w.weekdays.length > 1 ? 's' : ''}/semaine)</span>${dayPick('weekdays', w.weekdays)}</div>
       ${w.weekdays.length < 2 ? '<p class="tiny" style="color:var(--warn)">L’OMS et l’ACSM recommandent au moins 2 séances de renforcement par semaine.</p>' : ''}
@@ -3567,12 +3743,13 @@ function viewWizard() {
       <div class="field"><span>Natation</span>${dayPick('natation', w.cardio.natation)}</div>
       <div class="field"><span>Vélo</span>${dayPick('velo', w.cardio.velo)}</div>
       <div class="field"><span>Mobilité (10 min suffisent ; l’ACSM conseille ≥ 2-3 j/sem., idéalement tous les jours)</span>${dayPick('mobility', w.mobility)}</div></div>
-    <div class="card"><h3>4. Périodisation</h3><div class="opts">${Object.entries(PERIODS).map(([k, d]) => opt('periodization', k, d.label, d.desc)).join('')}</div>
+    <div class="card"><h3>4. Périodisation</h3><div class="opts">${Object.entries(PERIODS).map(([k, d]) => opt('periodization', k, d.label, k === 'blocs' ? (PHASE_SEQ[w.goal] || []).map(x => PHASES[x[0]].l).join(' → ') : d.desc)).join('')}</div>
+      <p class="tiny dim">Par phases : on développe le volume musculaire, puis la force, puis la puissance (Bompa & Buzzichelli 2022 ; modèle NSCA, Haff & Triplett 2016). La pliométrie n’arrive qu’après la phase de volume, en commençant par des sauts de faible intensité : les athlètes moins forts gagnent à construire la force avant la puissance (Suchomel 2018).</p>
       <p class="tiny dim">Linéaire et ondulatoire donnent des gains de masse musculaire similaires (méta-analyse Grgic 2017). L’ACSM 2026 ne trouve pas de supériorité nette de la périodisation tant que la surcharge progresse : choisis ce qui te motive.</p>
       <label class="field"><span>Durée du cycle : <b>${w.weeks} semaines</b></span><input type="range" min="4" max="16" step="1" value="${w.weeks}" data-f="wizNum" data-k="weeks"></label>
       <label class="field"><span>Semaine de décharge : <b>${w.deloadEvery ? `toutes les ${w.deloadEvery} semaines` : 'aucune'}</b></span><input type="range" min="0" max="8" step="1" value="${w.deloadEvery}" data-f="wizNum" data-k="deloadEvery"></label>
       <p class="tiny dim">Repère : les athlètes de force interrogés déchargent en moyenne toutes les 5,6 ± 2,3 semaines, en baissant le volume (Rogerson 2024). 0 = pas de décharge planifiée.</p>
-      <label class="chk"><input type="checkbox" ${w.supersets ? 'checked' : ''} data-f="wizChk" data-k="supersets"> Superséries sur les accessoires (séance plus courte)</label>
+      <label class="chk"><input type="checkbox" ${(w.supersets ?? (GOALS[w.goal].run ? true : false)) ? 'checked' : ''} data-f="wizChk" data-k="supersets"> Superséries : un exercice léger pendant la récup d’un lourd (séance plus courte)</label>
       ${!GOALS[w.goal].plyo && w.public !== 'sante' ? `<label class="chk"><input type="checkbox" ${w.plyo ? 'checked' : ''} data-f="wizChk" data-k="plyo"> Ajouter de la pliométrie en début de séance</label>` : ''}</div>
     <button class="btn primary block" data-a="wizGo" ${w.weekdays.length ? '' : 'disabled'}>Générer le programme</button>
     <p class="tiny dim" style="text-align:center">Sources de chaque règle : Profil → Méthode et sources.</p>
@@ -3598,11 +3775,11 @@ function suiviProg() {
     const first = hist[0].v, last = hist[hist.length - 1].v;
     const delta = first ? (last - first) / first * 100 : 0;
     h += `<div class="card"><label class="field"><span>Exercice</span><select data-f="suiviEx">${ids.map(id => `<option value="${id}" ${id === UI.suiviEx ? 'selected' : ''}>${esc(EX[id].n)}</option>`).join('')}</select></label>
-      <div class="row between"><div><div class="tiny dim">1RM estimé actuel</div><div class="hero-n">${fmt(last)} kg</div></div><span class="chip ${delta >= 0 ? 'ok' : 'warn'}">${delta >= 0 ? '+' : ''}${fmt(Math.round(delta * 10) / 10)} % depuis le début</span></div>
+      <div class="row between"><div><div class="tiny dim">1RM estimé actuel</div><div class="hero-n">${fmt(last)} kg</div>${loadInfo(EX[UI.suiviEx], p).lt === 'halteres' || loadInfo(EX[UI.suiviEx], p).lt === 'kb' ? `<div class="tiny dim">par ${loadInfo(EX[UI.suiviEx], p).lt === 'kb' ? 'kettlebell' : 'haltère'}</div>` : ''}</div><span class="chip ${delta >= 0 ? 'ok' : 'warn'}">${delta >= 0 ? '+' : ''}${fmt(Math.round(delta * 10) / 10)} % depuis le début</span></div>
       ${lineChart(pts, { color: 'var(--c1)', unit: 'kg', id: 'e1' })}
       <details class="data"><summary>Voir les données</summary><table class="t"><tr><th>Date</th><th>1RM estimé</th><th>Origine</th></tr>${hist.slice().reverse().map(x => `<tr><td>${fdate(x.d)}</td><td>${fmt(x.v)} kg</td><td>${x.src === 'test' ? 'Test' : x.src === 'manuel' ? 'Saisie' : 'Séance'}</td></tr>`).join('')}</table></details></div>`;
     const recs = ids.map(id => ({ id, v: Math.max(...p.e1rm[id].map(x => x.v)), d: p.e1rm[id].reduce((a, b) => b.v >= a.v ? b : a).d })).sort((a, b) => b.v - a.v);
-    h += `<div class="card"><h3>Records (1RM estimé)</h3><div class="list">${recs.map(r => `<div class="it"><span>${esc(EX[r.id].n)}</span><span><b>${fmt(r.v)} kg</b> <span class="tiny dim">${fdate(r.d)}</span></span></div>`).join('')}</div></div>`;
+    h += `<div class="card"><h3>Records (1RM estimé)</h3><div class="list">${recs.map(r => `<div class="it"><span>${esc(EX[r.id].n)}</span><span><b>${fmt(r.v)} kg${loadInfo(EX[r.id], p).n === 2 ? '/haltère' : ''}</b> <span class="tiny dim">${fdate(r.d)}</span></span></div>`).join('')}</div></div>`;
   }
   const bests = Object.entries(p.best || {});
   if (bests.length) h += `<div class="card"><h3>Records poids du corps (reps)</h3><div class="list">${bests.map(([id, b]) => `<div class="it"><span>${esc(EX[id] ? EX[id].n : id)}</span><span><b>${b.reps} reps</b> <span class="tiny dim">${fdate(b.d)}</span></span></div>`).join('')}</div></div>`;
@@ -3745,8 +3922,9 @@ function toolTests() {
       <li>Garde moins de 10 reps : au-delà, l’estimation est moins précise (Mayhew 2008 ; Reynolds 2006).</li>
       <li>Public santé ou senior : reste à RPE 7 maximum et utilise une série de 10 à 15 reps.</li></ol>
       <p class="tiny dim">Montée par paliers inspirée du protocole de test de la NSCA (Essentials of Strength Training and Conditioning).</p></details></div>
-    ${ids.map(id => { const c = currentE1(p, id); return `<div class="card"><div class="row between"><b>${esc(EX[id].n)}</b>${c ? `<span class="chip acc">1RM ≈ ${fmt(c)} kg</span>` : ''}</div>
-      <div class="grid3"><label class="field"><span>Charge</span><input inputmode="decimal" data-test="${id}" data-k="kg"></label><label class="field"><span>Reps</span><input inputmode="numeric" data-test="${id}" data-k="reps"></label><label class="field"><span>RPE</span><select data-test="${id}" data-k="rpe">${[10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6].map(x => `<option value="${x}" ${x === 8 ? 'selected' : ''}>${fmt(x)}</option>`).join('')}</select></label></div>
+    ${ids.map(id => { const c = currentE1(p, id); return `<div class="card"><div class="row between"><b>${esc(EX[id].n)}</b>${c ? `<span class="chip acc">1RM ≈ ${fmt(c)} kg${loadInfo(EX[id], p).n === 2 ? ' / haltère' : ''}</span>` : ''}</div>
+      <div class="tiny dim">${esc(loadInfo(EX[id], p).long)}</div>
+      <div class="grid3"><label class="field"><span>${esc(loadInfo(EX[id], p).head.replace('kg total', 'Charge totale').replace('kg ×2', 'kg / haltère').replace('kg ×1', 'kg (1 haltère)')) || 'Charge'}</span><input inputmode="decimal" data-test="${id}" data-k="kg"></label><label class="field"><span>Reps</span><input inputmode="numeric" data-test="${id}" data-k="reps"></label><label class="field"><span>RPE</span><select data-test="${id}" data-k="rpe">${[10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6].map(x => `<option value="${x}" ${x === 8 ? 'selected' : ''}>${fmt(x)}</option>`).join('')}</select></label></div>
       <button class="btn sm" data-a="saveTest" data-v="${id}">Enregistrer</button></div>`; }).join('')}
     <p class="tiny dim">Les autres exercices se calibrent tout seuls à ta première séance.</p>`;
 }
@@ -3819,7 +3997,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.2</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.3</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -3833,9 +4011,9 @@ function methodHelp() {
   const S = k => `<div class="src">${esc(SOURCES[k])}</div>`;
   return `<details class="data"><summary>Charges, reps et séries par objectif</summary><p class="small muted">Force : charges lourdes (≥ 80 % du 1RM, 1-6 reps), au moins 2 séances/semaine. Hypertrophie : large plage de charges efficace si les séries sont proches de l’échec, au moins 10 séries par muscle et par semaine. Puissance : 30-70 % du 1RM, vitesse maximale, séries × reps ≤ 24, mouvements haltérophiliques. Endurance musculaire : 40-60 % du 1RM, plus de 15 reps, repos courts.</p>${S('acsm2026')}${S('acsm2009')}${S('schoenfeld2021')}${S('schoenfeld2017')}${S('bazvalle2022')}</details>
     <details class="data"><summary>RPE, RIR et calcul des charges</summary><p class="small muted">Charge = 1RM estimé ÷ facteur(reps visées + reps en réserve). Après chaque série notée, PAO recalcule le 1RM du jour et ajuste les séries suivantes. Après la séance, le 1RM retenu = 60 % de la meilleure série fiable du jour + 40 % de la valeur précédente (choix de conception pour lisser les jours sans). Séries retenues : RPE ≥ 6 et reps + RIR ≤ 12.</p>${S('zourdos2016')}${S('helms2016')}${S('epley')}${S('mayhew2008')}</details>
-    <details class="data"><summary>Périodisation et décharge</summary><p class="small muted">Linéaire : reps qui baissent et RPE qui monte au fil du cycle. Ondulatoire : une zone différente à chaque séance de la semaine. Blocs : accumulation → intensification → réalisation. Décharge : environ 40 % de séries en moins et RPE −2, même fréquence.</p>${S('grgic2017')}${S('issurin2010')}${S('rogerson2024')}${S('acsm2026')}</details>
+    <details class="data"><summary>Périodisation et décharge</summary><p class="small muted">Par phases (par défaut) : adaptation anatomique ou hypertrophie (8-12 reps) → hypertrophie fonctionnelle (5-8) → force (3-5) → force-vitesse (2-4 + plio et puissance), ou pic de force pour l’objectif force. Linéaire : les reps baissent sur tout le programme. Ondulatoire : une zone différente à chaque séance de la semaine. Dans les trois cas, la pliométrie n’arrive qu’après le premier tiers, d’abord à faible intensité (pogo, CMJ, réceptions), puis modérée (box jump, bonds latéraux), puis élevée (sauts unipodaux, bondissements, drop jumps). Décharge : environ 40 % de séries en moins et RPE −2, à la fréquence choisie.</p>${S('bompa2022')}${S('haff2016')}${S('suchomel2018')}${S('grgic2017')}${S('issurin2010')}${S('rogerson2024')}${S('acsm2026')}</details>
     <details class="data"><summary>Pliométrie et puissance</summary><p class="small muted">Volume en contacts au sol par séance : 50-80 (débutant), 80-100 (intermédiaire), 100-120 (avancé). PAO se place entre le minimum efficace (> 50 contacts, 2 séances/sem.) et les repères classiques, en restant prudent puisque la plio est ajoutée à une séance de musculation.</p>${S('potach')}${S('devillarreal')}</details>
-    <details class="data"><summary>Course, natation et musculation</summary><p class="small muted">La musculation lourde ou explosive améliore l’économie de course. L’interférence de l’endurance porte surtout sur la force explosive, davantage quand les deux sont dans la même séance ; la course interfère plus que le vélo dans l’ancienne méta-analyse.</p>${S('ronnestad2014')}${S('schumann2022')}${S('wilson2012')}</details>
+    <details class="data"><summary>Course, natation et musculation</summary><p class="small muted">Programme « sport d’endurance » : l’unilatéral est un exercice principal (bulgare, step-up, presse à une jambe…), comme dans les protocoles de Rønnestad. Des accessoires ciblés (mollets, tibial, adducteurs, fléchisseurs de hanche, coiffe des rotateurs) se font pendant la récup des exercices lourds. La musculation lourde ou explosive améliore l’économie de course. L’interférence de l’endurance porte surtout sur la force explosive, davantage quand les deux sont dans la même séance ; la course interfère plus que le vélo dans l’ancienne méta-analyse.</p>${S('ronnestad2014')}${S('ronnestad2010')}${S('schumann2022')}${S('wilson2012')}</details>
     <details class="data"><summary>Santé, seniors, bien-être, douleur</summary><p class="small muted">Seniors : 2-3 séries de 8-12 reps, départ léger, progression jusqu’à ~80 % du 1RM, puissance à 30-60 %, l’échec n’apporte rien de plus ; équilibre ajouté. Au moins 2 jours de renforcement par semaine pour tous (OMS). Bien-être : indice de Hooper. Douleur : modèle de Silbernagel (jusqu’à 5/10 toléré si elle redescend le lendemain), utilisé ici comme repère prudent. Charge globale : session-RPE de Foster.</p>${S('fragala2019')}${S('oms2020')}${S('hooper1995')}${S('silbernagel2007')}${S('foster2001')}${S('acsmflex')}</details>
     <p class="tiny dim">Ce qui relève de la pratique de terrain et non d’une étude est signalé comme tel : échauffement spécifique par paliers, lissage du 1RM, comptage 0,5 pour un muscle secondaire, seuils du bien-être relatifs à ta moyenne.</p>`;
 }
@@ -3843,7 +4021,7 @@ function methodHelp() {
 /* ================= SÉANCE ================= */
 function buildSession(ti, light) {
   const p = P(), pr = p.program, wk = pr.plan[Math.min(pr.progress.week, pr.weeks) - 1], t = pr.templates[ti];
-  const exercises = t.slots.map(sl => makeSessionEx(pr, wk, ti, sl, p, light));
+  const exercises = weekSlots(pr, wk, ti, p).map(sl => makeSessionEx(pr, wk, ti, sl, p, light));
   return { id: uid(), d: todayISO(), start: Date.now(), week: wk.w, ti, name: t.name, light: !!light, fromNext: ti === pr.progress.idx, exercises, notes: '' };
 }
 function makeSessionEx(pr, wk, ti, sl, p, light) {
@@ -3880,6 +4058,7 @@ function renderSession() {
 }
 function sessionExCard(e, ei, p) {
   const ex = EX[e.ex], ps = e.presc;
+  const li = loadInfo(ex, p);
   const work = e.sets.filter(x => x.type === 'work');
   const allDone = work.length && work.every(x => x.done);
   const loadable = isLoadable(ex, p) && !ps.plyo;
@@ -3892,18 +4071,18 @@ function sessionExCard(e, ei, p) {
       rows += `<div class="srow ${timed ? 'c4' : 'c3'} ${st.done ? 'done' : ''}"><span class="n">${label}</span><input inputmode="numeric" value="${st.reps ?? ''}" data-set="${ei}.${si}" data-k="reps" aria-label="${unitLbl}">${timed ? `<button class="ck go" data-a="workTimer" data-v="${ei}.${si}" aria-label="Lancer le chrono">▶</button>` : ''}<button class="ck" data-a="setDone" data-v="${ei}.${si}" aria-label="Valider">✓</button></div>`;
     } else {
       rows += `<div class="srow ${st.type} ${st.done ? 'done' : ''}"><span class="n">${label}</span>
-        ${loadable ? `<input inputmode="decimal" value="${st.kg ?? ''}" placeholder="kg" data-set="${ei}.${si}" data-k="kg" aria-label="Charge">` : '<span class="tiny dim" style="text-align:center">PDC</span>'}
+        ${loadable ? `<input inputmode="decimal" value="${st.kg ?? ''}" placeholder="${esc(li.head)}" data-set="${ei}.${si}" data-k="kg" aria-label="Charge">` : '<span class="tiny dim" style="text-align:center">PDC</span>'}
         <input inputmode="numeric" value="${st.reps ?? ''}" data-set="${ei}.${si}" data-k="reps" aria-label="Reps">
         ${st.type === 'warm' ? '<span class="tiny dim" style="text-align:center">échauf.</span>' : `<select data-set="${ei}.${si}" data-k="rpe" aria-label="RPE"><option value="">RPE</option>${[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(x => `<option value="${x}" ${st.rpe === x ? 'selected' : ''}>${fmt(x)}</option>`).join('')}</select>`}
         <button class="ck" data-a="setDone" data-v="${ei}.${si}" aria-label="Valider">✓</button>
         ${st.adj ? `<span class="adj">↻ ajusté d’après ta série précédente (${st.adj > 0 ? '+' : ''}${fmt(st.adj)} kg)</span>` : ''}</div>`;
     }
   });
-  const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? 'kg' : ''}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
+  const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? li.head : ''}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
   const exs = DB.draft.exercises, ssl = ssLabel(exs, ei);
   const lp = lastPerf(e.ex, DB.draft.id);
-  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}) : ${lp.sets.map(x => `${x.kg ? fmt(x.kg) + '×' : ''}${x.reps}${ps.unit === 's' ? ' s' : ''}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
-  return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && ssl.endsWith('1') ? '<div class="sshead">Supersérie : enchaîne les exercices, puis récupère</div>' : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${ssl ? `<span class="chip acc" style="margin-right:6px">${ssl}</span>` : ''}${ROLE_L[e.role]}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps).replace('<br>', ' · ')} · repos ${Math.round(ps.rest / 15) * 15 >= 60 ? Math.floor(ps.rest / 60) + ' min' + (ps.rest % 60 ? ' ' + ps.rest % 60 + ' s' : '') : ps.rest + ' s'}</div>${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
+  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}) : ${lp.sets.map(x => `${x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${ps.unit === 's' ? ' s' : ''}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
+  return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && ssl.endsWith('1') ? '<div class="sshead">Supersérie : enchaîne les exercices, puis récupère</div>' : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${ssl ? `<span class="chip acc" style="margin-right:6px">${ssl}</span>` : ''}${ROLE_L[e.role]}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex).replace('<br>', ' · ')} · repos ${Math.round(ps.rest / 15) * 15 >= 60 ? Math.floor(ps.rest / 60) + ' min' + (ps.rest % 60 ? ' ' + ps.rest % 60 + ' s' : '') : ps.rest + ' s'}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
     <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div><div class="sets">${hdr}${rows}</div></div>`;
 }
 function setDone(ei, si) {
@@ -3951,9 +4130,9 @@ function finSave() {
   DB.draft = null; UI.sessionOpen = false; stopTimer(); wakeOff();
   save();
   const sets = s.exercises.reduce((a, e) => a + e.sets.filter(x => x.type === 'work' && x.done).length, 0);
-  const tonnage = s.exercises.reduce((a, e) => a + e.sets.filter(x => x.done && x.type === 'work' && x.kg > 0).reduce((b, x) => b + x.kg * x.reps, 0), 0);
+  const tonnage = s.exercises.reduce((a, e) => a + e.sets.filter(x => x.done && x.type === 'work' && x.kg > 0).reduce((b, x) => b + x.kg * Math.max(1, EX[e.ex] ? loadInfo(EX[e.ex], p).n : 1) * x.reps, 0), 0);
   openModal(`<h2>Séance enregistrée 💪</h2><div class="grid3" style="margin:10px 0"><div><div class="tiny dim">Séries</div><div class="hero-n" style="font-size:1.4rem">${sets}</div></div><div><div class="tiny dim">Tonnage</div><div class="hero-n" style="font-size:1.4rem">${fmt(Math.round(tonnage))}</div></div><div><div class="tiny dim">Charge</div><div class="hero-n" style="font-size:1.4rem">${s.srpe != null ? s.srpe * s.min : '–'}</div></div></div>
-    ${changes.length ? `<h3>1RM estimés</h3><div class="list">${changes.map(c => `<div class="it"><span>${esc(EX[c.ex].n)}${c.pr ? ' <span class="chip acc">record</span>' : ''}</span><span>${c.prev ? fmt(c.prev) + ' → ' : ''}<b>${fmt(c.now)} kg</b></span></div>`).join('')}</div><p class="tiny dim">Les charges de tes prochaines séances sont recalculées à partir de ces valeurs.</p>` : ''}
+    ${changes.length ? `<h3>1RM estimés</h3><div class="list">${changes.map(c => `<div class="it"><span>${esc(EX[c.ex].n)}${c.pr ? ' <span class="chip acc">record</span>' : ''}</span><span>${c.prev ? fmt(c.prev) + ' → ' : ''}<b>${fmt(c.now)} kg${loadInfo(EX[c.ex], p).n === 2 ? '/haltère' : ''}</b></span></div>`).join('')}</div><p class="tiny dim">Les charges de tes prochaines séances sont recalculées à partir de ces valeurs.</p>` : ''}
     <button class="btn primary block" data-a="closeModal">OK</button>`);
   render();
 }
@@ -3988,7 +4167,8 @@ function exInfoHTML(id) {
   return `<h2>${esc(e.n)}</h2><div class="row small" style="margin:6px 0">${[PATTERN_LABEL[e.p], ...e.m.map(m => MUSCLES[m])].map(x => `<span class="chip">${esc(x)}</span>`).join('')}${e.s.length ? `<span class="chip">+ ${e.s.map(m => MUSCLES[m]).join(', ')}</span>` : ''}</div>
     <h3 style="margin-top:10px">Consignes</h3><ul class="muted" style="padding-left:18px;margin:4px 0">${e.cues.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <p class="small dim">Matériel : ${e.eq.length ? e.eq.map(o => o.map(k => (EQUIP.find(q => q[0] === k) || [k, k])[1]).join(' + ')).join(' ou ') : 'aucun'}${e.uni ? ' · unilatéral (séries par côté)' : ''}</p>
-    ${c ? `<p><span class="chip acc">1RM estimé : ${fmt(c)} kg</span></p>` : ''}
+    ${isLoadable(e, p) ? `<p class="small"><b>Charge :</b> ${esc(loadInfo(e, p).long)}</p>` : ''}
+    ${c ? `<p><span class="chip acc">1RM estimé : ${fmt(c)} kg${loadInfo(e, p).n === 2 ? ' par haltère' : ''}</span></p>` : ''}
     ${isLoadable(e, p) ? `<div class="grid3"><input inputmode="decimal" placeholder="1RM (kg)" id="manE1"><span></span><button class="btn sm" data-a="saveManE1" data-v="${id}">Fixer le 1RM</button></div>` : ''}
     <button class="btn block" style="margin-top:12px" data-a="closeModal">Fermer</button>`;
 }
@@ -4040,7 +4220,7 @@ function printProgram() {
     h += `<h2 ${wi && wi % 2 === 0 ? 'class="pb"' : ''}>Semaine ${wi + 1} — ${esc(wk.label)}</h2>`;
     pr.templates.forEach((t, ti) => {
       h += `<table><tr><th colspan="4">${esc(t.name)}</th></tr><tr><th>Exercice</th><th>Séries × reps</th><th>RPE</th><th>Charge</th></tr>`;
-      t.slots.forEach(sl => { const ps = prescribe(pr, wk, ti, sl, p); h += `<tr><td>${esc(EX[sl.ex].n)}</td><td>${ps.sets} × ${ps.rMin}${ps.rMax !== ps.rMin ? '-' + ps.rMax : ''}${ps.unit ? ' ' + ps.unit : ''}</td><td>${ps.rpe ? fmt(ps.rpe) : ''}</td><td>${ps.kg ? fmt(ps.kg) + ' kg' : ''}</td></tr>`; });
+      weekSlots(pr, wk, ti, p).forEach(sl => { const ps = prescribe(pr, wk, ti, sl, p); h += `<tr><td>${esc(EX[sl.ex].n)}</td><td>${ps.sets} × ${ps.rMin}${ps.rMax !== ps.rMin ? '-' + ps.rMax : ''}${ps.unit ? ' ' + ps.unit : ''}</td><td>${ps.rpe ? fmt(ps.rpe) : ''}</td><td>${ps.kg ? esc(loadInfo(EX[sl.ex], p).fmt(ps.kg)) : ''}</td></tr>`; });
       h += `</table>`;
     });
   });
@@ -4113,10 +4293,17 @@ const A = {
     render();
   },
   wizCancel: () => { UI.wiz = null; render(); },
+  wizSport: el => { const w = UI.wiz; w.sports = w.sports || []; const i = w.sports.indexOf(el.dataset.v); if (i >= 0) { if (w.sports.length > 1) w.sports.splice(i, 1); } else w.sports.push(el.dataset.v); render(); },
+  regenProgram: () => {
+    const p = P(), old = p.program;
+    const w = Object.assign(defaultWiz(), p.lastWiz || {}, { goal: old.goal, level: old.level, public: old.public, weekdays: old.weekdays && old.weekdays.length ? old.weekdays : (p.lastWiz || {}).weekdays || [0, 2, 4], duration: old.duration || 60, weeks: old.weeks, deloadEvery: old.deloadEvery, periodization: old.periodization });
+    UI.wiz = w; UI.tab = 'prog'; render(); window.scrollTo(0, 0); toast('Vérifie les réglages puis génère');
+  },
   wizGo: () => {
     const p = P(), w = UI.wiz;
     const go = () => {
       const o = { ...w, days: w.weekdays.length };
+      if (o.supersets == null) o.supersets = GOALS[o.goal].run ? undefined : false;
       if (GOALS[o.goal].run && o.days > 3) { o.days = 3; }
       const prog = generateProgram(p, o);
       prog.weekdays = w.weekdays.slice(0, o.days === w.weekdays.length ? 7 : o.days);
@@ -4154,7 +4341,7 @@ const A = {
       ${si < pr.templates[ti].slots.length - 1 ? `<button class="btn block" style="margin-top:10px" data-a="slotSS" data-t="${ti}" data-s="${si}">${sl.ss ? 'Délier la supersérie' : 'Supersérie avec l’exercice suivant'}</button>` : ''}
       <button class="btn danger block" style="margin-top:10px" data-a="removeSlot" data-t="${ti}" data-s="${si}">Retirer de la séance</button><button class="btn block" style="margin-top:8px" data-a="closeModal">Fermer</button>`);
   },
-  swapSlot: el => { const pr = P().program; pr.templates[+el.dataset.t].slots[+el.dataset.s].ex = el.dataset.v; save(); closeModal(); render(); toast('Exercice remplacé'); },
+  swapSlot: el => { const pr = P().program; const sl = pr.templates[+el.dataset.t].slots[+el.dataset.s]; sl.ex = el.dataset.v; if (sl.role === 'plyo') sl.locked = true; save(); closeModal(); render(); toast('Exercice remplacé'); },
   removeSlot: el => { const pr = P().program; pr.templates[+el.dataset.t].slots.splice(+el.dataset.s, 1); save(); closeModal(); render(); },
   pickSession: () => { const pr = P().program; openModal(`<h2>Choisir une séance</h2><div class="opts">${pr.templates.map((t, ti) => `<button class="opt" data-a="startSession" data-v="${ti}"><b>${esc(t.name)}</b><small>${t.slots.map(s => EX[s.ex].n).slice(0, 4).join(', ')}…</small></button>`).join('')}</div><p class="tiny dim">Seule la séance prévue fait avancer le programme.</p>`); },
   /* séance */
@@ -4207,7 +4394,7 @@ const A = {
   viewSession: el => {
     const s = P().sessions.find(x => x.id === el.dataset.v); if (!s) return;
     openModal(`<h2>${esc(s.name)}</h2><p class="small muted">${fdateL(s.d)} · ${s.min} min · RPE ${s.srpe ?? '?'}${s.light ? ' · allégée' : ''}</p>
-      ${s.exercises.map(e => `<div style="margin:8px 0"><b>${esc(EX[e.ex] ? EX[e.ex].n : e.ex)}</b><div class="small muted">${e.sets.filter(x => x.done).map(x => `${x.type === 'warm' ? '(é) ' : ''}${x.kg ? fmt(x.kg) + ' × ' : ''}${x.reps}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ') || '—'}</div></div>`).join('')}
+      ${s.exercises.map(e => `<div style="margin:8px 0"><b>${esc(EX[e.ex] ? EX[e.ex].n : e.ex)}</b><div class="small muted">${e.sets.filter(x => x.done).map(x => `${x.type === 'warm' ? '(é) ' : ''}${x.kg ? (EX[e.ex] && loadInfo(EX[e.ex], P()).n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ') || '—'}</div></div>`).join('')}
       ${s.notes ? `<p class="small">${esc(s.notes)}</p>` : ''}<div class="row"><button class="btn danger" data-a="delSession" data-v="${s.id}">Supprimer</button><button class="btn" style="flex:1" data-a="closeModal">Fermer</button></div>`);
   },
   delSession: el => confirmBox('Supprimer cette séance de l’historique ? (les 1RM déjà calculés restent)', () => { const p = P(); p.sessions = p.sessions.filter(s => s.id !== el.dataset.v); save(); render(); }, 'Supprimer'),
@@ -4317,7 +4504,7 @@ function registerCustomEx() {
     EX[c.id] = {
       id: c.id, n: c.n, p: c.p, t: c.t, load: c.load, m: c.m || [], s: c.s || [],
       eq: (c.eq || []).map(k => [k]), lvl: 1, uni: !!c.uni, senior: !!c.senior, timed: !!c.timed, contacts: c.t === 'plyo',
-      cues: c.cues && c.cues.length ? c.cues : ['Exercice personnalisé'], alt: [], custom: true, hidden: !!c.hidden,
+      cues: c.cues && c.cues.length ? c.cues : ['Exercice personnalisé'], alt: [], custom: true, hidden: !!c.hidden, impl: +c.impl || 2,
     };
   });
 }
@@ -4342,6 +4529,7 @@ function toolExos() {
       <div class="field"><span>Muscles principaux</span><div class="row">${Object.entries(MUSCLES).map(([k, l]) => chk('m', k, l)).join('')}</div></div>
       <div class="field"><span>Muscles secondaires</span><div class="row">${Object.entries(MUSCLES).map(([k, l]) => chk('s', k, l)).join('')}</div></div>
       <div class="field"><span>Matériel nécessaire (un seul suffit ; rien = sans matériel)</span><div class="row">${EQUIP.map(([k, l]) => chk('eq', k, l.split(' (')[0])).join('')}</div></div>
+      ${f.load === 'halteres' || f.load === 'kb' ? `<label class="field"><span>Nombre d’haltères / kettlebells tenus</span><select data-cx="impl"><option value="2" ${(f.impl || 2) == 2 ? 'selected' : ''}>2 (la charge saisie = poids d’un haltère)</option><option value="1" ${f.impl == 1 ? 'selected' : ''}>1</option></select></label>` : ''}
       <label class="chk"><input type="checkbox" data-cx="uni" ${f.uni ? 'checked' : ''}> Unilatéral (séries par côté)</label>
       <label class="chk"><input type="checkbox" data-cx="timed" ${f.timed ? 'checked' : ''}> En secondes (chrono ▶ pendant la séance)</label>
       <label class="chk"><input type="checkbox" data-cx="senior" ${f.senior ? 'checked' : ''}> Adapté sport santé / seniors</label>
@@ -4599,13 +4787,13 @@ function programPayload(p) {
   const pr = p.program;
   const cx = {};
   pr.templates.forEach(t => t.slots.forEach(s => { if (DB.customEx && DB.customEx[s.ex]) cx[s.ex] = DB.customEx[s.ex]; }));
-  return { v: 1, n: p.name, g: pr.goal, l: pr.level, pu: pr.public, pe: pr.periodization, w: pr.weeks, de: pr.deloadEvery, du: pr.duration, wd: pr.weekdays, c: pr.cardio, m: pr.mobility, pl: pr.plyo ? 1 : 0,
-    t: pr.templates.map(t => [t.name, t.slots.map(s => [s.ex, s.role, s.ss ? 1 : 0, s.fixed ? [s.fixed.sets, s.fixed.rMin, s.fixed.rMax, s.fixed.rpe, s.fixed.rest] : 0])]), cx };
+  return { v: 1, sp: pr.sports || [], n: p.name, g: pr.goal, l: pr.level, pu: pr.public, pe: pr.periodization, w: pr.weeks, de: pr.deloadEvery, du: pr.duration, wd: pr.weekdays, c: pr.cardio, m: pr.mobility, pl: pr.plyo ? 1 : 0,
+    t: pr.templates.map(t => [t.name, t.slots.map(s => [s.ex, s.role, s.ss ? 1 : 0, s.fixed ? [s.fixed.sets, s.fixed.rMin, s.fixed.rMax, s.fixed.rpe, s.fixed.rest] : 0, s.slot || 0, s.locked ? 1 : 0])]), cx };
 }
 function programFromPayload(d, profile) {
   Object.entries(d.cx || {}).forEach(([id, c]) => { DB.customEx[id] = c; }); registerCustomEx();
-  const prog = { id: uid(), createdAt: todayISO(), goal: d.g, level: d.l, public: d.pu, days: d.t.length, weekdays: d.wd || [], duration: d.du || 60, periodization: d.pe, weeks: d.w, deloadEvery: d.de, plyo: !!d.pl, cardio: d.c || {}, mobility: d.m || [], progress: { week: 1, idx: 0 },
-    templates: d.t.map(([name, slots]) => ({ name, slots: slots.filter(s => EX[s[0]]).map(([ex, role, ss, f]) => { const o = { ex, role }; if (ss) o.ss = true; if (f) o.fixed = { sets: f[0], rMin: f[1], rMax: f[2], rpe: f[3], rest: f[4] }; return o; }) })) };
+  const prog = { id: uid(), createdAt: todayISO(), goal: d.g, level: d.l, public: d.pu, days: d.t.length, weekdays: d.wd || [], duration: d.du || 60, periodization: d.pe, weeks: d.w, deloadEvery: d.de, plyo: !!d.pl, cardio: d.c || {}, mobility: d.m || [], progress: { week: 1, idx: 0 }, engine: 2, sports: d.sp || [],
+    templates: d.t.map(([name, slots]) => ({ name, slots: slots.filter(s => EX[s[0]]).map(([ex, role, ss, f, slot, locked]) => { const o = { ex, role }; if (slot) o.slot = slot; if (locked) o.locked = true; if (ss) o.ss = true; if (f) o.fixed = { sets: f[0], rMin: f[1], rMax: f[2], rpe: f[3], rest: f[4] }; return o; }) })) };
   prog.plan = buildPlan(prog);
   prog.templates.forEach((t, ti) => t.estMin = Math.round(templateMinutes(prog, ti, profile)));
   return prog;
@@ -4684,8 +4872,8 @@ function csvDownload(name, rows) {
 function exportCSV(kind) {
   const p = P(), nm = p.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-');
   if (kind === 'sets') {
-    const rows = [['Date', 'Séance', 'Exercice', 'Rôle', 'Type de série', 'N°', 'Charge (kg)', 'Reps / s', 'RPE', '1RM estimé (kg)', 'Durée séance (min)', 'RPE séance']];
-    (p.sessions || []).forEach(s => s.exercises.forEach(e => { let n = 0; e.sets.filter(x => x.done).forEach(x => { n++; rows.push([s.d, s.name, EX[e.ex] ? EX[e.ex].n : e.ex, ROLE_L[e.role] || '', x.type === 'warm' ? 'échauffement' : 'travail', n, x.kg || null, x.reps, x.rpe || null, x.type === 'work' && x.kg && x.reps ? e1rm(x.kg, x.reps, x.rpe || 10) : null, s.min, s.srpe]); }); }));
+    const rows = [['Date', 'Séance', 'Exercice', 'Rôle', 'Type de série', 'N°', 'Charge (kg)', 'Unité de charge', 'Reps / s', 'RPE', '1RM estimé (kg)', 'Durée séance (min)', 'RPE séance']];
+    (p.sessions || []).forEach(s => s.exercises.forEach(e => { let n = 0; e.sets.filter(x => x.done).forEach(x => { n++; rows.push([s.d, s.name, EX[e.ex] ? EX[e.ex].n : e.ex, ROLE_L[e.role] || '', x.type === 'warm' ? 'échauffement' : 'travail', n, x.kg || null, x.kg && EX[e.ex] ? loadInfo(EX[e.ex], p).long : '', x.reps, x.rpe || null, x.type === 'work' && x.kg && x.reps ? e1rm(x.kg, x.reps, x.rpe || 10) : null, s.min, s.srpe]); }); }));
     csvDownload(`PAO-${nm}-series-${todayISO()}.csv`, rows);
   } else {
     const rows = [['Date', 'Activité', 'Durée (min)', 'Distance (km)', 'RPE', 'Charge (UA)', 'Note']];
@@ -4855,6 +5043,7 @@ document.addEventListener('input', e => {
     if (el.type === 'checkbox' && el.dataset.k) { const arr = UI.cx[k] = UI.cx[k] || []; const i = arr.indexOf(el.dataset.k); if (el.checked && i < 0) arr.push(el.dataset.k); if (!el.checked && i >= 0) arr.splice(i, 1); }
     else if (el.type === 'checkbox') UI.cx[k] = el.checked;
     else UI.cx[k] = k === 'cues' ? el.value.split('\n') : el.value;
+    if (k === 'load') setTimeout(render, 0);
   }
   if (el.dataset.csf && UI.cs) UI.cs[el.dataset.csf] = el.value;
   if (el.dataset.csi != null && UI.cs) { const it = UI.cs.items[+el.dataset.csi], k = el.dataset.k; it[k] = el.type === 'checkbox' ? el.checked : k === 'role' ? el.value : k === 'rpe' ? (el.value === '' ? null : num(el.value)) : el.value; }
