@@ -266,6 +266,12 @@ table.t th{color:var(--tx3);font-weight:600}
 .mbig{text-align:center;padding:36px 0 28px}.mrep{font-size:1.2rem;font-weight:700;color:var(--tx2)}.mph{font-size:2.6rem;font-weight:900;margin-top:20px}.mct{font-size:7rem;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
 .mbar{height:14px;background:var(--s2);border-radius:7px;overflow:hidden;margin-top:20px}.mbar i{display:block;height:100%;width:0}.mstop{min-height:64px;font-size:1.2rem}
 
+.oblk{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--s2)}.oblk.ss{border:2px solid var(--acc)}.ohead{margin-bottom:8px}.ohead b{color:var(--acc)}
+.orow{display:flex;flex-direction:column;gap:8px}.obt{display:flex;gap:6px}.obt .btn{flex:1}.obt .btn[data-a=orgRep]{flex:2.4}
+.olink{display:block;width:100%;background:none;border:0;color:var(--tx2);font:inherit;font-size:.8rem;padding:11px 0;cursor:pointer;text-align:center}.olink.on{color:var(--acc);font-weight:700}
+.rgh{font-size:.85rem;color:var(--tx2);margin:14px 0 4px}
+.mlv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.mlv>i{flex:none;width:18px;height:18px;border-radius:6px;margin-top:2px}.mlv.none{opacity:.5}
+
 </style>
 </head>
 <body>
@@ -3111,7 +3117,8 @@ function sportTemplates(o) {
   // ordre pensé pour les superséries : chaque exercice lourd est suivi d’un exercice léger fait pendant sa récup
   const A = { key: 'SP_A', name: 'Force bas du corps', slots: [['plyoRun', 'plyo'], ['squatSp', 'main'], [run ? 'calfUni' : 'calfSol', 'acc'], ['uniSpA', 'main2'], [run ? 'copen' : 'coreB', 'core'], ['hingeUni', 'sec'], ['pullHUni', 'sec']] };
   const B = { key: 'SP_B', name: 'Chaîne postérieure & unilatéral', slots: [['plyoRun2', 'plyo'], ['hingeSp', 'main'], [run ? 'tibial' : 'calfUni', 'acc'], ['uniSpB', 'main2'], [run || bike ? 'hipFlex' : 'abd', 'acc'], ['pullVA', 'sec'], ['coreA', 'core']] };
-  const C = { key: 'SP_C', name: 'Unilatéral & haut du corps', slots: [['plyoRun', 'plyo'], ['uniSpC', 'main2'], ['abd', 'acc'], ['pullVA', 'main'], ['carry', 'core'], ['pushVUni', 'sec'], ['hingeUni2', 'sec']] };
+  const C = { key: 'SP_C', name: 'Unilatéral & haut du corps', slots: [['plyoRun', 'plyo'], ['uniSpC', 'main2'], ['abd', 'acc'], ['pushHA', 'main'], ['carry', 'core'], ['pushVUni', 'sec'], ['hingeUni2', 'sec']] };
+  if (o.days < 3) A.slots.push(['pushHA', 'sec', true]); // la séance C porte la poussée : sans elle, on la met en A
   if (swim) { A.slots.push(['rotExt', 'acc']); B.slots.splice(6, 0, ['pullover', 'acc']); C.slots.push(['rotExt', 'acc']); }
   return [A, B, C].slice(0, Math.min(3, Math.max(1, o.days)));
 }
@@ -3156,6 +3163,17 @@ function pairSupersets(t, fill) {
   }
 }
 
+/* Grands groupes musculaires : l’ACSM recommande de tous les travailler chaque semaine */
+const BIG_M = ['pec', 'dos', 'quad', 'isch', 'fess'];
+const isStrength = s => !['plyo', 'power', 'bal'].includes(s.role);
+function missingMuscles(prog) { const has = new Set(prog.templates.flatMap(t => t.slots.filter(s => isStrength(s) && EX[s.ex]).flatMap(s => EX[s.ex].m))); return BIG_M.filter(m => !has.has(m)); }
+/* vrai si cet exercice est le seul du programme à cibler un grand groupe : on ne le retire pas pour gagner du temps */
+function soleMuscle(prog, slot) {
+  if (!isStrength(slot)) return false;
+  const others = new Set(prog.templates.flatMap(t => t.slots.filter(s => s !== slot && isStrength(s)).flatMap(s => EX[s.ex].m)));
+  return EX[slot.ex].m.some(m => BIG_M.includes(m) && !others.has(m));
+}
+
 /* ---------- Génération du programme ---------- */
 function generateProgram(profile, o) {
   const goal = GOALS[o.goal];
@@ -3172,7 +3190,7 @@ function generateProgram(profile, o) {
     const k = def.key;
     const used = new Set();
     const slots = [];
-    def.slots.forEach(([slotKey, role]) => {
+    def.slots.forEach(([slotKey, role, keep]) => {
       if (role === 'plyo') {
         if (!wantPlyo && o.public !== 'senior') return;
         if (o.public === 'senior') { if (used.has('assis_debout_rapide') || slots.some(s => s.ex === 'assis_debout_rapide')) return; const id = pickExercise('powerSenior', profile, o, used); if (id) { used.add(id); slots.push({ ex: id, role: 'power', slot: 'powerSenior' }); } return; }
@@ -3182,7 +3200,7 @@ function generateProgram(profile, o) {
       }
       if (role === 'power') { if (!wantPower) return; }
       const id = pickExercise(slotKey, profile, o, used);
-      if (id) { used.add(id); slots.push({ ex: id, role, slot: slotKey }); }
+      if (id) { used.add(id); slots.push(Object.assign({ ex: id, role, slot: slotKey }, keep ? { keep: true } : {})); }
     });
     if (o.public === 'senior' && (k.startsWith('FB') || k.startsWith('L') || k.startsWith('SP'))) {
       const id = pickExercise('bal', profile, o, used); if (id) { used.add(id); slots.push({ ex: id, role: 'bal', slot: 'bal' }); }
@@ -3201,7 +3219,7 @@ function generateProgram(profile, o) {
     while (total() > o.duration && guard++ < 20) {
       let removed = false;
       for (const r of order) {
-        const cand = t.slots.map((s, i) => s.role === r ? i : -1).filter(i => i >= 0);
+        const cand = t.slots.map((s, i) => s.role === r && !s.keep && !soleMuscle(prog, s) ? i : -1).filter(i => i >= 0);
         const nonUni = cand.filter(i => !EX[t.slots[i].ex].uni);
         const idx = nonUni.length ? nonUni[nonUni.length - 1] : cand.length ? cand[cand.length - 1] : -1;
         if (idx >= 0 && !(r === 'sec' && t.slots.filter(s => s.role === 'sec').length <= 1)) { if (idx > 0 && t.slots[idx - 1].ss) t.slots[idx - 1].ss = !!t.slots[idx].ss && false; t.slots.splice(idx, 1); removed = true; break; }
@@ -3278,11 +3296,10 @@ function weekSlots(prog, wk, ti, profile) {
   const t = prog.templates[ti]; if (!t) return [];
   const opts = { level: prog.level, public: prog.public };
   const cap = Math.min(wk.plyo == null ? 3 : wk.plyo, prog.level === 1 ? 2 : 3);
+  const show = sl => sl.fixed ? true : sl.role === 'plyo' ? cap > 0 : sl.role === 'power' ? (wk.power == null ? 1 : wk.power) > 0 : true;
+  let prev = null; // un exercice masqué (pliométrie hors phase) ne doit pas relier ses voisins
   return t.slots.map((sl, si) => Object.assign({}, sl, { si })).filter(sl => {
-    if (sl.fixed) return true;
-    if (sl.role === 'plyo') return cap > 0;
-    if (sl.role === 'power') return (wk.power == null ? 1 : wk.power) > 0;
-    return true;
+    const ok = show(sl); if (ok) prev = sl; else if (prev && prev.ss && !sl.ss) prev.ss = false; return ok;
   }).map(sl => {
     // salle sans le matériel : on remplace par la première alternative disponible (comme un changement de salle dans Fitbod)
     if (!sl.fixed && EX[sl.ex] && !eqOK(EX[sl.ex], equipSet(profile))) {
@@ -3645,7 +3662,7 @@ function viewHome() {
   if (!hideHome('streak')) { const st = streakInfo(p), g = currentGym(p), fat = recoveryState(p); const tired = Object.entries(fat).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
     h += `<div class="card"><div class="row between"><div><b>🔥 ${st.n} semaine${st.n > 1 ? 's' : ''} d’affilée</b><div class="tiny dim">muscu cette semaine : ${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''} · <a href="#" data-a="weekGoals">modifier</a></div></div>${g ? `<button class="chip" data-a="gymPick" style="cursor:pointer">📍 ${esc(g.name)}</button>` : ''}</div>
       <div class="wkbar">${Array.from({ length: st.goal }, (_, i) => `<i class="${i < st.cur ? 'on' : ''}"></i>`).join('')}</div>
-      ${tired.length ? `<div class="tiny" style="margin-top:8px;color:var(--c2)">Encore en récupération : ${tired.map(([m, v]) => `${MUSCLES[m]} ${Math.round(v * 100)} %`).join(', ')}</div>` : ''}</div>`; }
+      ${tired.length ? `<div class="tiny" style="margin-top:8px">Encore en récupération : ${tired.map(([m, v]) => `<i class="sw" style="background:${lvlOf(REC_L, v)[2]}"></i> ${MUSCLES[m]}`).join(' · ')}</div>` : ''}</div>`; }
   if (!hideHome('custom') && (DB.customSessions || []).length && !DB.draft) h += `<div class="card"><div class="row between"><h3>Mes séances</h3><button class="btn sm ghost" data-a="tool" data-v="seances">Gérer</button></div><div class="row">${DB.customSessions.slice(0, 6).map(c => `<button class="btn sm" data-a="csStart" data-v="${c.id}">▶ ${esc(c.name)}</button>`).join('')}</div></div>`;
   if (!hideHome('checkin')) h += checkinCard(p);
   if (!hideHome('week')) h += weekCard(p);
@@ -3749,7 +3766,7 @@ function viewProg() {
       const first = pr.plan.find(w => !w.deload && w.plyo > 0);
       return (hidden > 0 && first ? `<div class="tiny dim" style="margin:2px 0 6px">Pliométrie / puissance : à partir de la semaine ${first.w}${pr.periodization === 'blocs' ? ' (phase ' + esc(PHASES[first.phase].l) + ')' : ''}, d’abord à faible intensité.</div>` : '') +
       (() => { const BL = blockLabels(ws); return ws.map((sl, k) => { const si = sl.si; const ps = prescribe(pr, wk, ti, sl, p); const bl = BL[k], linked = bl.size > 1; return `${linked && bl.a === k ? ssHead(ws, bl, x => prescribe(pr, wk, ti, x, p).rest) : ''}<div class="exline ${linked ? 'sslink' : ''}" data-a="slotMenu" data-t="${ti}" data-s="${si}"><div><div class="role ${sl.role}">${blockBadge(bl)}${ROLE_L[sl.role]}${linked ? ' · ' + SS_NAME(bl.size).toLowerCase() + ' ' + bl.n : ''}${sl.fixed ? ' · perso' : ''}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${sl.subst ? `<div class="tiny" style="color:var(--c4)">remplace ${esc(EX[sl.subst].n)} (pas dans cette salle)</div>` : ''}${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}</div><div class="rx">${rxText(ps, sl.ex)}</div></div>`; }).join(''); })(); })()}
-    <div class="row" style="margin-top:8px"><button class="btn sm" data-a="startSession" data-v="${ti}">Faire cette séance</button><button class="btn sm ghost" data-a="express" data-v="${ti}">⏱ Version express</button><button class="btn sm ghost" data-a="org" data-v="${ti}">⇅ Organiser</button></div></div>`).join('');
+    <div class="row" style="margin-top:8px"><button class="btn sm" data-a="startSession" data-v="${ti}">Faire cette séance</button><button class="btn sm ghost" data-a="express" data-v="${ti}">⏱ Version express</button><button class="btn sm ghost" data-a="org" data-v="${ti}">⇅ Organiser</button><button class="btn sm ghost" data-a="addQuick" data-v="${ti}">+ Exercice</button></div></div>`).join('');
   const vol = weeklyVolume(pr, p, wi);
   const tgt = g.volumeTarget;
   return `<div class="wrap">
@@ -3761,6 +3778,7 @@ function viewProg() {
     ${pr.periodization === 'blocs' ? phaseBar(pr, wi) : ''}
     <div class="weeks">${weeks}</div>
     <div class="row between"><h3>Semaine ${wi + 1} · ${esc(wk.label)}</h3>${wk.deload ? '<span class="chip warn">Décharge</span>' : ''}</div>
+    ${balanceCard(pr, p)}
     ${sessions}
     ${rtCard(p)}
     ${prioCard(pr, p, wi)}
@@ -4064,7 +4082,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.9</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.0</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4420,7 +4438,8 @@ const A = {
     const p = P(), pr = p.program, ti = +el.dataset.t, si = +el.dataset.s, sl = pr.templates[ti].slots[si];
     const cands = swapCandidates(sl.ex, p, pr.level);
     openModal(exInfoHTML(sl.ex).replace('<button class="btn block" style="margin-top:12px" data-a="closeModal">Fermer</button>', '') +
-      `<h3 style="margin-top:14px">Remplacer dans le programme</h3><div class="list">${cands.map(c => `<div class="it"><span>${esc(EX[c].n)}${EX[c].senior ? ' <span class="chip">santé</span>' : ''}</span><button class="btn sm" data-a="swapSlot" data-t="${ti}" data-s="${si}" data-v="${c}">Choisir</button></div>`).join('') || '<div class="empty">Aucune alternative avec ton matériel</div>'}</div><button class="btn block" data-a="swapFind" data-t="${ti}" data-s="${si}">Chercher un autre mouvement</button>
+      `<h3 style="margin-top:14px">Remplacer dans le programme</h3>${sl.role === 'plyo' ? `<div class="list">${cands.map(c => `<div class="it"><span>${esc(EX[c].n)}</span><button class="btn sm" data-a="repGo" data-k="${ti}" data-i="${si}" data-b="" data-v="${c}">Choisir</button></div>`).join('')}</div>` : replHTML({ k: ti, i: si })}
+      ${!sl.fixed && ['main', 'main2', 'sec', 'acc'].includes(sl.role) ? `<h3 style="margin-top:14px">Importance</h3><div class="seg">${['main', 'sec', 'acc'].map(r => `<button class="${sl.role === r || (r === 'main' && sl.role === 'main2') ? 'on' : ''}" data-a="slotRole" data-t="${ti}" data-s="${si}" data-v="${r === 'main' && EX[sl.ex].uni ? 'main2' : r}">${ROLE_L[r]}</button>`).join('')}</div><p class="tiny dim">Règle les séries, les reps, l’intensité et le repos.</p>` : ''}
       ${si < pr.templates[ti].slots.length - 1 ? `<button class="btn block" style="margin-top:10px" data-a="slotSS" data-t="${ti}" data-s="${si}">${sl.ss ? 'Délier la supersérie' : 'Supersérie avec l’exercice suivant'}</button>` : ''}
       <button class="btn danger block" style="margin-top:10px" data-a="removeSlot" data-t="${ti}" data-s="${si}">Retirer de la séance</button><button class="btn block" style="margin-top:8px" data-a="closeModal">Fermer</button>`);
   },
@@ -4442,7 +4461,7 @@ const A = {
     s.exercises = s.exercises.map(e => { if (e.sets.some(x => x.done)) return e; const sl = { ex: e.ex, role: e.role, fixed: e.fixed, ss: e.ss }; return makeSessionEx(pr, wk, s.ti, sl, p, true); });
     save(); renderSession(); toast('Séance allégée');
   },
-  sessionMenu: () => openModal(`<h2>Séance</h2><div class="opts"><button class="opt" data-a="addEx"><b>Ajouter un exercice</b></button><button class="opt" data-a="abandon"><b style="color:var(--bad)">Abandonner la séance</b><small>Rien n’est enregistré</small></button></div>`),
+  sessionMenu: () => openModal(`<h2>Séance</h2><div class="opts"><button class="opt" data-a="org" data-v="draft"><b>Organiser la séance</b><small>Ordre, superséries, remplacements</small></button><button class="opt" data-a="addEx"><b>Ajouter un exercice</b></button><button class="opt" data-a="abandon"><b style="color:var(--bad)">Abandonner la séance</b><small>Rien n’est enregistré</small></button></div>`),
   abandon: () => confirmBox('Abandonner la séance sans l’enregistrer ?', () => { DB.draft = null; UI.sessionOpen = false; stopTimer(); wakeOff(); save(); render(); }, 'Abandonner'),
   addEx: () => { const p = P(); const ids = Object.values(EX).filter(e => !e.hidden && eqOK(e, equipSet(p))).sort((a, b) => a.n.localeCompare(b.n)); openModal(`<h2>Ajouter un exercice</h2><div class="list">${ids.map(e => `<div class="it"><span>${esc(e.n)}</span><button class="btn sm" data-a="addExGo" data-v="${e.id}">+</button></div>`).join('')}</div>`); },
   addExGo: el => { const p = P(), s = DB.draft, { pr, wk } = sessCtx(); const ex = EX[el.dataset.v]; const role = ex.t === 'plyo' ? 'plyo' : ex.t === 'power' ? 'power' : ex.t === 'core' ? 'core' : ex.t === 'bal' ? 'bal' : 'acc'; s.exercises.push(makeSessionEx(pr, wk, s.ti, { ex: ex.id, role }, p, s.light)); save(); closeModal(); renderSession(); },
@@ -4452,7 +4471,7 @@ const A = {
     openModal(`<h2>${esc(EX[e.ex].n)}</h2><div class="row">${ei < DB.draft.exercises.length - 1 ? `<button class="btn sm" data-a="exSS" data-v="${ei}">${e.ss ? 'Délier la supersérie' : 'Supersérie avec le suivant'}</button>` : ''}${ei ? `<button class="btn sm" data-a="exMove" data-d="-1" data-v="${ei}">▲ Monter</button>` : ''}${ei < DB.draft.exercises.length - 1 ? `<button class="btn sm" data-a="exMove" data-d="1" data-v="${ei}">▼ Descendre</button>` : ''}<button class="btn sm" data-a="addSet" data-v="${ei}">+ Série</button><button class="btn sm" data-a="delSet" data-v="${ei}">− Série</button><button class="btn sm" data-a="exInfo" data-v="${e.ex}">Consignes</button>${e.presc.kg && loadType(EX[e.ex], p) === 'barre' ? `<button class="btn sm" data-a="platesFor" data-v="${e.presc.kg}">Disques</button>` : ''}<button class="btn sm danger" data-a="delEx" data-v="${ei}">Retirer</button></div>
       <label class="field" style="margin-top:12px"><span>Note sur cet exercice (gardée pour les prochaines fois : réglage de machine, hauteur de banc, sensation…)</span><textarea data-exnote="${e.ex}">${esc((p.exNotes || {})[e.ex] || '')}</textarea></label>
       <p class="tiny dim">Astuce : touche le numéro d’une série pour en faire une série dégressive (drop set), un rest-pause ou une série à l’échec.</p>
-      <h3 style="margin-top:14px">Remplacer (pour aujourd’hui)</h3><div class="list">${cands.map(c => `<div class="it"><span>${esc(EX[c].n)}</span><button class="btn sm" data-a="swapEx" data-e="${ei}" data-v="${c}">Choisir</button></div>`).join('') || '<div class="empty">Aucune alternative</div>'}</div><button class="btn block" data-a="swapFind" data-e="${ei}">Chercher un autre mouvement</button>`);
+      <h3 style="margin-top:14px">Remplacer (pour aujourd’hui)</h3>${replHTML({ k: 'draft', i: ei })}`);
   },
   addSet: el => { const e = DB.draft.exercises[+el.dataset.v]; const last = e.sets.filter(x => x.type === 'work').slice(-1)[0] || {}; e.sets.push({ type: 'work', kg: last.kg ?? e.presc.kg, reps: last.reps ?? e.presc.rTarget, rpe: e.presc.rpe, done: false }); save(); closeModal(); renderSession(); },
   delSet: el => { const e = DB.draft.exercises[+el.dataset.v]; const i = e.sets.map(x => !x.done).lastIndexOf(true); if (i >= 0) e.sets.splice(i, 1); save(); closeModal(); renderSession(); },
@@ -5328,7 +5347,7 @@ function muscleMap(values, mode) {
     ${R('fess', '<ellipse cx="42" cy="114" rx="9" ry="9" fill="FILL"/><ellipse cx="58" cy="114" rx="9" ry="9" fill="FILL"/>')}
     ${R('isch', '<ellipse cx="40.5" cy="144" rx="6.5" ry="19" fill="FILL"/><ellipse cx="59.5" cy="144" rx="6.5" ry="19" fill="FILL"/>')}
     ${R('mol', '<ellipse cx="40.5" cy="178" rx="6" ry="14" fill="FILL"/><ellipse cx="59.5" cy="178" rx="6" ry="14" fill="FILL"/>')}</g>`;
-  return `<svg class="chart" viewBox="0 0 210 200" role="img" aria-label="Carte des muscles">${front}${back}<text x="50" y="199" text-anchor="middle">Face</text><text x="160" y="199" text-anchor="middle">Dos</text></svg>`;
+  return `<svg class="chart" viewBox="0 0 210 212" role="img" aria-label="Carte des muscles">${front}${back}<text x="50" y="209" text-anchor="middle">Face</text><text x="160" y="209" text-anchor="middle">Dos</text></svg>`;
 }
 function suiviMuscles() {
   const p = P(), mode = UI.mapMode || 'vol';
@@ -6498,6 +6517,154 @@ Object.assign(A, {
   mtOK: () => { const { ei, si, reps, rpe } = METRO; metroClose(); const e = DB.draft && DB.draft.exercises[ei], x = e && e.sets[si]; if (!x || x.done) return; x.reps = reps; x.rpe = rpe; setDone(ei, si); },
 });
 document.addEventListener('change', e => { const k = e.target.dataset.mt; if (k) { DB.settings[k] = e.target.checked; save(); } });
+
+/* PAO v2.0 — organiseur (superséries), remplacements logiques, équilibre du programme, carte rouge/jaune/vert */
+'use strict';
+
+/* ================= Blocs : exercices seuls ou superséries ================= */
+const toBlocks = l => { const B = []; let c = []; l.forEach(x => { c.push(x); if (!x.ss) { B.push(c); c = []; } }); if (c.length) B.push(c); return B; };
+function fromBlocks(l, B) { const out = []; B.filter(b => b.length).forEach(b => b.forEach((x, i) => { x.ss = i < b.length - 1; out.push(x); })); l.splice(0, l.length, ...out); }
+function blockPos(B, i) { let n = 0; for (let b = 0; b < B.length; b++) { if (i < n + B[b].length) return [b, i - n]; n += B[b].length; } return [B.length - 1, 0]; }
+/* déplace un exercice sans jamais casser une supersérie voisine : dans son bloc, puis hors du bloc, puis par-dessus le bloc suivant */
+function moveEx(l, i, d) {
+  const B = toBlocks(l), [b, k] = blockPos(B, i), x = B[b][k], j = k + d;
+  if (j >= 0 && j < B[b].length) { B[b][k] = B[b][j]; B[b][j] = x; }
+  else if (B[b].length > 1) { B[b].splice(k, 1); B.splice(d > 0 ? b + 1 : b, 0, [x]); }
+  else if (B[b + d]) { B[b] = B[b + d]; B[b + d] = [x]; }
+  fromBlocks(l, B); return l.indexOf(x);
+}
+function moveBlock(l, i, d) { const B = toBlocks(l), [b] = blockPos(B, i); if (!B[b + d]) return; const t = B[b]; B[b] = B[b + d]; B[b + d] = t; fromBlocks(l, B); }
+function removeAt(l, i) { const B = toBlocks(l), [b, k] = blockPos(B, i); B[b].splice(k, 1); fromBlocks(l, B); }
+
+/* ================= Organiser (programme ou séance en cours) ================= */
+const orgList = () => UI.org === 'draft' ? DB.draft.exercises : P().program.templates[UI.org].slots;
+function orgDone() { if (UI.org === 'draft') { save(); renderSession(); } else { reEst(P().program, UI.org); save(); render(); } }
+function openOrg(k) { UI.org = k; UI.orgSnap = JSON.stringify(orgList()); orgModal(k); }
+orgModal = function (k) {
+  UI.org = k; const l = orgList(), B = toBlocks(l), BL = blockLabels(l), dr = k === 'draft', t = dr ? null : P().program.templates[k];
+  const sh = document.querySelector('#modal .sheet'), y = UI.orgOpen && sh ? sh.scrollTop : 0;
+  let i = 0;
+  const rows = B.map((b, bi) => {
+    const first = i, ss = b.length > 1;
+    const inner = b.map((s, j) => { const n = i++; return `<div class="orow"><div class="onm">${blockBadge(BL[n])}<b>${esc(EX[s.ex].n)}</b><div class="tiny dim">${ROLE_L[s.role]} · ${EX[s.ex].m.map(m => MUSCLES[m]).join(', ')}</div></div>
+      <div class="obt"><button class="btn sm" data-a="orgMv" data-v="${n}" data-d="-1" ${n || ss ? '' : 'disabled'} aria-label="Monter">▲</button><button class="btn sm" data-a="orgMv" data-v="${n}" data-d="1" ${n < l.length - 1 || ss ? '' : 'disabled'} aria-label="Descendre">▼</button><button class="btn sm" data-a="orgRep" data-v="${n}">Remplacer</button><button class="btn sm danger" data-a="orgDel" data-v="${n}" ${l.length > 1 ? '' : 'disabled'} aria-label="Retirer">✕</button></div></div>${j < b.length - 1 ? `<button class="olink on" data-a="orgLink" data-v="${n}">🔗 enchaînés · toucher pour séparer</button>` : ''}`; }).join('');
+    return `<div class="oblk ${ss ? 'ss' : ''}">${ss ? `<div class="row between ohead"><b>${SS_NAME(b.length)} ${BL[first].n}</b><span class="row" style="gap:4px"><button class="btn sm" data-a="orgBlk" data-v="${first}" data-d="-1" ${bi ? '' : 'disabled'}>▲ Bloc</button><button class="btn sm" data-a="orgBlk" data-v="${first}" data-d="1" ${bi < B.length - 1 ? '' : 'disabled'}>▼ Bloc</button></span></div>` : ''}${inner}</div>${bi < B.length - 1 ? `<button class="olink" data-a="orgLink" data-v="${i - 1}">+ relier ces deux exercices en supersérie</button>` : ''}`;
+  }).join('');
+  const changed = UI.orgSnap && UI.orgSnap !== JSON.stringify(l);
+  openModal(`<h2>Organiser${t ? ' : ' + esc(t.name) : ' la séance du jour'}</h2><p class="tiny dim">${t ? `≈ ${t.estMin} min · vaut pour toutes les semaines du programme.` : 'Ne change que la séance d’aujourd’hui, pas le programme.'}</p>
+    ${rows}<button class="btn block" style="margin-top:12px" data-a="orgAdd">+ Ajouter un exercice</button>
+    <div class="grid2" style="margin-top:8px"><button class="btn" data-a="orgAuto" data-v="1">Superséries auto</button><button class="btn" data-a="orgAuto" data-v="0" ${l.some(s => s.ss) ? '' : 'disabled'}>Tout séparer</button></div>
+    <div class="row" style="margin-top:12px;flex-wrap:nowrap">${changed ? '<button class="btn" data-a="orgUndo">Tout annuler</button>' : ''}<button class="btn primary" style="flex:1" data-a="closeModal">Terminé</button></div>`);
+  UI.orgOpen = true; document.querySelector('#modal .sheet').scrollTop = y;
+};
+{ const c0 = closeModal; closeModal = function () { UI.orgOpen = false; return c0.apply(this, arguments); }; }
+
+/* ================= Remplacer : propositions logiques, puis tout le reste ================= */
+/* le rôle suit le nouvel exercice : une isolation n’est pas prescrite comme un mouvement principal lourd */
+function fitRole(ex, old) {
+  if (['plyo', 'power', 'core', 'bal'].includes(ex.t)) return roleOf(ex);
+  if (['plyo', 'power', 'core', 'bal'].includes(old)) return ex.t === 'comp' ? 'sec' : 'acc';
+  if (ex.t === 'iso' && ['main', 'main2'].includes(old)) return 'acc';
+  if (old === 'main2' && !ex.uni) return 'main';
+  return old;
+}
+addSlot = function (ti, id) {
+  const pr = P().program, l = pr.templates[ti].slots; if (l.some(s => s.ex === id)) { toast('Déjà dans cette séance'); return false; }
+  if (l.length) l[l.length - 1].ss = false;
+  l.push({ ex: id, role: EX[id].t === 'comp' ? 'sec' : roleOf(EX[id]), locked: true, ss: false }); reEst(pr, ti); save(); return true;
+};
+function replaceIn(ctx, id) {
+  const l = ctx.k === 'draft' ? DB.draft.exercises : P().program.templates[ctx.k].slots, o = l[ctx.i];
+  if (l.some((s, j) => j !== ctx.i && s.ex === id)) { toast('Déjà dans cette séance'); return false; }
+  if (ctx.k === 'draft') { const s = DB.draft, { pr, wk } = sessCtx(); l[ctx.i] = makeSessionEx(pr, wk, s.ti, { ex: id, role: o.fixed ? o.role : fitRole(EX[id], o.role), fixed: o.fixed, ss: o.ss }, P(), s.light); save(); }
+  else { if (!o.fixed) o.role = fitRole(EX[id], o.role); if (EX[id].p !== EX[o.ex].p) delete o.slot; delete o.keep; o.ex = id; o.locked = true; reEst(P().program, ctx.k); save(); }
+  return true;
+}
+function replGroups(ctx) {
+  const p = P(), pr = p.program, l = ctx.k === 'draft' ? DB.draft.exercises : pr.templates[ctx.k].slots, id = l[ctx.i].ex, e = EX[id];
+  const eq = equipSet(p), lvl = pr ? pr.level : 3, inS = new Set(l.map(s => s.ex)), seen = new Set([id]);
+  const pool = Object.values(EX).filter(x => !x.hidden && !inS.has(x.id) && eqOK(x, eq) && x.lvl <= lvl);
+  const strong = x => !['plyo', 'power', 'bal'].includes(x.t);
+  const take = (f, n, score) => { const r = pool.filter(x => !seen.has(x.id) && f(x)).sort((a, b) => score(b) - score(a) || a.n.localeCompare(b.n, 'fr')).slice(0, n); r.forEach(x => seen.add(x.id)); return r; };
+  const near = x => (e.alt.includes(x.id) ? 4 : 0) + (x.t === e.t ? 2 : 0) + (!!x.uni === !!e.uni ? 1 : 0) + x.m.filter(m => e.m.includes(m)).length;
+  const G = [];
+  G.push(['Même type de mouvement', take(x => x.p === e.p || e.alt.includes(x.id), 6, near)]);
+  G.push([`Mêmes muscles : ${e.m.map(m => MUSCLES[m].toLowerCase()).join(', ')}`, take(x => strong(x) === strong(e) && x.m.some(m => e.m.includes(m)), 5, near)]);
+  const miss = pr ? missingMuscles(pr) : [];
+  if (miss.length) G.unshift([`⚠ Absent de ton programme : ${miss.map(m => MUSCLES[m].toLowerCase()).join(', ')}`, take(x => strong(x) && x.m.some(m => miss.includes(m)), 5, x => (x.t === 'comp' ? 2 : 0) - x.lvl)]);
+  return G.filter(g => g[1].length);
+}
+function replHTML(ctx) {
+  const C = `data-k="${ctx.k}" data-i="${ctx.i}" data-b="${ctx.back || ''}"`;
+  return replGroups(ctx).map(([h, l]) => `<h4 class="rgh">${esc(h)}</h4><div class="list">${l.map(x => `<div class="it" data-a="repGo" ${C} data-v="${x.id}" style="cursor:pointer"><div><b>${esc(x.n)}</b><div class="tiny dim">${x.m.map(m => MUSCLES[m]).join(', ')}${x.uni ? ' · unilatéral' : ''}</div></div><span class="btn sm">Choisir</span></div>`).join('')}</div>`).join('') + `<button class="btn block" style="margin-top:12px" data-a="repAll" ${C}>Voir tous les mouvements</button>`;
+}
+const ctxOf = d => ({ k: d.k === 'draft' ? 'draft' : +d.k, i: +d.i, back: d.b });
+function afterRep(ctx, ok, id) { if (ctx.k === 'draft') renderSession(); else render(); if (ctx.back) orgModal(ctx.k); if (ok) toast('Remplacé par : ' + EX[id].n); }
+
+/* sélecteur : filtres par muscle */
+pickRows = (base => q => { const f = PICK.filter, m = PICK.mus; if (m) PICK.filter = e => e.m.includes(m) && (!f || f(e)); const h = base(q); PICK.filter = f; return h; })(pickRows);
+exPicker = function (title, onPick, filter, back) {
+  PICK = { onPick, filter, back, mus: '' };
+  openModal(`<h2>${esc(title)}</h2><input data-q="pick" type="text" placeholder="Nom ou muscle : bulgare, fessiers, rowing…" autocomplete="off"><div class="row" id="pkMus" style="margin-top:8px;gap:6px">${[['', 'Tous'], ...Object.entries(MUSCLES)].map(([k, l]) => `<button class="btn sm ${k ? '' : 'primary'}" data-a="pkMus" data-v="${k}">${l}</button>`).join('')}</div><div class="list" id="pkList" style="margin-top:8px;min-height:50vh">${pickRows('')}</div><button class="btn block" data-a="pkCancel">Annuler</button>`);
+};
+
+/* ================= Équilibre du programme ================= */
+function balanceCard(pr, p) {
+  const eq = equipSet(p), miss = missingMuscles(pr).filter(m => Object.values(EX).some(e => !e.hidden && e.m.includes(m) && eqOK(e, eq) && !['plyo', 'power', 'bal'].includes(e.t)));
+  if (!miss.length) return '';
+  return `<div class="alert warn"><span class="ic">!</span><div>${miss.length > 1 ? 'Ces muscles n’ont' : 'Ce muscle n’a'} aucun exercice direct dans ton programme : <b>${miss.map(m => MUSCLES[m].toLowerCase()).join(', ')}</b>.<div class="row" style="margin-top:8px">${miss.map(m => `<button class="btn sm primary" data-a="prioAdd" data-v="${m}">+ ${MUSCLES[m]}</button>`).join('')}</div></div></div>`;
+}
+
+/* ================= Carte des muscles : rouge, orange, jaune, vert ================= */
+const REC_L = [[0.65, 'Fatigué', '#e5342b', 'à laisser au repos'], [0.35, 'En récupération', '#f58220', 'séance légère au maximum'], [0.1, 'Presque prêt', '#f5c518', 'possible, sans forcer'], [-1, 'Prêt', '#22b455', 'tu peux y aller']];
+const VOL_L = [[10, '10 séries et plus', '#22b455', 'repère hypertrophie atteint'], [5, '5 à 9,5 séries', '#f5c518', 'en bonne voie'], [0.1, 'Moins de 5 séries', '#e5342b', 'peu travaillé'], [-1, 'Rien', 'var(--s3)', 'pas encore travaillé cette semaine']];
+const lvlOf = (L, v) => L.find(x => v >= x[0]);
+/* heures restantes avant récupération estimée, mêmes règles que recoveryState */
+function readyIn(p) {
+  const r = {}, now = Date.now();
+  (p.sessions || []).forEach(s => {
+    const h = (now - (s.end || new Date(s.d + 'T18:00').getTime())) / 36e5; if (h < 0 || h > 96) return;
+    const load = {};
+    s.exercises.forEach(e => { const ex = EX[e.ex]; if (!ex) return; const d = e.sets.filter(x => x.type !== 'warm' && x.done), n = d.length; if (!n) return; const rp = d.reduce((a, x) => a + (x.rpe || 7.5), 0) / n, f = rp >= 8.5 ? 1.2 : rp <= 6 ? 0.8 : 1; ex.m.forEach(m => load[m] = (load[m] || 0) + n * f); ex.s.forEach(m => load[m] = (load[m] || 0) + n * 0.5 * f); });
+    Object.entries(load).forEach(([m, l]) => r[m] = Math.max(r[m] || 0, (l >= 6 ? 72 : 48) - h));
+  });
+  return r;
+}
+const hTxt = h => h < 24 ? `${Math.max(1, Math.round(h))} h` : `${Math.floor(h / 24)} j${Math.round(h % 24) ? ' ' + Math.round(h % 24) + ' h' : ''}`;
+muscleMap = (base => (colors) => base(Object.fromEntries(Object.keys(MUSCLES).map(m => [m, 1])), 'vol').replace(/<g data-a="mpt" data-v="(\w+)"([\s\S]*?)<\/g>/g, (all, m) => all.replace(/fill="rgba\([^"]*"/g, `fill="${colors[m]}" stroke="var(--bg)" stroke-width="1"`)))(muscleMap);
+suiviMuscles = function () {
+  const p = P(), mode = UI.mapMode || 'rec', rec = mode === 'rec', ws = weekStartISO(todayISO());
+  const vol = loggedVolume(p.sessions || [], ws, addDaysISO(ws, 6)), fat = recoveryState(p), rd = readyIn(p), L = rec ? REC_L : VOL_L, V = rec ? fat : vol;
+  UI.mapVals = { vol, fat, rd };
+  const ks = Object.keys(MUSCLES), col = Object.fromEntries(ks.map(m => [m, lvlOf(L, V[m])[2]]));
+  return `<div class="card"><div class="seg"><button class="${rec ? 'on' : ''}" data-a="mapMode" data-v="rec">Fatigue</button><button class="${rec ? '' : 'on'}" data-a="mapMode" data-v="vol">Séries de la semaine</button></div>
+    <div style="max-width:360px;margin:10px auto 0">${muscleMap(col)}</div><div class="small" id="cap-map" style="text-align:center;min-height:22px">Touche un muscle pour le détail</div>
+    ${L.map(x => { const l = ks.filter(m => lvlOf(L, V[m]) === x).sort((a, b) => V[b] - V[a]); return `<div class="mlv ${l.length ? '' : 'none'}"><i style="background:${x[2]}"></i><div><b>${x[1]}</b> <span class="tiny dim">${x[3]}</span><div class="small">${l.length ? l.map(m => `${MUSCLES[m]}${rec ? (rd[m] > 0 && x[0] > 0 ? ` <span class="tiny dim">(encore ≈ ${hTxt(rd[m])})</span>` : '') : V[m] ? ` <span class="tiny dim">(${fmt(V[m])})</span>` : ''}`).join(' · ') : 'aucun'}</div></div></div>`; }).join('')}
+    <p class="tiny dim">${rec ? 'Estimation d’après tes séances de muscu notées dans PAO : 48 h de récupération après une séance modérée, 72 h après un gros volume (l’ACSM recommande au moins 48 h pour un même groupe). La course, le vélo et la natation ne sont pas comptés ici. Ce n’est pas une mesure : fie-toi aussi à tes sensations.' : 'Séries depuis lundi : 1 pour le muscle principal, 0,5 pour un muscle secondaire. Les 10 séries sont un repère pour l’hypertrophie (ACSM 2026) : en force ou en complément d’un sport d’endurance, être en rouge ou en jaune n’est pas un problème.'}</p></div>`;
+};
+
+Object.assign(A, {
+  org: el => openOrg(el.dataset.v === 'draft' ? 'draft' : +el.dataset.v),
+  orgMv: el => { moveEx(orgList(), +el.dataset.v, +el.dataset.d); orgDone(); orgModal(UI.org); },
+  orgBlk: el => { moveBlock(orgList(), +el.dataset.v, +el.dataset.d); orgDone(); orgModal(UI.org); },
+  orgLink: el => { const s = orgList()[+el.dataset.v]; s.ss = !s.ss; orgDone(); orgModal(UI.org); },
+  orgDel: el => { const l = orgList(), i = +el.dataset.v, go = () => { removeAt(l, i); orgDone(); orgModal(UI.org); }; if (UI.org === 'draft' && l[i].sets.some(x => x.done && x.type === 'work')) confirmBox('Des séries sont déjà faites sur cet exercice. Le retirer quand même ?', go, 'Retirer'); else go(); },
+  orgAuto: el => { const l = orgList(); l.forEach(s => s.ss = false); if (el.dataset.v === '1') { pairSupersets({ slots: l }, true); if (!l.some(s => s.ss)) toast('Aucune paire évidente : relie-les à la main'); } orgDone(); orgModal(UI.org); },
+  orgUndo: () => { const l = orgList(); l.splice(0, l.length, ...JSON.parse(UI.orgSnap)); orgDone(); orgModal(UI.org); },
+  orgAdd: () => { const k = UI.org; exPicker('Ajouter un exercice', id => { if (k === 'draft') A.addExGo({ dataset: { v: id } }); else { addSlot(k, id); render(); } orgModal(k); }, null, () => orgModal(k)); },
+  orgRep: el => { const ctx = { k: UI.org, i: +el.dataset.v, back: '1' }, id = orgList()[ctx.i].ex; openModal(`<h2>Remplacer</h2><p class="small muted">${esc(EX[id].n)}</p>${replHTML(ctx)}<button class="btn ghost block" data-a="orgBack">Retour</button>`); },
+  orgBack: () => orgModal(UI.org),
+  repGo: el => { const c = ctxOf(el.dataset), id = el.dataset.v, go = () => { const ok = replaceIn(c, id); closeModal(); afterRep(c, ok, id); }; if (c.k === 'draft' && DB.draft.exercises[c.i].sets.some(x => x.done && x.type === 'work')) confirmBox('Les séries déjà faites sur cet exercice seront perdues. Remplacer ?', go, 'Remplacer'); else go(); },
+  repAll: el => { const c = ctxOf(el.dataset), d = { ...el.dataset }; exPicker('Remplacer par…', id => A.repGo({ dataset: { ...d, v: id } }), null, () => { if (c.back) orgModal(c.k); }); },
+  pkMus: el => { PICK.mus = el.dataset.v; document.querySelectorAll('#pkMus button').forEach(b => b.classList.toggle('primary', b === el)); $('#pkList').innerHTML = pickRows(document.querySelector('[data-q=pick]').value); },
+  addQuick: el => { const ti = +el.dataset.v; exPicker('Ajouter à : ' + P().program.templates[ti].name, id => { const snap = JSON.stringify(P().program.templates[ti].slots); if (addSlot(ti, id)) { render(); UI.orgSnap = snap; orgModal(ti); toast('Ajouté en fin de séance : place-le où tu veux'); } }); },
+  removeSlot: el => { const pr = P().program, ti = +el.dataset.t, l = pr.templates[ti].slots; if (l.length < 2) { toast('Garde au moins un exercice'); return; } removeAt(l, +el.dataset.s); reEst(pr, ti); save(); closeModal(); render(); },
+  delEx: el => { removeAt(DB.draft.exercises, +el.dataset.v); save(); closeModal(); renderSession(); },
+  exMove: el => { moveEx(DB.draft.exercises, +el.dataset.v, +el.dataset.d); save(); closeModal(); renderSession(); },
+  slotRole: el => { const pr = P().program, ti = +el.dataset.t, s = pr.templates[ti].slots[+el.dataset.s]; s.role = el.dataset.v; reEst(pr, ti); save(); closeModal(); render(); toast('Importance : ' + ROLE_L[s.role]); },
+  mapMode: el => { UI.mapMode = el.dataset.v; render(); },
+  mpt: el => { const m = el.dataset.v, v = UI.mapVals, c = $('#cap-map'); if (c) c.innerHTML = `<b>${MUSCLES[m]}</b> : ${lvlOf(REC_L, v.fat[m])[1].toLowerCase()}${v.rd[m] > 0 && v.fat[m] >= 0.1 ? ', encore ≈ ' + hTxt(v.rd[m]) : ''} · ${fmt(v.vol[m])} séries cette semaine`; },
+});
 
 </script>
 </body>
