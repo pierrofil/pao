@@ -3682,7 +3682,7 @@ function nextSessionCard(p) {
   }).join('');
   return `<div class="card hl"><div class="row between"><div><div class="tiny dim">Semaine ${pr.progress.week}/${pr.weeks} · ${esc(wk.label)}</div><h2>${esc(t.name)}</h2></div>${wk.deload ? '<span class="chip warn">Décharge</span>' : ''}</div>
     ${pr.periodization === 'ondulatoire' ? `<div class="chip acc" style="margin:4px 0">${esc(GOALS[pr.goal].dup[ti % GOALS[pr.goal].dup.length].k)}</div>` : ''}
-    <div style="margin-top:6px">${lines}</div>
+    ${DB.draft ? '' : tiredBanner(p, ti)}<div style="margin-top:6px">${lines}</div>
     <div class="row" style="margin-top:10px"><button class="btn primary" style="flex:1" data-a="startSession" data-v="${ti}">Démarrer la séance</button><button class="btn" data-a="pickSession">Autre</button></div>
     <button class="btn block expbtn" data-a="express" data-v="${ti}">⏱ Pas le temps ? Version express 10-30 min</button>
     <div class="tiny dim" style="margin-top:6px">≈ ${t.estMin || '?'} min estimées</div></div>`;
@@ -4082,7 +4082,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.0</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.1</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4224,7 +4224,7 @@ function finSave() {
   const changes = updateE1FromSession(p, s);
   p.sessions.push(s); sortSessions(p);
   const pr = p.program;
-  if (pr && s.fromNext) { pr.progress.idx++; if (pr.progress.idx >= pr.templates.length) { pr.progress.idx = 0; pr.progress.week++; } }
+  if (pr && s.fromNext) advanceProg(pr); else if (pr && s.ahead) markAhead(pr, s.ti);
   DB.draft = null; UI.sessionOpen = false; stopTimer(); wakeOff();
   save();
   openModal(`<h2>Séance enregistrée 💪</h2>${recapHTML(s, p)}
@@ -4366,7 +4366,7 @@ const A = {
     const k = el.dataset.v;
     UI.cardio = { type: k, d: todayISO(), min: k === 'mobilite' ? 10 : '', dist: '', rpe: null, note: '' };
     openModal(`<h2>${CARDIO[k].l}</h2><div class="grid2"><label class="field"><span>Date</span><input type="date" data-f="cd" data-k="d" value="${todayISO()}"></label><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="cd" data-k="min" value="${UI.cardio.min}"></label></div>
-      ${k === 'course' || k === 'natation' || k === 'velo' ? `<label class="field"><span>Distance (km)</span><input inputmode="decimal" data-f="cd" data-k="dist"></label>` : ''}
+      ${k === 'course' || k === 'natation' || k === 'velo' ? `<label class="field"><span>Distance (km)</span><input inputmode="decimal" data-f="cd" data-k="dist"></label>` : ''}${hasDplus(k) ? `<label class="field"><span>Dénivelé positif, D+ (m), facultatif</span><input inputmode="numeric" data-f="cd" data-k="dplus"></label>` : ''}
       <div class="field"><span>RPE de la séance (0-10)</span><div class="scale s11">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<button data-a="cdRPE" data-v="${i}">${i}</button>`).join('')}</div><span class="tiny dim" id="cdRPEl"></span></div>
       <label class="field"><span>Note</span><input data-f="cd" data-k="note" placeholder="Fractionné, sortie longue, technique…"></label>
       <button class="btn primary block" data-a="saveCardio">Enregistrer</button>`);
@@ -4375,7 +4375,7 @@ const A = {
   saveCardio: () => {
     const c = UI.cardio; const min = num(c.min);
     if (!min || c.rpe == null) { toast('Indique la durée et le RPE'); return; }
-    P().cardio.push({ id: uid(), type: c.type, d: c.d || todayISO(), min, dist: num(c.dist), rpe: c.rpe, note: c.note || '' });
+    P().cardio.push({ id: uid(), type: c.type, d: c.d || todayISO(), min, dist: num(c.dist), dplus: hasDplus(c.type) ? num(c.dplus) : null, rpe: c.rpe, note: c.note || '', end: (c.d || todayISO()) === todayISO() ? Date.now() : null });
     save(); closeModal(); render(); toast(`${CARDIO[c.type].l} enregistrée`);
   },
   delCardio: el => confirmBox('Supprimer cette activité ?', () => { const p = P(); p.cardio = p.cardio.filter(c => c.id !== el.dataset.v); save(); closeModal(); render(); }, 'Supprimer'),
@@ -4422,7 +4422,7 @@ const A = {
       <button class="opt" data-a="archives"><b>Programmes archivés</b><small>${(P().archives || []).length} gardé(s), à reprendre ou relancer</small></button>
       <button class="opt" data-a="delProgram"><b style="color:var(--bad)">Supprimer le programme</b></button></div>`),
   setWeek: () => { const pr = P().program; openModal(`<h2>Semaine en cours</h2><div class="weeks" style="flex-wrap:wrap">${pr.plan.map((w, i) => `<button data-a="setWeekGo" data-v="${i + 1}" class="${i + 1 === pr.progress.week ? 'on' : ''}">S${i + 1}</button>`).join('')}</div>`); },
-  setWeekGo: el => { const pr = P().program; pr.progress.week = +el.dataset.v; pr.progress.idx = 0; UI.progWeek = pr.progress.week - 1; save(); closeModal(); render(); },
+  setWeekGo: el => { const pr = P().program; pr.progress.week = +el.dataset.v; pr.progress.idx = 0; delete pr.progress.ahead; UI.progWeek = pr.progress.week - 1; save(); closeModal(); render(); },
   delProgram: () => confirmBox('Supprimer le programme ? Il est gardé dans les archives et l’historique des séances est conservé.', () => { archiveProgram(P(), true); P().program = null; save(); render(); }, 'Supprimer'),
   copyProgram: () => {
     const others = Object.values(DB.profiles).filter(x => x.id !== DB.active);
@@ -4994,9 +4994,9 @@ function exportCSV(kind) {
     (p.sessions || []).forEach(s => s.exercises.forEach(e => { let n = 0; e.sets.filter(x => x.done).forEach(x => { n++; rows.push([s.d, s.name, EX[e.ex] ? EX[e.ex].n : e.ex, ROLE_L[e.role] || '', x.type === 'warm' ? 'échauffement' : 'travail', n, x.kg || null, x.kg && EX[e.ex] ? loadInfo(EX[e.ex], p).long : '', x.reps, x.rpe || null, x.type === 'work' && x.kg && x.reps ? Math.round(e1rm(x.kg, x.reps, x.rpe || 10) / tempoFactor(setTempo(e, x)) * 10) / 10 : null, s.min, s.srpe, setTempo(e, x) ? tpTxt(setTempo(e, x)) : '', setTUT(e, x) || null]); }); }));
     csvDownload(`PAO-${nm}-series-${todayISO()}.csv`, rows);
   } else {
-    const rows = [['Date', 'Activité', 'Durée (min)', 'Distance (km)', 'RPE', 'Charge (UA)', 'Note']];
+    const rows = [['Date', 'Activité', 'Durée (min)', 'Distance (km)', 'D+ (m)', 'RPE', 'Charge (UA)', 'Note']];
     (p.sessions || []).forEach(s => rows.push([s.d, 'Muscu — ' + s.name, s.min, null, s.srpe, s.srpe != null ? s.srpe * s.min : null, s.notes || '']));
-    (p.cardio || []).forEach(c => rows.push([c.d, CARDIO[c.type] ? CARDIO[c.type].l : c.type, c.min, c.dist, c.rpe, c.rpe * c.min, c.note || '']));
+    (p.cardio || []).forEach(c => rows.push([c.d, CARDIO[c.type] ? CARDIO[c.type].l : c.type, c.min, c.dist, c.dplus ?? null, c.rpe, c.rpe * c.min, c.note || '']));
     rows.splice(1, rows.length - 1, ...rows.slice(1).sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
     csvDownload(`PAO-${nm}-activites-${todayISO()}.csv`, rows);
   }
@@ -5552,7 +5552,7 @@ Object.assign(A, {
     const s = { id: uid(), d: todayISO(), start: Date.now() - d.min * 60000, end: Date.now(), name: `${x.name} — express ${EXP_FMT[x.fmt]} ${x.dur} min`, express: { fmt: x.fmt, dur: x.dur, laps: d.laps }, ti: x.ti, week: pr ? pr.progress.week : '—', fromNext: counts, min: d.min, srpe: d.srpe, notes: x.desc,
       exercises: x.items.map((it, i) => ({ ex: it.ex, role: it.role, presc: {}, sets: Array.from({ length: d.sets[i] }, () => ({ type: 'work', kg: it.kg || null, reps: it.reps, rpe: null, done: true })) })) };
     p.sessions.push(s); sortSessions(p);
-    if (pr && counts) { pr.progress.idx++; if (pr.progress.idx >= pr.templates.length) { pr.progress.idx = 0; pr.progress.week++; } }
+    if (pr && counts) advanceProg(pr);
     save(); closeModal(); render(); toast('Séance express enregistrée');
   },
   mapMode: el => { UI.mapMode = el.dataset.v; render(); },
@@ -5692,7 +5692,7 @@ function parseStravaActivities(txt) {
   const H = rows[0].map(h => h.trim().toLowerCase());
   const find = (re, nth) => { let k = 0; for (let i = 0; i < H.length; i++) if (re.test(H[i])) { if (k === (nth || 0)) return i; k++; } return -1; };
   const iId = find(/^activity id$|^id de l.activité$|^id d.activité$/), iDate = find(/^activity date$|^date de l.activité$/), iName = find(/^activity name$|^nom de l.activité$/), iType = find(/^activity type$|^type d.activité$/);
-  const iEl = find(/^elapsed time$|^temps écoulé$|^durée écoulée$/), iMov = find(/^moving time$|^temps de déplacement$/), iDist = find(/^distance$/), iPE = find(/perceived exertion|effort perçu/), iDesc = find(/^activity description$|^description de l.activité$/);
+  const iEl = find(/^elapsed time$|^temps écoulé$|^durée écoulée$/), iMov = find(/^moving time$|^temps de déplacement$/), iDist = find(/^distance$/), iUp = find(/^elevation gain$|^dénivelé positif$|^gain d.altitude$/), iPE = find(/perceived exertion|effort perçu/), iDesc = find(/^activity description$|^description de l.activité$/);
   let jId = iId, jDate = iDate, jName = iName, jType = iType, jEl = iEl;
   if ((iDate < 0 || iType < 0 || (iEl < 0 && iMov < 0)) && H.length >= 7 && parseStravaDate(rows[1][1])) { jId = 0; jDate = 1; jName = 2; jType = 3; jEl = 5; } // ordre fixe des colonnes Strava, si les titres sont traduits
   else if (iDate < 0 || iType < 0 || (iEl < 0 && iMov < 0)) throw new Error('colonnes');
@@ -5706,7 +5706,7 @@ function parseStravaActivities(txt) {
     if (dist != null && dist > 400 && kind !== 'natation') dist = dist / 1000; // colonne en mètres
     if (kind === 'natation' && dist != null && dist > 20) dist = dist / 1000;
     const pe = iPE >= 0 ? numFR(r[iPE]) : null;
-    out.push({ sid: jId >= 0 ? String(r[jId]).trim() : localISO(d) + '_' + Math.round(sec), d: localISO(d), type: r[jType], kind, name: jName >= 0 ? r[jName] : '', min: Math.max(1, Math.round(sec / 60)), dist: dist != null ? Math.round(dist * 100) / 100 : null, rpe: pe != null && pe >= 1 && pe <= 10 ? Math.round(pe) : null, desc: iDesc >= 0 ? r[iDesc] : '' });
+    out.push({ sid: jId >= 0 ? String(r[jId]).trim() : localISO(d) + '_' + Math.round(sec), d: localISO(d), end: d.getTime() + (numFR(r[jEl]) || sec) * 1000, type: r[jType], kind, name: jName >= 0 ? r[jName] : '', min: Math.max(1, Math.round(sec / 60)), dist: dist != null ? Math.round(dist * 100) / 100 : null, dplus: iUp >= 0 && hasDplus(kind) && numFR(r[iUp]) > 0 ? Math.round(numFR(r[iUp])) : null, rpe: pe != null && pe >= 1 && pe <= 10 ? Math.round(pe) : null, desc: iDesc >= 0 ? r[iDesc] : '' });
   });
   return out;
 }
@@ -5728,6 +5728,7 @@ function stravaModal() {
     const p = P(), have = new Set((p.cardio || []).filter(c => c.sid).map(c => c.sid));
     const sel = list.filter(a => v.kinds.includes(a.kind) && (!v.from || a.d >= v.from));
     const fresh = sel.filter(a => !have.has(a.sid));
+    const upN = list.filter(a => a.dplus && (p.cardio || []).some(c => c.sid === a.sid && c.dplus == null)).length;
     const counts = {}; list.forEach(a => counts[a.kind] = (counts[a.kind] || 0) + 1);
     const withRPE = fresh.filter(a => a.rpe).length;
     body = `<p class="small">${list.length} activités trouvées dans le fichier.</p>
@@ -5736,7 +5737,7 @@ function stravaModal() {
       <label class="field"><span>Seulement à partir du</span><input type="date" data-sv="from" value="${esc(v.from)}"></label>
       <label class="field"><span>RPE de séance quand Strava n’a pas l’effort perçu (${fresh.length - withRPE} activités)</span><input inputmode="numeric" data-sv="rpe" value="${v.rpe}"></label>
       <p class="tiny dim">${withRPE} activités ont un « effort perçu » saisi dans Strava (échelle 1-10) : il est repris tel quel. Sinon, la valeur ci-dessus sert à calculer la charge (RPE × minutes, Foster 2001) ; tu peux corriger chaque activité ensuite dans Suivi → Historique.</p>
-      <button class="btn primary block" data-a="svGo" ${fresh.length ? '' : 'disabled'}>Importer ${fresh.length} activité${fresh.length > 1 ? 's' : ''}${sel.length - fresh.length ? ` (${sel.length - fresh.length} déjà là)` : ''}</button>
+      <button class="btn primary block" data-a="svGo" ${fresh.length || upN ? '' : 'disabled'}>${!fresh.length && upN ? `Compléter le dénivelé de ${upN} activité${upN > 1 ? 's' : ''}` : `Importer ${fresh.length} activité${fresh.length > 1 ? 's' : ''}${sel.length - fresh.length ? ` (${sel.length - fresh.length} déjà là)` : ''}`}</button>
       <button class="btn ghost block" data-a="svReset">Choisir un autre fichier</button>`;
   }
   openModal(`<h2>Importer depuis Strava</h2>${body}`);
@@ -5750,20 +5751,21 @@ Object.assign(A, {
     const v = UI.sv, p = P(); p.cardio = p.cardio || [];
     const have = new Set(p.cardio.filter(c => c.sid).map(c => c.sid));
     const rpe = Math.min(10, Math.max(0, parseInt(v.rpe, 10) || 5));
+    const up = {}; v.list.forEach(a => { if (a.dplus) up[a.sid] = a.dplus; }); p.cardio.forEach(c => { if (c.sid && c.dplus == null && up[c.sid]) c.dplus = up[c.sid]; });
     let n = 0;
     v.list.filter(a => v.kinds.includes(a.kind) && (!v.from || a.d >= v.from) && !have.has(a.sid)).forEach(a => {
-      p.cardio.push({ id: uid(), sid: a.sid, src: 'strava', type: a.kind === 'muscu' ? 'autre' : a.kind, d: a.d, min: a.min, dist: a.dist, rpe: a.rpe ?? rpe, rpeEstime: a.rpe == null, note: (a.name || a.type || '').slice(0, 80) });
+      p.cardio.push({ id: uid(), sid: a.sid, src: 'strava', type: a.kind === 'muscu' ? 'autre' : a.kind, d: a.d, end: a.end, min: a.min, dist: a.dist, dplus: a.dplus, rpe: a.rpe ?? rpe, rpeEstime: a.rpe == null, note: (a.name || a.type || '').slice(0, 80) });
       n++;
     });
     p.cardio.sort((x, y) => x.d.localeCompare(y.d));
     DB.lastStravaImport = Date.now();
-    UI.sv = null; save(); closeModal(); render(); toast(`${n} activité${n > 1 ? 's' : ''} Strava importée${n > 1 ? 's' : ''}`);
+    UI.sv = null; save(); closeModal(); render(); toast(!n ? 'Dénivelé complété' : `${n} activité${n > 1 ? 's' : ''} Strava importée${n > 1 ? 's' : ''}`);
   },
   editCardio: el => {
     const c = P().cardio.find(x => x.id === el.dataset.v); if (!c) return;
     UI.cardioEdit = c.id;
     openModal(`<h2>${esc((CARDIO[c.type] || CARDIO.autre).l)} du ${esc(fdate(c.d))}</h2><p class="small muted">${esc(c.note || '')}${c.src === 'strava' ? ' · importé de Strava' : ''}</p>
-      <div class="grid2"><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-ce="min" value="${c.min}"></label><label class="field"><span>Distance (km)</span><input inputmode="decimal" data-ce="dist" value="${c.dist ?? ''}"></label></div>
+      <div class="grid2"><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-ce="min" value="${c.min}"></label><label class="field"><span>Distance (km)</span><input inputmode="decimal" data-ce="dist" value="${c.dist ?? ''}"></label></div>${hasDplus(c.type) ? `<label class="field"><span>Dénivelé positif, D+ (m)</span><input inputmode="numeric" data-ce="dplus" value="${c.dplus ?? ''}"></label>` : ''}
       <div class="field"><span>RPE de la séance (0-10)${c.rpeEstime ? ' — valeur par défaut, à corriger' : ''}</span><div class="scale s11">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<button class="${c.rpe === i ? 'on' : ''}" data-a="ceRPE" data-v="${i}">${i}</button>`).join('')}</div></div>
       <div class="row"><button class="btn danger" data-a="delCardio" data-v="${c.id}">Supprimer</button><button class="btn primary" style="flex:1" data-a="closeModal">OK</button></div>`);
   },
@@ -5789,7 +5791,7 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('input', e => { const el = e.target; if (el.dataset.sv && UI.sv) { UI.sv[el.dataset.sv] = el.value; if (el.dataset.sv === 'from') stravaModal(); }
-  if (el.dataset.ce) { const c = P().cardio.find(x => x.id === UI.cardioEdit); if (c) { const v = num(el.value); if (el.dataset.ce === 'min' && v) c.min = v; if (el.dataset.ce === 'dist') c.dist = v; save(); } } });
+  if (el.dataset.ce) { const c = P().cardio.find(x => x.id === UI.cardioEdit); if (c) { const v = num(el.value); if (el.dataset.ce === 'min' && v) c.min = v; if (el.dataset.ce === 'dist') c.dist = v; if (el.dataset.ce === 'dplus') c.dplus = v; save(); } } });
 
 /* ================= v1.6 : matériel nécessaire en haut de la séance ================= */
 const GEAR_L = { barre: 'Barre + disques', rack: 'Rack / cage', banc: 'Banc', halteres: 'Haltères', kb: 'Kettlebell', machines: 'Machines', poulie: 'Poulie', traction: 'Barre de traction / dips', elastiques: 'Élastique', box: 'Box / step', medball: 'Médecine-ball', trx: 'TRX / sangles' };
@@ -6012,7 +6014,7 @@ function histList() {
     <p class="tiny dim" style="margin:8px 0 6px">Touche une ligne pour voir le récap ou corriger.</p><div class="list">${items.slice(0, f.n).map(it => {
     if (it.k === 's') { const st = sessStats(it.s, p); return `<div class="it" data-a="viewSession" data-v="${it.s.id}" style="cursor:pointer"><div><b>${esc(it.s.name)}</b><div class="tiny dim">${fdateL(it.d)} · ${it.s.min || '?'} min · ${st.sets} séries · RPE ${it.s.srpe ?? '?'}</div></div><div style="text-align:right">${st.ton ? `<b class="small">${kgTxt(st.ton)}</b>` : '<span class="tag m">MU</span>'}</div></div>`; }
     const c = it.c, k = CARDIO[c.type] || CARDIO.autre;
-    return `<div class="it" data-a="editCardio" data-v="${c.id}" style="cursor:pointer"><div><b>${k.l}</b>${c.src === 'strava' ? ' <span class="tag" style="background:#fc4c02;color:#fff">Strava</span>' : ''}<div class="tiny dim">${fdateL(it.d)} · ${c.min} min${c.dist ? ' · ' + fmt(c.dist) + ' km' : ''} · RPE ${c.rpe}${c.rpeEstime ? ' (à vérifier)' : ''}${c.note ? ' · ' + esc(c.note) : ''}</div></div><span class="tag ${k.c}">${k.c.toUpperCase()}</span></div>`;
+    return `<div class="it" data-a="editCardio" data-v="${c.id}" style="cursor:pointer"><div><b>${k.l}</b>${c.src === 'strava' ? ' <span class="tag" style="background:#fc4c02;color:#fff">Strava</span>' : ''}<div class="tiny dim">${fdateL(it.d)} · ${c.min} min${c.dist ? ' · ' + fmt(c.dist) + ' km' : ''}${c.dplus ? ' · ' + fmt(c.dplus) + ' m D+' : ''} · RPE ${c.rpe}${c.rpeEstime ? ' (à vérifier)' : ''}${c.note ? ' · ' + esc(c.note) : ''}</div></div><span class="tag ${k.c}">${k.c.toUpperCase()}</span></div>`;
   }).join('')}</div>${items.length > f.n ? `<button class="btn block" data-a="hfMore">Voir plus (${items.length - f.n})</button>` : ''}</div>`;
 }
 function tonnageChart(p) {
@@ -6033,9 +6035,9 @@ suiviHist = function () {
 /* ================= Comparer deux périodes ================= */
 function periodStats(p, a, b) {
   const ss = p.sessions.filter(s => s.d >= a && s.d <= b), cs = (p.cardio || []).filter(c => c.d >= a && c.d <= b);
-  const r = { n: ss.length, ton: 0, tut: 0, sets: 0, min: 0, nc: cs.length, cmin: 0, e1: {}, vol: loggedVolume(p.sessions, a, b) };
+  const r = { n: ss.length, ton: 0, tut: 0, sets: 0, min: 0, nc: cs.length, cmin: 0, km: { course: 0, velo: 0, natation: 0 }, up: 0, e1: {}, vol: loggedVolume(p.sessions, a, b) };
   ss.forEach(s => { const x = sessStats(s, p); r.ton += x.ton; r.tut += sessTUT(s).tot; r.sets += x.sets; r.min += s.min || 0; });
-  cs.forEach(c => { r.cmin += c.min || 0; });
+  cs.forEach(c => { r.cmin += c.min || 0; if (c.type in r.km) r.km[c.type] += c.dist || 0; r.up += c.dplus || 0; });
   Object.entries(p.e1rm || {}).forEach(([id, h]) => { const x = h.filter(y => y.d >= a && y.d <= b); if (EX[id] && x.length) r.e1[id] = Math.max(...x.map(y => y.v)); });
   return r;
 }
@@ -6053,7 +6055,7 @@ function suiviComp() {
       <details class="data" ${c.p ? '' : 'open'}><summary>Choisir les dates</summary><div class="grid2">${dt('a1', 'Avant : du')}${dt('a2', 'au')}${dt('b1', 'Maintenant : du')}${dt('b2', 'au')}</div></details>
       <p class="tiny dim">${fdate(c.a1)} – ${fdate(c.a2)} contre ${fdate(c.b1)} – ${fdate(c.b2)}${!bad && da !== db ? ' · attention, les deux périodes n’ont pas la même durée' : ''}</p></div>
     ${bad ? '<div class="card empty">La date de fin est avant la date de début.</div>' : !(A1.n + A1.nc + B1.n + B1.nc) ? '<div class="card empty">Aucune séance sur ces périodes.</div>' : `
-    <div class="card"><h3>Entraînement</h3><table class="t">${th}${row('Séances muscu', A1.n, B1.n, n)}${row('Tonnage', A1.ton, B1.ton, kgTxt)}${row('Séries', A1.sets, B1.sets, n)}${row('Temps sous tension', A1.tut, B1.tut, mmss)}${row('Temps muscu', A1.min, B1.min, h)}${row('Autres sports', A1.nc, B1.nc, n)}${row('Temps autres sports', A1.cmin, B1.cmin, h)}</table></div>
+    <div class="card"><h3>Entraînement</h3><table class="t">${th}${row('Séances muscu', A1.n, B1.n, n)}${row('Tonnage', A1.ton, B1.ton, kgTxt)}${row('Séries', A1.sets, B1.sets, n)}${row('Temps sous tension', A1.tut, B1.tut, mmss)}${row('Temps muscu', A1.min, B1.min, h)}${row('Autres sports', A1.nc, B1.nc, n)}${row('Temps autres sports', A1.cmin, B1.cmin, h)}${['course', 'velo', 'natation'].map(k => row(CARDIO[k].l + ' (km)', A1.km[k], B1.km[k], n)).join('')}${row('Dénivelé D+', A1.up, B1.up, v => Math.round(v) + ' m')}</table></div>
     <div class="card"><h3>1RM estimés (meilleur de la période)</h3>${ids.length ? `<table class="t">${th}${ids.map(id => row(esc(EX[id].n), A1.e1[id], B1.e1[id], v => fmt(v) + ' kg')).join('')}</table>` : '<p class="small muted">Aucun mouvement mesuré sur les deux périodes à la fois.</p>'}</div>
     <div class="card"><h3>Séries par muscle, moyenne par semaine</h3><table class="t">${th}${Object.keys(MUSCLES).map(m => row(MUSCLES[m], A1.vol[m] / da * 7, B1.vol[m] / db * 7, n)).join('')}</table></div>`}`;
 }
@@ -6189,7 +6191,7 @@ Object.assign(A, {
     p.sessions = p.sessions.filter(y => y.id !== s.id); p.sessions.push(s); sortSessions(p);
     replayE1(p, [...s.exercises, ...(old ? old.exercises : [])].map(e => e.ex));
     const pr = p.program;
-    if (x.isNew && x.adv && x.canAdvance && pr) { s.fromNext = true; pr.progress.idx++; if (pr.progress.idx >= pr.templates.length) { pr.progress.idx = 0; pr.progress.week++; } UI.progWeek = null; }
+    if (x.isNew && x.adv && x.canAdvance && pr) { s.fromNext = true; advanceProg(pr); UI.progWeek = null; }
     UI.se = null; save(); closeModal(); render(); toast(x.isNew ? 'Séance ajoutée' : 'Séance corrigée');
   },
   pastNew: () => {
@@ -6630,7 +6632,7 @@ function readyIn(p) {
   });
   return r;
 }
-const hTxt = h => h < 24 ? `${Math.max(1, Math.round(h))} h` : `${Math.floor(h / 24)} j${Math.round(h % 24) ? ' ' + Math.round(h % 24) + ' h' : ''}`;
+const hTxt = h => { h = Math.max(1, Math.round(h)); const d = Math.floor(h / 24); return d ? `${d} j${h % 24 ? ' ' + h % 24 + ' h' : ''}` : h + ' h'; };
 muscleMap = (base => (colors) => base(Object.fromEntries(Object.keys(MUSCLES).map(m => [m, 1])), 'vol').replace(/<g data-a="mpt" data-v="(\w+)"([\s\S]*?)<\/g>/g, (all, m) => all.replace(/fill="rgba\([^"]*"/g, `fill="${colors[m]}" stroke="var(--bg)" stroke-width="1"`)))(muscleMap);
 suiviMuscles = function () {
   const p = P(), mode = UI.mapMode || 'rec', rec = mode === 'rec', ws = weekStartISO(todayISO());
@@ -6640,7 +6642,7 @@ suiviMuscles = function () {
   return `<div class="card"><div class="seg"><button class="${rec ? 'on' : ''}" data-a="mapMode" data-v="rec">Fatigue</button><button class="${rec ? '' : 'on'}" data-a="mapMode" data-v="vol">Séries de la semaine</button></div>
     <div style="max-width:360px;margin:10px auto 0">${muscleMap(col)}</div><div class="small" id="cap-map" style="text-align:center;min-height:22px">Touche un muscle pour le détail</div>
     ${L.map(x => { const l = ks.filter(m => lvlOf(L, V[m]) === x).sort((a, b) => V[b] - V[a]); return `<div class="mlv ${l.length ? '' : 'none'}"><i style="background:${x[2]}"></i><div><b>${x[1]}</b> <span class="tiny dim">${x[3]}</span><div class="small">${l.length ? l.map(m => `${MUSCLES[m]}${rec ? (rd[m] > 0 && x[0] > 0 ? ` <span class="tiny dim">(encore ≈ ${hTxt(rd[m])})</span>` : '') : V[m] ? ` <span class="tiny dim">(${fmt(V[m])})</span>` : ''}`).join(' · ') : 'aucun'}</div></div></div>`; }).join('')}
-    <p class="tiny dim">${rec ? 'Estimation d’après tes séances de muscu notées dans PAO : 48 h de récupération après une séance modérée, 72 h après un gros volume (l’ACSM recommande au moins 48 h pour un même groupe). La course, le vélo et la natation ne sont pas comptés ici. Ce n’est pas une mesure : fie-toi aussi à tes sensations.' : 'Séries depuis lundi : 1 pour le muscle principal, 0,5 pour un muscle secondaire. Les 10 séries sont un repère pour l’hypertrophie (ACSM 2026) : en force ou en complément d’un sport d’endurance, être en rouge ou en jaune n’est pas un problème.'}</p></div>`;
+    <p class="tiny dim">${rec ? 'Estimation d’après ta muscu et tes sorties course, vélo et natation notées dans PAO : 48 h de récupération après une séance modérée, 72 h après un gros volume (l’ACSM recommande au moins 48 h pour un même groupe). Pour l’endurance, la charge est durée × RPE, répartie sur les muscles du sport : le dénivelé en course ajoute jusqu’à 50 % sur les quadriceps, à cause des descentes. La répartition et l’échelle sont des choix de l’appli. Ce n’est pas une mesure : fie-toi aussi à tes sensations.' : 'Séries depuis lundi : 1 pour le muscle principal, 0,5 pour un muscle secondaire. Les 10 séries sont un repère pour l’hypertrophie (ACSM 2026) : en force ou en complément d’un sport d’endurance, être en rouge ou en jaune n’est pas un problème.'}</p></div>`;
 };
 
 Object.assign(A, {
@@ -6664,6 +6666,92 @@ Object.assign(A, {
   slotRole: el => { const pr = P().program, ti = +el.dataset.t, s = pr.templates[ti].slots[+el.dataset.s]; s.role = el.dataset.v; reEst(pr, ti); save(); closeModal(); render(); toast('Importance : ' + ROLE_L[s.role]); },
   mapMode: el => { UI.mapMode = el.dataset.v; render(); },
   mpt: el => { const m = el.dataset.v, v = UI.mapVals, c = $('#cap-map'); if (c) c.innerHTML = `<b>${MUSCLES[m]}</b> : ${lvlOf(REC_L, v.fat[m])[1].toLowerCase()}${v.rd[m] > 0 && v.fat[m] >= 0.1 ? ', encore ≈ ' + hTxt(v.rd[m]) : ''} · ${fmt(v.vol[m])} séries cette semaine`; },
+});
+
+/* PAO v2.1 — fatigue des sports d’endurance, alerte avant séance et échange de séance */
+'use strict';
+
+/* Part de chaque muscle selon le sport : 1 = muscle le plus sollicité. Coefficients choisis pour l’appli d’après les muscles décrits
+   en course (quadriceps, ischios, fessiers, mollets), à vélo (quadriceps surtout, puis fessiers et ischios) et en crawl (dos, épaules, triceps, pectoraux). */
+const SPORT_M = {
+  course: { mol: 1, quad: 0.8, isch: 0.7, fess: 0.7, tronc: 0.2 },
+  velo: { quad: 1, fess: 0.7, isch: 0.4, mol: 0.4 },
+  natation: { dos: 1, epa: 0.9, tri: 0.6, pec: 0.6, tronc: 0.4, quad: 0.2 },
+};
+const hasDplus = k => k === 'course' || k === 'velo' || k === 'autre';
+/* Course en côte : les descentes font travailler les quadriceps en freinage. +1 % par m de D+ au km, plafonné à +50 % (choix de l’appli, en supposant autant de descente que de montée).
+   La difficulté générale du dénivelé est déjà dans le RPE et la durée. À vélo, pas de majoration : la descente ne freine pas les muscles. */
+const downhill = c => c.type === 'course' && c.dplus > 0 && c.dist > 0 ? 1 + Math.min(0.5, c.dplus / c.dist / 100) : 1;
+/* 60 UA (durée × RPE, Foster 2001) ≈ 1 série effective : choix de l’appli. Ex. 60 min à RPE 5 ≈ 5 séries, 2 h à RPE 6 ≈ 12 séries. */
+const UA_PER_SET = 60;
+function endedAgo(d, at) { const now = Date.now(); let t = at || new Date(d + 'T18:00').getTime(); if (t > now && d === todayISO()) t = now; return (now - t) / 36e5; }
+/* chaque séance récente : heures écoulées, charge par muscle, durée de récupération */
+function fatSources(p) {
+  const out = [], add = (n, h, load) => { if (h < 0 || h > 96) return; const m = {}; Object.entries(load).forEach(([k, l]) => { if (!(l > 0)) return; const T = l >= 6 ? 72 : 48; if (h < T) m[k] = { f: Math.min(1, l / 8) * (1 - h / T), left: T - h }; }); if (Object.keys(m).length) out.push({ n, h, m }); };
+  (p.sessions || []).forEach(s => {
+    const load = {};
+    s.exercises.forEach(e => {
+      const ex = EX[e.ex]; if (!ex) return; const d = e.sets.filter(x => x.type !== 'warm' && x.done), n = d.length; if (!n) return;
+      const rp = d.reduce((a, x) => a + (x.rpe || 7.5), 0) / n, f = rp >= 8.5 ? 1.2 : rp <= 6 ? 0.8 : 1;
+      ex.m.forEach(m => load[m] = (load[m] || 0) + n * f); ex.s.forEach(m => load[m] = (load[m] || 0) + n * 0.5 * f);
+    });
+    add(s.name, endedAgo(s.d, s.end), load);
+  });
+  (p.cardio || []).forEach(c => { const w = SPORT_M[c.type]; if (!w || !c.min) return; const ua = c.min * (c.rpe || 0) / UA_PER_SET; add(`${CARDIO[c.type].l} ${Math.round(c.min)} min${c.dplus ? ', ' + Math.round(c.dplus) + ' m D+' : ''}`, endedAgo(c.d, c.end), Object.fromEntries(Object.entries(w).map(([m, k]) => [m, ua * k * (m === 'quad' ? downhill(c) : 1)]))); });
+  return out;
+}
+recoveryState = function (p) { const r = Object.fromEntries(Object.keys(MUSCLES).map(m => [m, 0])); fatSources(p).forEach(s => Object.entries(s.m).forEach(([m, x]) => r[m] = Math.min(1, r[m] + x.f))); return r; };
+readyIn = function (p) { const r = {}; fatSources(p).forEach(s => Object.entries(s.m).forEach(([m, x]) => r[m] = Math.max(r[m] || 0, x.left))); return r; };
+function whyTired(p, m) { return fatSources(p).filter(s => s.m[m] && s.m[m].f >= 0.05).sort((a, b) => b.m[m].f - a.m[m].f).slice(0, 2).map(s => s.n); }
+
+/* ================= Alerte avant séance ================= */
+const RED = REC_L[0][0];
+function sessHeat(pr, wk, ti, p, fat) {
+  const w = {};
+  weekSlots(pr, wk, ti, p).filter(s => ['main', 'main2', 'sec', 'acc'].includes(s.role)).forEach(s => { const n = prescribe(pr, wk, ti, s, p).sets || 1; EX[s.ex].m.forEach(m => w[m] = (w[m] || 0) + n); });
+  const tot = Object.values(w).reduce((a, b) => a + b, 0) || 1;
+  return { red: Object.keys(w).filter(m => fat[m] >= RED), heat: Object.entries(w).reduce((a, [m, n]) => a + n * fat[m], 0) / tot };
+}
+const aheadOf = pr => (pr.progress.ahead && pr.progress.ahead.w === pr.progress.week ? pr.progress.ahead.t : []);
+/* séance prévue terminée : on avance, en sautant celles déjà faites à l’avance cette semaine */
+function advanceProg(pr) {
+  const g = pr.progress, done = aheadOf(pr); g.idx++;
+  while (g.idx < pr.templates.length && done.includes(g.idx)) g.idx++;
+  if (g.idx >= pr.templates.length) { g.idx = 0; g.week++; delete g.ahead; }
+}
+function markAhead(pr, ti) { const g = pr.progress; if (ti <= g.idx || ti >= pr.templates.length) return; const t = aheadOf(pr); if (!t.includes(ti)) t.push(ti); g.ahead = { w: g.week, t }; }
+/* meilleure séance de remplacement : encore à faire cette semaine, sans muscle rouge, nettement moins fatiguée */
+function tiredCheck(p, ti) {
+  const pr = p.program; if (!pr || pr.progress.week > pr.weeks || !pr.templates[ti]) return null;
+  const wk = pr.plan[pr.progress.week - 1], fat = recoveryState(p), h = sessHeat(pr, wk, ti, p, fat); if (!h.red.length) return null;
+  const rd = readyIn(p), alt = pr.templates.map((t, i) => i).filter(i => i > pr.progress.idx && i !== ti && !aheadOf(pr).includes(i)).map(i => ({ i, ...sessHeat(pr, wk, i, p, fat) })).filter(x => !x.red.length && x.heat < h.heat * 0.7).sort((a, b) => a.heat - b.heat)[0];
+  return { red: h.red, wait: Math.max(...h.red.map(m => rd[m] || 0)), alt: alt ? alt.i : null, planned: ti === pr.progress.idx };
+}
+function tiredText(p, c) { const g = {}; c.red.forEach(m => { const y = whyTired(p, m).join(' + '); (g[y] = g[y] || []).push(MUSCLES[m]); }); return Object.entries(g).map(([y, l]) => `<b>${l.join(', ')}</b>${y ? ` (${esc(y)})` : ''}`).join(' · '); }
+function tiredBanner(p, ti) {
+  const c = tiredCheck(p, ti); if (!c) return '';
+  return `<div class="alert warn" style="margin:10px 0"><span class="ic"><i class="sw" style="background:${REC_L[0][2]}"></i></span><div>Encore fatigué : ${tiredText(p, c)}. Récupéré dans ≈ ${hTxt(c.wait)}.${c.alt != null && c.planned ? `<div class="row" style="margin-top:8px"><button class="btn sm primary" data-a="startAhead" data-v="${c.alt}">Faire plutôt « ${esc(P().program.templates[c.alt].name)} »</button></div>` : ''}</div></div>`;
+}
+function tiredModal(ti, c) {
+  const p = P(), pr = p.program, o = (a, v, l, d) => `<button class="opt" data-a="${a}" data-v="${v}" data-force="1"><b>${esc(l)}</b><small>${esc(d)}</small></button>`;
+  openModal(`<h2>Muscles encore fatigués</h2><p class="small">${tiredText(p, c)}</p><p class="small muted">Estimation : récupéré dans ≈ ${hTxt(c.wait)}. Ce n’est pas une mesure, tes sensations comptent plus.</p><div class="opts">
+    ${c.alt != null && c.planned ? o('startAhead', c.alt, 'Faire plutôt : ' + pr.templates[c.alt].name, 'Muscles plus frais. « ' + pr.templates[ti].name + ' » reste la prochaine séance.') : ''}
+    ${o('startLight', ti, 'Version allégée', 'Même séance, moins de séries et moins d’intensité')}
+    ${o('startSession', ti, 'Garder la séance prévue', 'Je me sens bien')}</div><button class="btn ghost block" data-a="closeModal">Pas maintenant</button>`);
+}
+function launch(ti, light, ahead) {
+  closeModal(); if (DB.draft) { UI.sessionOpen = true; render(); toast('Une séance est déjà en cours'); return; }
+  const s = DB.draft = buildSession(ti, light); if (ahead) s.ahead = true; s.pausedTotal = 0; s.pausedAt = null; UI.sessionOpen = true; save(); render(); scrollTo(0, 0); wakeOn(); toast('Chrono lancé — bonne séance !');
+}
+{ const base = A.startSession;
+  A.startSession = el => {
+    const p = P(), ti = +el.dataset.v, c = !DB.draft && !el.dataset.force && p.program ? tiredCheck(p, ti) : null;
+    if (c) tiredModal(ti, c); else base(el);
+  }; }
+Object.assign(A, {
+  startAhead: el => launch(+el.dataset.v, false, true),
+  startLight: el => launch(+el.dataset.v, true, false),
+  mpt: el => { const m = el.dataset.v, v = UI.mapVals, c = $('#cap-map'), y = whyTired(P(), m); if (c) c.innerHTML = `<b>${MUSCLES[m]}</b> : ${lvlOf(REC_L, v.fat[m])[1].toLowerCase()}${v.rd[m] > 0 && v.fat[m] >= 0.1 ? ', encore ≈ ' + hTxt(v.rd[m]) : ''} · ${fmt(v.vol[m])} séries cette semaine${y.length ? `<br><span class="tiny dim">À cause de : ${y.map(esc).join(' + ')}</span>` : ''}`; },
 });
 
 </script>
