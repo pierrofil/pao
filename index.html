@@ -260,6 +260,7 @@ table.t th{color:var(--tx3);font-weight:600}
 .wkd.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .hs-gear #session .gear,.hs-last #session .last,.hs-unit #session .unit,.hs-warm #session .srow.warm,.hs-tip #session .tip{display:none}
 .chip{white-space:nowrap}.chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rtc{padding:0 14px 10px;gap:6px}.hs-rtc #session .rtc{display:none}
 
 </style>
 </head>
@@ -2957,6 +2958,10 @@ const MOBI = [
 
 /* Sources : citées dans l'appli (écran Méthode) */
 const SOURCES = {
+  schoenfeld2015: 'Schoenfeld BJ, Ogborn DI, Krieger JW (2015). Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med 45(4):577-585.',
+  wilk2020: 'Wilk M et al. (2020). Impact du tempo sur le 1RM au développé couché, 90 hommes, descente de 2 à 10 s. J Hum Kinet 72.',
+  wilk2020b: 'Wilk M et al. (2020). Impact of Duration of Eccentric Movement in the One-Repetition Maximum Test Result in the Bench Press among Women. J Sports Sci Med 19(2):317-322.',
+  headley2011: 'Headley SA et al. (2011). Effects of lifting tempo on one repetition maximum and hormonal responses to a bench press protocol. J Strength Cond Res 25(2):406-413.',
   acsm2026: 'Currier BS et al. (2026). ACSM Position Stand — Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews. Med Sci Sports Exerc 58(4):851-872.',
   acsm2009: 'American College of Sports Medicine (2009). Position stand — Progression models in resistance training for healthy adults. Med Sci Sports Exerc 41(3):687-708.',
   schoenfeld2021: 'Schoenfeld BJ, Grgic J, Van Every DW, Plotkin DL (2021). Loading recommendations for muscle strength, hypertrophy, and local endurance: a re-examination of the repetition continuum. Sports 9(2):32.',
@@ -3119,7 +3124,7 @@ function chooseSplit(o) {
 /* ---------- Durée estimée d’un emplacement (minutes) ---------- */
 function slotMinutes(slot, presc) {
   const p = presc || { sets: 3, rest: 90 };
-  const work = slot.role === 'core' || slot.role === 'plyo' ? 0.5 : 0.75;
+  const work = slot.role === 'core' || slot.role === 'plyo' ? 0.5 : p.tempo ? 0.25 + p.rTarget * tpSec(p.tempo) / 60 : 0.75;
   let m = p.sets * (work + p.rest / 60) + 1.5;
   if (slot.role === 'main') m += 4; // échauffement spécifique
   return m;
@@ -3368,6 +3373,7 @@ function prescribe(prog, wk, ti, slot, profile, light) {
   if (light) { p.sets = Math.max(1, p.sets - 1); if (p.rpe) p.rpe = Math.max(5, p.rpe - 1); }
   if (p.rpe) p.rpe = clamp(round05(p.rpe), 5, 9.5);
   p.rTarget = p.unit ? p.rMax : Math.round((p.rMin + p.rMax) / 2);
+  p.tempo = tempoFor(ex, p, wk, profile, slot.role);
   // charge
   p.kg = null; p.note = '';
   if (isLoadable(ex, profile)) {
@@ -3380,13 +3386,14 @@ function prescribe(prog, wk, ti, slot, profile, light) {
       if (sq) p.kg = roundLoad(sq * 0.3 / 2, ex, profile);
       p.note = 'Charge légère : au total ≈ 30 % du 1RM squat, répartie sur 2 haltères';
     } else if (one && !p.plyo) {
-      p.kg = roundLoad(loadFor(one, p.rTarget, p.rpe), ex, profile);
+      p.kg = roundLoad(loadFor(one, p.rTarget, p.rpe) * tempoFactor(p.tempo), ex, profile);
     }
     if (!p.kg && !p.note) p.note = p.rpe ? `Trouve une charge à RPE ${fmtN(p.rpe)} — l’appli calibrera ensuite` : '';
   } else if (!p.unit && !p.power) {
     p.note = loadType(ex, profile) === 'elastique' ? 'Élastique : progresse en reps, puis passe à un élastique plus résistant' : 'Poids du corps : progresse en reps puis en variante plus difficile';
   }
   if (p.power && !p.note) p.note = 'Intention de vitesse maximale à chaque rep';
+  p.rest0 = p.rest; p.rest = restFor(slot.ex, slot.role, p.rest, profile, slot.fixed); // repos choisi par l’utilisateur
   return p;
 }
 
@@ -3424,10 +3431,10 @@ function platesFor(target, profile) {
 /* ---------- Autorégulation pendant la séance ----------
    Après une série de travail notée (kg, reps, RPE), on estime le 1RM du jour
    et on recalcule la charge des séries suivantes pour la même cible reps/RPE. */
-function autoregNext(setDone, target, ex, profile) {
-  const today = e1rm(setDone.kg, setDone.reps, setDone.rpe);
+function autoregNext(setDone, target, ex, profile, tNow) {
+  const today = e1rm(setDone.kg, setDone.reps, setDone.rpe) / tempoFactor(setDone.tempo); // 1RM ramené au tempo normal
   if (!today || !target.rpe) return null;
-  return roundLoad(loadFor(today, target.rTarget, target.rpe), ex, profile);
+  return roundLoad(loadFor(today, target.rTarget, target.rpe) * tempoFactor(tNow), ex, profile);
 }
 
 /* ---------- Après la séance : mise à jour des 1RM ----------
@@ -3444,7 +3451,7 @@ function updateE1FromSession(profile, session) {
       if (s.type !== 'work' || !s.done || !(s.kg > 0) || !(s.reps > 0)) return;
       const rpe = s.rpe || 10;
       if (rpe < 6 || !e1rmReliable(s.reps, rpe)) return;
-      const v = e1rm(s.kg, s.reps, rpe);
+      const v = e1rm(s.kg, s.reps, rpe) / tempoFactor(setTempo(e, s));
       if (v > best) { best = v; bestSet = s; }
     });
     if (!best) return;
@@ -3659,12 +3666,13 @@ function nextSessionCard(p) {
     <button class="btn block expbtn" data-a="express" data-v="${ti}">⏱ Pas le temps ? Version express 10-30 min</button>
     <div class="tiny dim" style="margin-top:6px">≈ ${t.estMin || '?'} min estimées</div></div>`;
 }
-function rxText(ps, exId) {
+function rxText(ps, exId, noT) {
   if (ps.plyo) return `${ps.sets} × ${ps.rMin} contacts`;
   const reps = ps.rMin === ps.rMax ? ps.rMin : `${ps.rMin}-${ps.rMax}`;
   let s = `${ps.sets} × ${reps}${ps.unit === 's' ? ' s' : ''}`;
   if (ps.rpe) s += ` · RPE ${fmt(ps.rpe)}`;
   if (ps.kg) s += `<br><b style="color:var(--tx)">${exId ? esc(loadInfo(EX[exId], P()).fmt(ps.kg)) : fmt(ps.kg) + ' kg'}</b>`;
+  if (ps.tempo && !noT) s += `<br><span class="tiny">⏳ ${tpTxt(ps.tempo)}</span>`;
   return s;
 }
 
@@ -3750,6 +3758,7 @@ function viewProg() {
     <div class="weeks">${weeks}</div>
     <div class="row between"><h3>Semaine ${wi + 1} · ${esc(wk.label)}</h3>${wk.deload ? '<span class="chip warn">Décharge</span>' : ''}</div>
     ${sessions}
+    ${rtCard(p)}
     ${prioCard(pr, p, wi)}
     <div class="card"><h3>Volume prévu par muscle (semaine ${wi + 1})</h3><p class="tiny dim" style="margin:0 0 6px">Séries par semaine : 1 pour un muscle principal, 0,5 pour un secondaire (convention de comptage).${tgt ? ' Zone verte : 10-20 séries (≥ 10 recommandé par l’ACSM 2026 ; 12-20 dans la revue de Baz-Valle 2022).' : ''}</p>${volBars(vol, tgt)}</div>
     ${pr.public !== 'standard' ? '<div class="alert info"><span class="ic">i</span><div>Public santé ou senior : ce programme est un point de départ prudent. Pour un patient (sport sur ordonnance), il se valide avec le prescripteur et s’adapte aux contre-indications.</div></div>' : ''}
@@ -4024,6 +4033,7 @@ function viewProf() {
       <label class="field"><span>Niveau par défaut</span><select data-pf="info.level">${Object.entries(LEVELS).map(([k, l]) => `<option value="${k}" ${+i.level === +k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="field"><span>Public</span><select data-pf="info.public">${Object.entries(PUBLICS).map(([k, l]) => `<option value="${k}" ${i.public === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="field"><span>Notes (antécédents, contre-indications, objectifs…)</span><textarea data-pf="info.notes">${esc(i.notes)}</textarea></label></div>
+    ${rtCard(p)}
     ${lookCard()}
     <div class="card"><h3>Coaching et suivi</h3><div class="grid2">
       <button class="btn" data-a="shareQR" ${p.program ? '' : 'disabled'}>QR code du programme</button><button class="btn" data-a="receiveBox">Recevoir un code</button>
@@ -4050,7 +4060,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.7</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v1.8</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4084,7 +4094,7 @@ function makeSessionEx(pr, wk, ti, sl, p, light) {
   const wRoles = (DB.settings.warm && DB.settings.warm.roles) || ['main'];
   if (wRoles.includes(sl.role) && ps.kg && !sl.fixed) warmupSets(ps.kg, ex, p, ps).forEach(w => sets.push({ type: 'warm', kg: w.kg, reps: w.reps, rpe: null, done: false }));
   for (let i = 0; i < ps.sets; i++) sets.push({ type: 'work', kg: ps.kg, reps: ps.rTarget, rpe: ps.rpe, done: false, tkg: ps.kg });
-  return { ex: sl.ex, role: sl.role, presc: ps, sets, open: true, ss: !!sl.ss, fixed: sl.fixed || null };
+  return { ex: sl.ex, role: sl.role, presc: ps, sets, open: true, ss: !!sl.ss, fixed: sl.fixed || null, tempo: ps.tempo || '' };
 }
 function renderSession() {
   setTimeout(tickSession, 0);
@@ -4138,13 +4148,14 @@ function sessionExCard(e, ei, p) {
   const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? li.head : ''}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
   const exs = DB.draft.exercises, blk = blockLabels(exs)[ei], ssl = blk.size > 1 ? blk.lab : '';
   const lp = lastPerf(e.ex, DB.draft.id);
-  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}) : ${lp.sets.map(x => `${x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${ps.unit === 's' ? ' s' : ''}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
-  return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && blk.a === ei ? ssHead(exs, blk, x => x.presc.rest) : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${blockBadge(blk)}${ROLE_L[e.role]}${ssl ? ' · ' + SS_NAME(blk.size).toLowerCase() + ' ' + blk.n : ''}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex).replace('<br>', ' · ')} · repos ${Math.round(ps.rest / 15) * 15 >= 60 ? Math.floor(ps.rest / 60) + ' min' + (ps.rest % 60 ? ' ' + ps.rest % 60 + ' s' : '') : ps.rest + ' s'}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim tip">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
-    <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div><div class="sets">${hdr}${rows}</div></div>`;
+  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${ps.unit === 's' ? ' s' : ''}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
+  return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && blk.a === ei ? ssHead(exs, blk, x => x.presc.rest) : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${blockBadge(blk)}${ROLE_L[e.role]}${ssl ? ' · ' + SS_NAME(blk.size).toLowerCase() + ' ' + blk.n : ''}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex, true).replace('<br>', ' · ')}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim tip">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
+    <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${rtChips(e, ei)}<div class="sets">${hdr}${rows}</div></div>`;
 }
 function setDone(ei, si) {
   const s = DB.draft, e = s.exercises[ei], st = e.sets[si], p = P(), ex = EX[e.ex];
   st.done = !st.done;
+  if (st.done) st.tempo = e.tempo || ''; else delete st.tempo;
   if (st.done && (st.type === 'drop' || st.type === 'rp')) { startTimer(e.presc.rest); save(); renderSession(); return; }
   if (st.done && st.type === 'work' && st.kind) {
     if (st.kind === 'F') st.rpe = 10;
@@ -4157,7 +4168,7 @@ function setDone(ei, si) {
     if (st.type === 'work') {
       // autorégulation des séries suivantes
       if (st.kg > 0 && st.reps > 0 && st.rpe && isLoadable(ex, p) && !e.presc.plyo && !e.presc.power && !e.presc.speed) {
-        const next = autoregNext(st, e.presc, ex, p);
+        const next = autoregNext(st, e.presc, ex, p, e.tempo);
         if (next) e.sets.forEach((x, k) => { if (k > si && x.type === 'work' && !x.done && !x.edited) { const d = Math.round((next - x.kg) * 100) / 100; if (d) { x.adj = (x.adj || 0) + d; x.kg = next; } } });
       }
       if (!isLoadable(ex, p) && st.reps > 0 && !e.presc.unit) {
@@ -4168,8 +4179,8 @@ function setDone(ei, si) {
       if (ga !== gb && ei < gb) {
         const nx = exs[ei + 1]; stopTimer(); toast(`Enchaîne ${blockLabels(exs)[ei + 1].lab} : ${EX[nx.ex].n}`);
         setTimeout(() => { const cards = document.querySelectorAll('#session .exc'); if (cards[ei + 1]) cards[ei + 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
-      } else if (ga !== gb) startTimer(Math.max(...exs.slice(ga, gb + 1).map(x => x.presc.rest)));
-      else startTimer(e.presc.rest);
+      } else if (ga !== gb) { const v = Math.max(...exs.slice(ga, gb + 1).map(x => x.presc.rest)); startTimer(v); TIMER.ref = exs.slice(ga, gb + 1).map(x => x.ex); TIMER.keep = v; }
+      else { startTimer(e.presc.rest); TIMER.ref = [e.ex]; TIMER.keep = e.presc.rest; }
     } else startTimer(45);
   }
   save(); renderSession();
@@ -4211,7 +4222,7 @@ function beep() {
 }
 function startTimer(sec, mode, onEnd) {
   try { AUDIO = AUDIO || new (window.AudioContext || window.webkitAudioContext)(); if (AUDIO.state === 'suspended') AUDIO.resume(); } catch (e) { }
-  TIMER.mode = mode || 'rest'; TIMER.label = TIMER.mode === 'work' ? 'Effort' : 'Repos'; TIMER.onEnd = onEnd || null;
+  TIMER.ref = null; TIMER.mode = mode || 'rest'; TIMER.label = TIMER.mode === 'work' ? 'Effort' : 'Repos'; TIMER.onEnd = onEnd || null;
   TIMER.total = sec; TIMER.end = Date.now() + sec * 1000;
   $('#timerbar').classList.add('on');
   clearInterval(TIMER.iv); TIMER.iv = setInterval(tickTimer, 250); tickTimer();
@@ -4285,7 +4296,7 @@ function printProgram() {
     pr.templates.forEach((t, ti) => {
       h += `<table><tr><th colspan="4">${esc(t.name)}</th></tr><tr><th>Exercice</th><th>Séries × reps</th><th>RPE</th><th>Charge</th></tr>`;
       const wsl = weekSlots(pr, wk, ti, p), BL = blockLabels(wsl);
-      wsl.forEach((sl, k) => { const ps = prescribe(pr, wk, ti, sl, p), bl = BL[k]; h += `<tr><td><b>${bl.lab}</b>${bl.size > 1 && bl.a === k ? ` <i>(${SS_NAME(bl.size).toLowerCase()} : ${wsl.slice(bl.a, bl.b + 1).map((x, j) => bl.n + String.fromCharCode(65 + j)).join(' → ')} sans repos)</i>` : ''} ${esc(EX[sl.ex].n)}</td><td>${ps.sets} × ${ps.rMin}${ps.rMax !== ps.rMin ? '-' + ps.rMax : ''}${ps.unit ? ' ' + ps.unit : ''}</td><td>${ps.rpe ? fmt(ps.rpe) : ''}</td><td>${ps.kg ? esc(loadInfo(EX[sl.ex], p).fmt(ps.kg)) : ''}</td></tr>`; });
+      wsl.forEach((sl, k) => { const ps = prescribe(pr, wk, ti, sl, p), bl = BL[k]; h += `<tr><td><b>${bl.lab}</b>${bl.size > 1 && bl.a === k ? ` <i>(${SS_NAME(bl.size).toLowerCase()} : ${wsl.slice(bl.a, bl.b + 1).map((x, j) => bl.n + String.fromCharCode(65 + j)).join(' → ')} sans repos)</i>` : ''} ${esc(EX[sl.ex].n)}${ps.tempo ? ` (tempo ${tpTxt(ps.tempo)})` : ''}</td><td>${ps.sets} × ${ps.rMin}${ps.rMax !== ps.rMin ? '-' + ps.rMax : ''}${ps.unit ? ' ' + ps.unit : ''}</td><td>${ps.rpe ? fmt(ps.rpe) : ''}</td><td>${ps.kg ? esc(loadInfo(EX[sl.ex], p).fmt(ps.kg)) : ''}</td></tr>`; });
       h += `</table>`;
     });
   });
@@ -4398,7 +4409,7 @@ const A = {
   },
   copyProgramGo: el => {
     const src = P().program, dst = DB.profiles[el.dataset.v];
-    const go = () => { const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.createdAt = todayISO(); c.progress = { week: 1, idx: 0 }; archiveProgram(dst); dst.program = c; save(); closeModal(); toast(`Programme copié vers ${dst.name}`); };
+    const go = () => { const c = JSON.parse(JSON.stringify(src)); c.id = uid(); c.createdAt = todayISO(); c.progress = { week: 1, idx: 0 }; archiveProgram(dst); dst.program = c; rtApply(rtShare(src, P()), dst); save(); closeModal(); toast(`Programme copié vers ${dst.name}`); };
     if (dst.program) confirmBox(`${esc(dst.name)} a déjà un programme. Le remplacer ?`, go, 'Remplacer'); else go();
   },
   slotMenu: el => {
@@ -4683,7 +4694,7 @@ function lastPerf(exId, excludeId) {
   for (let i = ss.length - 1; i >= 0; i--) {
     const s = ss[i]; if (s.id === excludeId) continue;
     const e = s.exercises.find(x => x.ex === exId);
-    if (e) { const sets = e.sets.filter(x => x.type === 'work' && x.done); if (sets.length) return { d: s.d, sets }; }
+    if (e) { const sets = e.sets.filter(x => x.type === 'work' && x.done); if (sets.length) return { d: s.d, sets, tempo: setTempo(e, sets[0]) }; }
   }
   return null;
 }
@@ -4871,7 +4882,7 @@ function programPayload(p) {
   const pr = p.program;
   const cx = {};
   pr.templates.forEach(t => t.slots.forEach(s => { if (DB.customEx && DB.customEx[s.ex]) cx[s.ex] = DB.customEx[s.ex]; }));
-  return { v: 1, sp: pr.sports || [], n: p.name, g: pr.goal, l: pr.level, pu: pr.public, pe: pr.periodization, w: pr.weeks, de: pr.deloadEvery, du: pr.duration, wd: pr.weekdays, c: pr.cardio, m: pr.mobility, pl: pr.plyo ? 1 : 0,
+  return { v: 1, sp: pr.sports || [], n: p.name, g: pr.goal, l: pr.level, pu: pr.public, pe: pr.periodization, w: pr.weeks, de: pr.deloadEvery, du: pr.duration, wd: pr.weekdays, c: pr.cardio, m: pr.mobility, pl: pr.plyo ? 1 : 0, rt: rtShare(pr, p),
     t: pr.templates.map(t => [t.name, t.slots.map(s => [s.ex, s.role, s.ss ? 1 : 0, s.fixed ? [s.fixed.sets, s.fixed.rMin, s.fixed.rMax, s.fixed.rpe, s.fixed.rest] : 0, s.slot || 0, s.locked ? 1 : 0])]), cx };
 }
 function programFromPayload(d, profile) {
@@ -4956,8 +4967,8 @@ function csvDownload(name, rows) {
 function exportCSV(kind) {
   const p = P(), nm = p.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-');
   if (kind === 'sets') {
-    const rows = [['Date', 'Séance', 'Exercice', 'Rôle', 'Type de série', 'N°', 'Charge (kg)', 'Unité de charge', 'Reps / s', 'RPE', '1RM estimé (kg)', 'Durée séance (min)', 'RPE séance']];
-    (p.sessions || []).forEach(s => s.exercises.forEach(e => { let n = 0; e.sets.filter(x => x.done).forEach(x => { n++; rows.push([s.d, s.name, EX[e.ex] ? EX[e.ex].n : e.ex, ROLE_L[e.role] || '', x.type === 'warm' ? 'échauffement' : 'travail', n, x.kg || null, x.kg && EX[e.ex] ? loadInfo(EX[e.ex], p).long : '', x.reps, x.rpe || null, x.type === 'work' && x.kg && x.reps ? e1rm(x.kg, x.reps, x.rpe || 10) : null, s.min, s.srpe]); }); }));
+    const rows = [['Date', 'Séance', 'Exercice', 'Rôle', 'Type de série', 'N°', 'Charge (kg)', 'Unité de charge', 'Reps / s', 'RPE', '1RM estimé (kg)', 'Durée séance (min)', 'RPE séance', 'Tempo', 'Temps sous tension (s)']];
+    (p.sessions || []).forEach(s => s.exercises.forEach(e => { let n = 0; e.sets.filter(x => x.done).forEach(x => { n++; rows.push([s.d, s.name, EX[e.ex] ? EX[e.ex].n : e.ex, ROLE_L[e.role] || '', x.type === 'warm' ? 'échauffement' : 'travail', n, x.kg || null, x.kg && EX[e.ex] ? loadInfo(EX[e.ex], p).long : '', x.reps, x.rpe || null, x.type === 'work' && x.kg && x.reps ? Math.round(e1rm(x.kg, x.reps, x.rpe || 10) / tempoFactor(setTempo(e, x)) * 10) / 10 : null, s.min, s.srpe, setTempo(e, x) ? tpTxt(setTempo(e, x)) : '', setTUT(e, x) || null]); }); }));
     csvDownload(`PAO-${nm}-series-${todayISO()}.csv`, rows);
   } else {
     const rows = [['Date', 'Activité', 'Durée (min)', 'Distance (km)', 'RPE', 'Charge (UA)', 'Note']];
@@ -5096,7 +5107,7 @@ Object.assign(A, {
     const d = UI.incoming; let p;
     if (el.dataset.v === 'new') { p = newProfile(d.n || 'Coaché'); p.equip = P().equip.slice(); p.info.level = d.l; p.info.public = d.pu; DB.profiles[p.id] = p; DB.active = p.id; }
     else p = P();
-    archiveProgram(p); p.program = programFromPayload(d, p); UI.progWeek = 0; UI.wiz = null;
+    archiveProgram(p); rtApply(d.rt, p); p.program = programFromPayload(d, p); UI.progWeek = 0; UI.wiz = null;
     save(); closeModal(); UI.tab = 'prog'; render(); toast('Programme importé');
   },
   /* bilan, CSV, agenda */
@@ -5872,7 +5883,7 @@ function sortSessions(p) { p.sessions.sort((a, b) => sessKey(a).localeCompare(se
 function bestE1(e, p) {
   p = fullP(p);
   const ex = EX[e.ex]; if (!ex || !isLoadable(ex, p) || ex.t === 'plyo' || e.ex === 'jump_squat' || (e.presc && e.presc.speed)) return 0;
-  return Math.max(0, ...e.sets.filter(x => x.done && x.type === 'work' && x.kg > 0 && x.reps > 0 && (x.rpe || 10) >= 6 && e1rmReliable(x.reps, x.rpe || 10)).map(x => e1rm(x.kg, x.reps, x.rpe || 10)));
+  return Math.max(0, ...e.sets.filter(x => x.done && x.type === 'work' && x.kg > 0 && x.reps > 0 && (x.rpe || 10) >= 6 && e1rmReliable(x.reps, x.rpe || 10)).map(x => e1rm(x.kg, x.reps, x.rpe || 10) / tempoFactor(setTempo(e, x))));
 }
 function sessRecords(s, p) {
   if (s.express) return [];
@@ -5897,11 +5908,12 @@ function recapHTML(s, p) {
   const ps = prev && sessStats(prev, p);
   const vol = loggedVolume([s], s.d, s.d), mus = Object.entries(vol).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   const cell = (l, v) => `<div><div class="tiny dim">${l}</div><div class="hero-n" style="font-size:1.25rem">${v}</div></div>`;
-  return `<div class="grid3" style="margin:10px 0">${cell('Tonnage', st.ton ? kgTxt(st.ton) : '–')}${cell('Séries', st.sets)}${cell('Reps', st.reps)}${cell('Durée', (s.min || '?') + ' min')}${cell('RPE séance', s.srpe ?? '–')}${cell('Charge', s.srpe != null && s.min ? s.srpe * s.min : '–')}</div>
+  return `<div class="grid3" style="margin:10px 0">${cell('Tonnage', st.ton ? kgTxt(st.ton) : '–')}${cell('Séries', st.sets)}${cell('Reps', st.reps)}${cell('Durée', (s.min || '?') + ' min')}${cell('RPE séance', s.srpe ?? '–')}${cell('Sous tension', (t => t.tot ? (t.est ? '≈ ' : '') + mmss(t.tot) : '–')(sessTUT(s)))}${cell('Charge', s.srpe != null && s.min ? s.srpe * s.min : '–')}</div>
     ${prev ? `<div class="alert info"><span class="ic">⇄</span><div>Même séance le ${fdate(prev.d)} : ${kgTxt(ps.ton)}, ${ps.sets} séries. Tonnage ${pctChip(ps.ton ? pct(st.ton, ps.ton) : null) || 'non comparable'}</div></div>` : ''}
     ${rec.length ? `<h3>🏆 Records de la séance</h3><div class="list">${rec.map(r => `<div class="it"><span>${esc(EX[r.ex].n)}</span><span class="small">1RM estimé ${fmt(Math.round(r.old * 10) / 10)} → <b>${fmt(Math.round(r.v * 10) / 10)} kg</b></span></div>`).join('')}</div>` : ''}
-    <h3 style="margin-top:12px">Exercices</h3>${s.exercises.map((e, i) => { const t = exTonnage(e, p), ex = EX[e.ex], d = e.sets.filter(x => x.done && x.type !== 'warm'); return `<div style="margin:8px 0"><div class="row between"><span>${blockBadge(BL[i])}<b>${esc(ex ? ex.n : e.ex)}</b></span>${t ? `<span class="tiny dim">${kgTxt(t)}</span>` : ''}</div><div class="small muted">${d.map(x => setTxt(x, ex, e.presc, p)).join(' · ') || 'non fait'}${ex && ex.uni ? ' <span class="tiny dim">(par côté)</span>' : ''}</div></div>`; }).join('')}
+    <h3 style="margin-top:12px">Exercices</h3>${s.exercises.map((e, i) => { const t = exTonnage(e, p), ex = EX[e.ex], d = e.sets.filter(x => x.done && x.type !== 'warm'); return `<div style="margin:8px 0"><div class="row between"><span>${blockBadge(BL[i])}<b>${esc(ex ? ex.n : e.ex)}</b></span>${t ? `<span class="tiny dim">${kgTxt(t)}</span>` : ''}</div><div class="small muted">${d.map(x => setTxt(x, ex, e.presc, p)).join(' · ') || 'non fait'}${ex && ex.uni ? ' <span class="tiny dim">(par côté)</span>' : ''}${(tt => tt.length ? ` <span class="tiny dim">· tempo ${tt.map(tpTxt).join(' puis ')}</span>` : '')([...new Set(d.map(x => setTempo(e, x)).filter(Boolean))])}</div></div>`; }).join('')}
     ${mus.length ? `<h3 style="margin-top:12px">Séries par muscle</h3><div class="row">${mus.map(([m, v]) => `<span class="chip">${MUSCLES[m]} ${fmt(v)}</span>`).join('')}</div>` : ''}
+    ${tutHTML(s)}
     ${s.notes ? `<p class="small">📝 ${esc(s.notes)}</p>` : ''}
     <p class="tiny dim">Tonnage = charge × reps, hors échauffement. Deux haltères et les deux côtés sont comptés ; le poids du corps, les élastiques et les exercices au temps ne le sont pas.</p>`;
 }
@@ -5943,7 +5955,7 @@ function editorHTML() {
       return `<div class="edx"><div class="row between"><b>${esc(ex ? ex.n : e.ex)}</b><button class="btn sm ghost" data-a="seDelEx" data-v="${ei}" aria-label="Retirer l’exercice">✕</button></div>
       <div class="srow hdr"><span>#</span><span>${ld ? li.head : ''}</span><span>${sec ? 'Sec.' : 'Reps'}</span><span>RPE</span><span></span></div>
       ${e.sets.map((t, si) => t.type === 'warm' ? '' : `<div class="srow"><span class="n">${e.sets.slice(0, si + 1).filter(y => y.type !== 'warm').length}</span>${ld ? `<input inputmode="decimal" data-ses="${ei}.${si}" data-k="kg" value="${t.kg ?? ''}" aria-label="Charge">` : '<span class="tiny dim" style="text-align:center">PDC</span>'}<input inputmode="numeric" data-ses="${ei}.${si}" data-k="reps" value="${t.reps ?? ''}" aria-label="Reps"><select data-ses="${ei}.${si}" data-k="rpe" aria-label="RPE"><option value="">–</option>${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(r => `<option value="${r}" ${t.rpe === r ? 'selected' : ''}>${fmt(r)}</option>`).join('')}</select><button class="ck" data-a="seDelSet" data-v="${ei}.${si}" aria-label="Supprimer la série">✕</button></div>`).join('')}
-      <button class="btn sm ghost" data-a="seAddSet" data-v="${ei}">+ Série</button></div>`; }).join('')}
+      <div class="row"><button class="btn sm ghost" data-a="seAddSet" data-v="${ei}">+ Série</button>${tempoOK(ex, e.presc) ? `<select data-set2="${ei}" aria-label="Tempo" style="width:auto">${[...new Set(['', ...TEMPOS, e.tempo || ''])].map(t => `<option value="${t}" ${(e.tempo || '') === t ? 'selected' : ''}>Tempo ${tpTxt(t)}</option>`).join('')}</select>` : ''}</div></div>`; }).join('')}
     <button class="btn block" style="margin-top:8px" data-a="seAddEx">+ Ajouter un exercice</button>
     <label class="field"><span>Notes</span><textarea data-se="notes">${esc(s.notes || '')}</textarea></label>
     ${x.canAdvance ? `<label class="chk"><input type="checkbox" data-se="adv" ${x.adv ? 'checked' : ''}> Compter comme la séance prévue (le programme avance)</label>` : ''}
@@ -5998,8 +6010,8 @@ suiviHist = function () {
 /* ================= Comparer deux périodes ================= */
 function periodStats(p, a, b) {
   const ss = p.sessions.filter(s => s.d >= a && s.d <= b), cs = (p.cardio || []).filter(c => c.d >= a && c.d <= b);
-  const r = { n: ss.length, ton: 0, sets: 0, min: 0, nc: cs.length, cmin: 0, e1: {}, vol: loggedVolume(p.sessions, a, b) };
-  ss.forEach(s => { const x = sessStats(s, p); r.ton += x.ton; r.sets += x.sets; r.min += s.min || 0; });
+  const r = { n: ss.length, ton: 0, tut: 0, sets: 0, min: 0, nc: cs.length, cmin: 0, e1: {}, vol: loggedVolume(p.sessions, a, b) };
+  ss.forEach(s => { const x = sessStats(s, p); r.ton += x.ton; r.tut += sessTUT(s).tot; r.sets += x.sets; r.min += s.min || 0; });
   cs.forEach(c => { r.cmin += c.min || 0; });
   Object.entries(p.e1rm || {}).forEach(([id, h]) => { const x = h.filter(y => y.d >= a && y.d <= b); if (EX[id] && x.length) r.e1[id] = Math.max(...x.map(y => y.v)); });
   return r;
@@ -6018,7 +6030,7 @@ function suiviComp() {
       <details class="data" ${c.p ? '' : 'open'}><summary>Choisir les dates</summary><div class="grid2">${dt('a1', 'Avant : du')}${dt('a2', 'au')}${dt('b1', 'Maintenant : du')}${dt('b2', 'au')}</div></details>
       <p class="tiny dim">${fdate(c.a1)} – ${fdate(c.a2)} contre ${fdate(c.b1)} – ${fdate(c.b2)}${!bad && da !== db ? ' · attention, les deux périodes n’ont pas la même durée' : ''}</p></div>
     ${bad ? '<div class="card empty">La date de fin est avant la date de début.</div>' : !(A1.n + A1.nc + B1.n + B1.nc) ? '<div class="card empty">Aucune séance sur ces périodes.</div>' : `
-    <div class="card"><h3>Entraînement</h3><table class="t">${th}${row('Séances muscu', A1.n, B1.n, n)}${row('Tonnage', A1.ton, B1.ton, kgTxt)}${row('Séries', A1.sets, B1.sets, n)}${row('Temps muscu', A1.min, B1.min, h)}${row('Autres sports', A1.nc, B1.nc, n)}${row('Temps autres sports', A1.cmin, B1.cmin, h)}</table></div>
+    <div class="card"><h3>Entraînement</h3><table class="t">${th}${row('Séances muscu', A1.n, B1.n, n)}${row('Tonnage', A1.ton, B1.ton, kgTxt)}${row('Séries', A1.sets, B1.sets, n)}${row('Temps sous tension', A1.tut, B1.tut, mmss)}${row('Temps muscu', A1.min, B1.min, h)}${row('Autres sports', A1.nc, B1.nc, n)}${row('Temps autres sports', A1.cmin, B1.cmin, h)}</table></div>
     <div class="card"><h3>1RM estimés (meilleur de la période)</h3>${ids.length ? `<table class="t">${th}${ids.map(id => row(esc(EX[id].n), A1.e1[id], B1.e1[id], v => fmt(v) + ' kg')).join('')}</table>` : '<p class="small muted">Aucun mouvement mesuré sur les deux périodes à la fois.</p>'}</div>
     <div class="card"><h3>Séries par muscle, moyenne par semaine</h3><table class="t">${th}${Object.keys(MUSCLES).map(m => row(MUSCLES[m], A1.vol[m] / da * 7, B1.vol[m] / db * 7, n)).join('')}</table></div>`}`;
 }
@@ -6028,7 +6040,7 @@ function cmpPreset(c, n) { const t = todayISO(); c.p = n; c.b2 = t; c.b1 = addDa
 const ACCENTS = { lime: ['Lime', '#c8f04a', '#4a6800'], bleu: ['Bleu', '#5db4ff', '#1260b5'], orange: ['Orange', '#ff9d4d', '#a84500'], rose: ['Rose', '#ff8fc0', '#b0205f'], violet: ['Violet', '#b9a2ff', '#6141c4'] };
 const SIZES = [[14, 'Petit'], [15, 'Normal'], [17, 'Grand'], [19, 'Très grand']];
 const HOME_B = { streak: 'Régularité et récupération', custom: 'Mes séances', checkin: 'Check-in bien-être', week: 'Cette semaine' };
-const SESS_B = { gear: 'Matériel nécessaire', last: 'Performance de la dernière fois', unit: 'Rappel « charge par haltère / barre comprise »', warm: 'Séries d’échauffement', tip: 'Conseils sous le nom de l’exercice' };
+const SESS_B = { gear: 'Matériel nécessaire', rtc: 'Boutons repos et tempo', last: 'Performance de la dernière fois', unit: 'Rappel « charge par haltère / barre comprise »', warm: 'Séries d’échauffement', tip: 'Conseils sous le nom de l’exercice' };
 const hideHome = k => (DB.settings.homeHide || []).includes(k);
 function applyLook() {
   const s = DB.settings, light = s.theme === 'light' || (s.theme === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
@@ -6222,6 +6234,176 @@ document.addEventListener('change', e => {
   if (d.look) { const l = (DB.settings[d.look] || []).filter(x => x !== d.k); if (!el.checked) l.push(d.k); DB.settings[d.look] = l; save(); applyLook(); setTimeout(() => { const y = scrollY; render(); scrollTo(0, y); }, 0); }
   if (d.bk) { DB.settings.bkEvery = +el.value; save(); }
 });
+
+/* PAO v1.8 — temps de repos gardés, tempo et temps sous tension */
+'use strict';
+
+/* ================= Tempo : descente – pause – montée – pause, en secondes (X = explosif) ================= */
+const TEMPOS = ['2010', '3010', '4010', '3110', '2020', '40X0'];
+const TEMPO_FREE = 3; // sans tempo choisi, on estime 3 s par rep (≈ 2-0-1-0)
+const tpParts = t => String(t || '').split('').map(c => c === 'X' ? 1 : +c || 0);
+const tpTxt = t => t ? String(t).split('').join('-') : 'libre';
+const tpSec = t => t ? Math.max(1, tpParts(t).reduce((a, b) => a + b, 0)) : TEMPO_FREE;
+/* Part du 1RM « normal » disponible avec ce tempo.
+   Études : 1RM au développé couché -5,8 % à 5 s, -11,4 % à 8 s, -12,4 % à 10 s contre 2 s de descente (Wilk 2020) ;
+   -6,2 % à 4 s et -9,1 % à 6 s chez des femmes (Wilk 2020b) ; -3,7 % à 4 s contre 2 s (Headley 2011).
+   Règle retenue : -2 % par seconde au-delà de 2 s, plafond -13 %. Appliquer la même règle à la montée et aux pauses est une approximation de l’appli. */
+function tempoFactor(t) {
+  if (!t) return 1;
+  const [e, a, c, b] = tpParts(t);
+  return 1 - Math.min(13, 2 * (Math.max(0, e - 2) + Math.max(0, c - 2) + a + b)) / 100;
+}
+const setTempo = (e, x) => (x && x.tempo != null ? x.tempo : e && e.tempo) || '';
+const tempoOK = (ex, ps) => ex && !ex.timed && !['plyo', 'power', 'bal'].includes(ex.t) && !(ps && (ps.unit || ps.plyo || ps.power || ps.speed)) && ex.id !== 'jump_squat';
+function tempoFor(ex, p, wk, profile, role) {
+  if (!tempoOK(ex, p) || role === 'plyo' || role === 'power' || role === 'bal') return '';
+  const own = (profile.tempoEx || {})[ex.id];
+  if (own != null) return own;
+  const h = profile.tempoHyp;
+  if (!h || p.rMin < 6 || ex.id === 'sdt') return ''; // réglage hypertrophie : séries de 6 reps et plus ; pas le soulevé de terre au sol
+  if (h !== 'prog') return h;
+  if (wk && wk.phase === 'aa') return '2010'; // reprise : tempo simple
+  const t = wk && wk.t != null ? wk.t : 0;
+  return t < 1 / 3 ? '2010' : t < 2 / 3 ? '3010' : '4010';
+}
+function restFor(exId, role, auto, profile, fixed) {
+  const a = (profile.restEx || {})[exId], b = fixed ? null : (profile.restRole || {})[role];
+  return a || b || auto;
+}
+const restTxt = s => s >= 60 ? Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : '') : s + ' s';
+
+/* ================= Temps sous tension ================= */
+function setTUT(e, x) {
+  const ex = EX[e.ex]; if (!ex || !x.done || x.type === 'warm' || !(x.reps > 0)) return 0;
+  if (ex.t === 'plyo' || (e.presc && (e.presc.plyo || e.presc.unit === 'contacts'))) return 0;
+  if (ex.timed || (e.presc && e.presc.unit === 's')) return x.reps;
+  return x.reps * tpSec(setTempo(e, x));
+}
+function sessTUT(s) {
+  const r = { tot: 0, est: false, mus: {} };
+  s.exercises.forEach(e => {
+    const ex = EX[e.ex]; if (!ex) return;
+    e.sets.forEach(x => {
+      const t = setTUT(e, x); if (!t) return;
+      r.tot += t;
+      if (!setTempo(e, x) && !(ex.timed || (e.presc && e.presc.unit === 's'))) r.est = true;
+      ex.m.forEach(m => (r.mus[m] = r.mus[m] || [0, 0])[0] += t);
+      ex.s.forEach(m => (r.mus[m] = r.mus[m] || [0, 0])[1] += t);
+    });
+  });
+  return r;
+}
+const mmss = s => { s = Math.round(s); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0'); };
+function tutHTML(s) {
+  const r = sessTUT(s), l = Object.entries(r.mus).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1]);
+  if (!l.length) return '';
+  return `<h3 style="margin-top:12px">Temps sous tension par muscle</h3><table class="t"><tr><th></th><th>Muscle principal</th><th>Muscle secondaire</th></tr>${l.map(([m, [a, b]]) => `<tr><td>${MUSCLES[m]}</td><td><b>${a ? mmss(a) : '–'}</b></td><td>${b ? mmss(b) : '–'}</td></tr>`).join('')}</table>
+    <p class="tiny dim">Reps × durée du tempo, hors échauffement ; en unilatéral, c’est le temps d’un seul côté.${r.est ? ' Pour les exercices sans tempo choisi, estimation à 3 s par rep.' : ''}</p>`;
+}
+
+/* ================= Réglages repos et tempo ================= */
+const RESTS = [30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300];
+function rtRefresh() { const p = P(); if (p.program) p.program.templates.forEach((t, ti) => reEst(p.program, ti)); save(); }
+/* applique repos/tempo aux exercices de la séance en cours */
+function rtDraft(test) {
+  const s = DB.draft; if (!s) return; const p = P();
+  s.exercises.forEach(e => { if (!test(e)) return; const r = restFor(e.ex, e.role, e.presc.rest0 || e.presc.rest, p, e.fixed); e.presc.rest = r; });
+}
+function changeTempo(e, t) {
+  const p = P(), ex = EX[e.ex], old = e.tempo || ''; if (old === t) return;
+  const k = tempoFactor(t) / tempoFactor(old);
+  e.sets.forEach(x => { if (x.done && x.tempo == null) x.tempo = old; if (!x.done && x.type === 'work' && !x.edited && x.kg > 0 && isLoadable(ex, p)) { x.kg = roundLoad((x.raw || x.kg) * k, ex, p); if (x.raw) x.raw *= k; delete x.adj; } });
+  if (e.presc.kg) e.presc.kg = roundLoad(e.presc.kg * k, ex, p);
+  e.tempo = t;
+}
+function restModal(ei) {
+  const e = DB.draft.exercises[ei], p = P(), x = UI.rt = UI.rt && UI.rt.ei === ei && UI.rt.k === 'rest' ? UI.rt : { ei, k: 'rest', v: e.presc.rest, all: false };
+  openModal(`<h2>Temps de repos</h2><p class="small muted">${esc(EX[e.ex].n)}</p>
+    <div class="row between" style="margin:12px 0"><button class="btn" data-a="rtStep" data-v="-15">−15 s</button><span class="hero-n" style="font-size:1.6rem">${restTxt(x.v)}</span><button class="btn" data-a="rtStep" data-v="15">+15 s</button></div>
+    <div class="row">${[45, 60, 90, 120, 180, 240].map(v => `<button class="btn sm ${x.v === v ? 'primary' : ''}" data-a="rtRest" data-v="${v}">${restTxt(v)}</button>`).join('')}</div>
+    ${e.fixed ? '' : `<label class="chk" style="margin-top:12px"><input type="checkbox" data-rtall="1" ${x.all ? 'checked' : ''}> Pour tous mes exercices « ${ROLE_L[e.role]} »</label>`}
+    <p class="tiny dim">Ce repos est gardé pour toutes les prochaines séances. Durée conseillée par le programme : ${restTxt(e.presc.rest0 || e.presc.rest)}.</p>
+    <button class="btn primary block" data-a="rtSave">Garder ce repos</button>${(p.restEx || {})[e.ex] ? '<button class="btn block" style="margin-top:8px" data-a="rtAuto">Revenir au repos par défaut</button>' : ''}`);
+}
+function tempoPick(t, act) {
+  const [a, b, c, d] = String(t || '2010').split('');
+  const sel = (i, v, l, mx, x) => `<label class="field"><span>${l}</span><select data-tp="${i}">${x ? `<option value="X" ${v === 'X' ? 'selected' : ''}>X</option>` : ''}${Array.from({ length: mx + 1 }, (_, n) => n).filter(n => !(i === 2 && n === 0)).map(n => `<option ${String(n) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  return `<div class="row">${['', ...TEMPOS].map(x => `<button class="btn sm ${(t || '') === x ? 'primary' : ''}" data-a="${act}" data-v="${x}">${x ? tpTxt(x) : 'Libre'}</button>`).join('')}</div>
+    <div class="days7" style="grid-template-columns:repeat(4,1fr);margin-top:6px">${sel(0, a, 'Descente', 9)}${sel(1, b, 'Pause bas', 5)}${sel(2, c, 'Montée', 9, true)}${sel(3, d, 'Pause haut', 5)}</div>`;
+}
+function tempoModal(ei) {
+  const e = DB.draft.exercises[ei], x = UI.rt = UI.rt && UI.rt.ei === ei && UI.rt.k === 'tempo' ? UI.rt : { ei, k: 'tempo', v: e.tempo || '' };
+  const f = tempoFactor(x.v), lo = e.presc.rMin * tpSec(x.v), hi = e.presc.rMax * tpSec(x.v), dl = Math.round((tempoFactor(x.v) / tempoFactor(e.tempo) - 1) * 100);
+  openModal(`<h2>Tempo</h2><p class="small muted">${esc(EX[e.ex].n)} · descente, pause en bas, montée, pause en haut (en secondes ; X = le plus vite possible). Pour un tirage, la « descente » est le retour de la charge.</p>
+    ${tempoPick(x.v, 'tpSet')}
+    <div class="alert info"><span class="ic">⏳</span><div>${x.v ? `${tpTxt(x.v)} : ${tpSec(x.v)} s par rep` : 'Tempo libre : estimé à 3 s par rep'}, soit environ ${lo === hi ? lo : lo + '-' + hi} s par série.<br>Charge : ${f < 1 ? `${Math.round((1 - f) * 100)} % de moins qu’à tempo normal` : 'normale'}${dl ? ` (${dl > 0 ? '+' : ''}${dl} % par rapport à maintenant)` : ''}, puis ton RPE affine.</div></div>
+    ${tpSec(x.v) > 8 ? '<p class="tiny" style="color:var(--warn)">Plus de 8 s par rep : au-delà de la plage étudiée comme équivalente pour l’hypertrophie (0,5 à 8 s, Schoenfeld 2015).</p>' : ''}
+    <p class="tiny dim">Ce tempo est gardé pour cet exercice aux prochaines séances.</p>
+    <button class="btn primary block" data-a="tpSave">Garder ce tempo</button>${(P().tempoEx || {})[e.ex] != null ? '<button class="btn block" style="margin-top:8px" data-a="tpAuto">Suivre le réglage du programme</button>' : ''}`);
+}
+function rtModal() {
+  const p = P(), h = p.tempoHyp || '', rr = p.restRole || {}, ids = [...new Set([...Object.keys(p.restEx || {}), ...Object.keys(p.tempoEx || {})])].filter(id => EX[id]);
+  openModal(`<h2>Repos et tempo</h2><h3>Mes temps de repos</h3><div class="grid2">${['main', 'main2', 'sec', 'acc', 'core', 'plyo', 'power', 'bal'].map(r => `<label class="field"><span>${ROLE_L[r]}</span><select data-rr="${r}"><option value="">Auto (programme)</option>${RESTS.map(v => `<option value="${v}" ${rr[r] === v ? 'selected' : ''}>${restTxt(v)}</option>`).join('')}</select></label>`).join('')}</div>
+    <p class="tiny dim">« Auto » suit la phase du programme. Un repos changé pendant une séance passe avant ces réglages.</p>
+    <h3 style="margin-top:14px">Tempo en hypertrophie</h3><p class="small muted">S’applique aux séries de 6 reps et plus, sauf soulevé de terre au sol, travail explosif et exercices au temps.</p>
+    <div class="opts">${[['', 'Libre', 'Pas de tempo imposé'], ['prog', 'Progressif', '2-0-1-0 au début, puis 3-0-1-0 et 4-0-1-0 au fil de la phase'], ['3010', '3-0-1-0', '4 s par rep, charge ≈ -2 %'], ['4010', '4-0-1-0', '5 s par rep, charge ≈ -4 %']].map(([v, l, d]) => `<button class="opt ${h === v ? 'on' : ''}" data-a="tpHyp" data-v="${v}"><b>${l}</b><small>${d}</small></button>`).join('')}</div>
+    <details class="data"><summary>Ce que disent les études</summary><p class="small muted">Ralentir n’est pas supérieur en soi : la prise de muscle est similaire entre 0,5 et 8 s par rep quand les séries vont à l’échec (Schoenfeld 2015). L’intérêt du tempo est de contrôler le mouvement, de travailler avec moins de charge et d’avoir un repère stable pour progresser. Compare toujours tes charges à tempo égal.</p><p class="small muted">Baisse de charge : environ 2 % par seconde ajoutée au-delà de 2 s de descente, d’après des tests de 1RM au développé couché. Pour la montée, les pauses et les autres exercices, c’est une approximation ; ton RPE la corrige.</p>${['schoenfeld2015', 'wilk2020', 'wilk2020b', 'headley2011'].map(k => `<div class="src">${esc(SOURCES[k])}</div>`).join('')}</details>
+    ${ids.length ? `<h3 style="margin-top:14px">Réglages par exercice</h3><div class="list">${ids.map(id => `<div class="it"><div><b>${esc(EX[id].n)}</b><div class="tiny dim">${[(p.restEx || {})[id] ? 'repos ' + restTxt(p.restEx[id]) : '', (p.tempoEx || {})[id] != null ? 'tempo ' + tpTxt(p.tempoEx[id]) : ''].filter(Boolean).join(' · ')}</div></div><button class="btn sm" data-a="rtReset" data-v="${id}">Effacer</button></div>`).join('')}</div>` : ''}
+    <button class="btn primary block" style="margin-top:12px" data-a="closeModal">Terminé</button>`);
+}
+function rtKeep(fn) { const y = (document.querySelector('#modal .sheet') || {}).scrollTop || 0; fn(); const s = document.querySelector('#modal .sheet'); if (s) s.scrollTop = y; }
+function rtCard(p) {
+  const n = Object.keys(p.restRole || {}).length + Object.keys(p.restEx || {}).length, h = p.tempoHyp;
+  return `<div class="card"><div class="row between"><div><h3>Repos et tempo</h3><div class="small muted">Repos : ${n ? 'personnalisés' : 'automatiques'} · Tempo : ${h === 'prog' ? 'progressif' : tpTxt(h)}</div></div><button class="btn sm" data-a="rtOpen">Régler</button></div></div>`;
+}
+/* chips dans la carte d’exercice */
+function rtChips(e, ei) {
+  const ex = EX[e.ex];
+  return `<div class="row rtc"><button class="btn sm" data-a="restEdit" data-v="${ei}">⏱ Repos ${restTxt(e.presc.rest)}</button>${tempoOK(ex, e.presc) ? `<button class="btn sm" data-a="tempoEdit" data-v="${ei}">⏳ Tempo ${tpTxt(e.tempo)}</button>` : ''}</div>`;
+}
+function rtShare(pr, p) { // réglages transmis avec le programme
+  const ids = new Set(pr.templates.flatMap(t => t.slots.map(s => s.ex))), f = o => Object.fromEntries(Object.entries(o || {}).filter(([k]) => ids.has(k)));
+  return { h: p.tempoHyp || '', r: p.restRole || {}, x: f(p.restEx), t: f(p.tempoEx) };
+}
+function rtApply(d, p) {
+  if (!d) return;
+  p.tempoHyp = d.h || ''; p.restRole = Object.assign({}, d.r); p.restEx = Object.assign({}, p.restEx, d.x); p.tempoEx = Object.assign({}, p.tempoEx, d.t);
+}
+Object.assign(A, {
+  rtOpen: () => rtModal(),
+  restEdit: el => { UI.rt = null; restModal(+el.dataset.v); },
+  tempoEdit: el => { UI.rt = null; tempoModal(+el.dataset.v); },
+  rtStep: el => { UI.rt.v = clamp(UI.rt.v + (+el.dataset.v), 15, 600); restModal(UI.rt.ei); },
+  rtRest: el => { UI.rt.v = +el.dataset.v; restModal(UI.rt.ei); },
+  rtSave: () => {
+    const x = UI.rt, e = DB.draft.exercises[x.ei], p = P();
+    if (x.all) { p.restRole = p.restRole || {}; p.restRole[e.role] = x.v; DB.draft.exercises.forEach(y => { if (y.role === e.role && p.restEx) delete p.restEx[y.ex]; }); rtDraft(y => y.role === e.role); }
+    else { p.restEx = p.restEx || {}; p.restEx[e.ex] = x.v; rtDraft(y => y.ex === e.ex); }
+    UI.rt = null; rtRefresh(); closeModal(); renderSession(); toast('Repos gardé : ' + restTxt(x.v));
+  },
+  rtAuto: () => { const e = DB.draft.exercises[UI.rt.ei], p = P(); delete p.restEx[e.ex]; rtDraft(y => y.ex === e.ex); UI.rt = null; rtRefresh(); closeModal(); renderSession(); },
+  tpSet: el => { UI.rt.v = el.dataset.v; tempoModal(UI.rt.ei); },
+  tpSave: () => { const x = UI.rt, e = DB.draft.exercises[x.ei], p = P(); p.tempoEx = p.tempoEx || {}; p.tempoEx[e.ex] = x.v; changeTempo(e, x.v); UI.rt = null; rtRefresh(); closeModal(); renderSession(); toast('Tempo gardé : ' + tpTxt(x.v)); },
+  tpAuto: () => { const e = DB.draft.exercises[UI.rt.ei], p = P(); delete p.tempoEx[e.ex]; const { wk } = sessCtx(); changeTempo(e, tempoFor(EX[e.ex], e.presc, wk, p, e.role)); UI.rt = null; rtRefresh(); closeModal(); renderSession(); },
+  tpHyp: el => { P().tempoHyp = el.dataset.v; rtRefresh(); render(); rtKeep(rtModal); },
+  rtReset: el => { const p = P(), id = el.dataset.v; if (p.restEx) delete p.restEx[id]; if (p.tempoEx) delete p.tempoEx[id]; rtRefresh(); render(); rtKeep(rtModal); },
+  /* −15 / +15 sur la barre de repos : gardé pour l’exercice en cours (et sa supersérie) */
+  timerAdd: el => {
+    const d = +el.dataset.v; TIMER.end += d * 1000; TIMER.total = Math.max(1, TIMER.total + d); tickTimer();
+    const s = DB.draft, ids = TIMER.ref;
+    if (!s || !ids || TIMER.mode !== 'rest') return;
+    const p = P(), v = TIMER.keep = clamp((TIMER.keep || 90) + d, 15, 600); p.restEx = p.restEx || {};
+    ids.forEach(id => p.restEx[id] = v); rtDraft(e => ids.includes(e.ex)); rtRefresh(); renderSession(); toast('Repos gardé : ' + restTxt(v));
+  },
+});
+document.addEventListener('change', e => {
+  const el = e.target, d = el.dataset;
+  if (d.rtall && UI.rt) UI.rt.all = el.checked;
+  if (d.tp && UI.rt) { const v = [...document.querySelectorAll('[data-tp]')].map(x => x.value).join(''); UI.rt.v = v; setTimeout(() => tempoModal(UI.rt.ei), 0); }
+  if (d.rr) { const p = P(), r = p.restRole = p.restRole || {}; if (el.value) r[d.rr] = +el.value; else delete r[d.rr]; rtRefresh(); setTimeout(render, 0); }
+  if (d.set2 && UI.se) { const x = UI.se.s.exercises[+d.set2]; x.tempo = el.value; x.sets.forEach(y => delete y.tempo); }
+});
+document.addEventListener('input', e => { const d = e.target.dataset; if (d.csi != null && d.k === 'rest' && UI.cs) { const it = (UI.cs.items || [])[+d.csi], p = P(); if (it && p.restEx) delete p.restEx[it.ex]; } });
 
 </script>
 </body>
