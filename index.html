@@ -2970,6 +2970,7 @@ const MOBI = [
 
 /* Sources : citées dans l'appli (écran Méthode) */
 const SOURCES = {
+  spiering2021: 'Spiering BA, Mujika I, Sharp MA, Foulis SA (2021). Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. J Strength Cond Res 35(5):1449-1458.',
   ebben2011: 'Ebben WP et al. (2011) et Wurm B et al. (2010). Kinetic analysis of several variations of push-ups.',
   schoenfeld2015: 'Schoenfeld BJ, Ogborn DI, Krieger JW (2015). Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med 45(4):577-585.',
   wilk2020: 'Wilk M et al. (2020). Impact du tempo sur le 1RM au développé couché, 90 hommes, descente de 2 à 10 s. J Hum Kinet 72.',
@@ -3039,7 +3040,7 @@ function loadFor(oneRM, reps, rpe) {
 function e1rmReliable(reps, rpe) { return reps + (rpe ? 10 - rpe : 0) <= 12; }
 
 /* ---------- Matériel & charge ---------- */
-function equipSet(profile) { return new Set(profile.equip || []); }
+function equipSet(profile) { const v = typeof vacEq === 'function' ? vacEq(profile) : null; return new Set(v || profile.equip || []); }
 function eqOK(ex, set) {
   if (!ex.eq.length) return true;
   return ex.eq.some(opt => opt.every(i => set.has(i)));
@@ -3658,6 +3659,7 @@ function viewHome() {
   if (!STORAGE_OK) h += `<div class="alert bad"><span class="ic">!</span><div>Ce navigateur bloque le stockage : tes données seront perdues à la fermeture. Héberge l’appli (onglet Profil → Installer) ou exporte régulièrement.</div></div>`;
   h += backupCard(p);
   if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
+  h += vacBanner(p);
   if (!pr) {
     h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis l’ajuste à chaque série grâce au RPE.</p>
       <div class="list small">
@@ -3665,7 +3667,7 @@ function viewHome() {
       <div class="it"><span>2. Entre tes charges connues (facultatif)</span><button class="btn sm" data-a="tool" data-v="tests">Tests</button></div>
       <div class="it"><span>3. Crée ton programme</span><button class="btn sm primary" data-a="tab" data-v="prog">Créer</button></div></div></div>`;
   } else h += nextSessionCard(p);
-  if (!hideHome('streak')) { const st = streakInfo(p), g = currentGym(p), fat = recoveryState(p); const tired = Object.entries(fat).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  if (!hideHome('streak')) { const st = streakInfo(p), g = vacEq(p) ? null : currentGym(p), fat = recoveryState(p); const tired = Object.entries(fat).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
     h += `<div class="card"><div class="row between"><div><b>🔥 ${st.n} semaine${st.n > 1 ? 's' : ''} d’affilée</b><div class="tiny dim">muscu cette semaine : ${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''} · <a href="#" data-a="weekGoals">modifier</a></div></div>${g ? `<button class="chip" data-a="gymPick" style="cursor:pointer">📍 ${esc(g.name)}</button>` : ''}</div>
       <div class="wkbar">${Array.from({ length: st.goal }, (_, i) => `<i class="${i < st.cur ? 'on' : ''}"></i>`).join('')}</div>
       ${tired.length ? `<div class="tiny" style="margin-top:8px">Encore en récupération : ${tired.map(([m, v]) => `<i class="sw" style="background:${lvlOf(REC_L, v)[2]}"></i> ${MUSCLES[m]}`).join(' · ')}</div>` : ''}</div>`; }
@@ -3741,7 +3743,7 @@ function weekCard(p) {
     });
     cells += `<div class="day ${d === td ? 'today' : ''}"><b>${DAYS[i]}</b><span class="tiny">${new Date(d + 'T12:00').getDate()}</span><div class="dots">${tags}</div></div>`;
   }
-  return `<div class="card"><div class="row between"><h3>Cette semaine</h3><button class="btn sm" data-a="weekGoals">Objectifs</button></div>${weekProgress(p)}<div class="days7">${cells}</div><div class="tiny dim" style="margin-top:4px">contour = fait</div>
+  return `<div class="card"><div class="row between"><h3>Cette semaine</h3><span class="row" style="gap:6px"><button class="btn sm" data-a="vacNew">🏖 Vacances</button><button class="btn sm" data-a="weekGoals">Objectifs</button></span></div>${weekProgress(p)}<div class="days7">${cells}</div><div class="tiny dim" style="margin-top:4px">contour = fait</div>
     <div class="row" style="margin-top:10px">${['course', 'natation', 'velo', 'mobilite', 'autre'].map(k => `<button class="btn sm" data-a="logCardio" data-v="${k}">+ ${CARDIO[k].l}</button>`).join('')}</div></div>`;
 }
 
@@ -4089,7 +4091,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.3</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.4</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4423,6 +4425,7 @@ const A = {
       <button class="opt" data-a="copyProgram"><b>Copier vers un autre profil</b><small>Même structure pour un coaché (ses charges seront les siennes)</small></button>
       <button class="opt" data-a="setWeek"><b>Changer la semaine en cours</b><small>Actuellement : semaine ${P().program.progress.week}</small></button>
       <button class="opt" data-a="weekGoals"><b>Mes objectifs de la semaine</b><small>Nombre de séances et jours, tous sports</small></button>
+      <button class="opt" data-a="vacNew"><b>🏖 Vacances ou semaine allégée</b><small>Moins de matériel ou moins de temps pendant quelques jours</small></button>
       <button class="opt" data-a="newProgram"><b>Nouveau programme</b><small>L’actuel est archivé s’il est commencé</small></button>
       <button class="opt" data-a="archives"><b>Programmes archivés</b><small>${(P().archives || []).length} gardé(s), à reprendre ou relancer</small></button>
       <button class="opt" data-a="delProgram"><b style="color:var(--bad)">Supprimer le programme</b></button></div>`),
@@ -5492,16 +5495,16 @@ function coachDash() {
     const ss = x.sessions || [];
     const last = ss.length ? ss[ss.length - 1].d : null;
     const days = last ? Math.round((new Date(todayISO() + 'T12:00') - new Date(last + 'T12:00')) / 864e5) : null;
-    const goal = weeklyGoal(x), week = ss.filter(s => s.d >= ws).length;
+    const goal = weeklyGoal(x, ws), week = ss.filter(s => s.d >= ws).length;
     const startISO = [x.program && x.program.createdAt, ss[0] && ss[0].d, x.created].filter(Boolean).sort()[0] || todayISO();
     const nW = Math.max(1, Math.min(4, Math.floor((new Date(ws + 'T12:00') - new Date(weekStartISO(startISO) + 'T12:00')) / 6048e5) + 1));
     const from4 = addDaysISO(ws, -7 * (nW - 1)), done4 = ss.filter(s => s.d >= from4).length;
     // semaine en cours : on ne compte que les jours déjà passés pour ne pas pénaliser
-    const dow = (new Date().getDay() + 6) % 7 + 1, plannedNow = goal * (nW - 1) + Math.max(1, Math.round(goal * dow / 7));
-    const adh = Math.min(100, Math.round(done4 / plannedNow * 100));
+    const dow = (new Date().getDay() + 6) % 7 + 1, plannedNow = Array.from({ length: nW - 1 }, (_, i) => weeklyGoal(x, addDaysISO(ws, -7 * (i + 1)))).reduce((a, b) => a + b, 0) + (goal ? Math.max(1, Math.round(goal * dow / 7)) : 0);
+    const adh = !plannedNow ? 100 : Math.min(100, Math.round(done4 / plannedNow * 100));
     const w = (x.wellness || []).slice(-1)[0];
     const alerts = [];
-    if (days === null) alerts.push(['warn', 'aucune séance']); else if (days >= 7) alerts.push(['warn', `${days} j sans séance`]);
+    if (vacNow(x)) alerts.push(['acc', 'en vacances']); else if (days === null) alerts.push(['warn', 'aucune séance']); else if (days >= 7) alerts.push(['warn', `${days} j sans séance`]);
     if (w && w.pain > 5 && w.d >= addDaysISO(todayISO(), -7)) alerts.push(['bad', `douleur ${w.pain}/10${w.zone ? ' ' + w.zone : ''}`]);
     if (w && w.d >= addDaysISO(todayISO(), -3) && hooperFlag(x.wellness, w).flag) alerts.push(['warn', 'récup moins bonne']);
     if (x.program && x.program.progress.week > x.program.weeks) alerts.push(['acc', 'programme terminé']);
@@ -5898,7 +5901,7 @@ function testList() {
 
 /* ================= Statistiques d’une séance ================= */
 /* Les séances passées se lisent avec tout le matériel : changer de salle ne doit pas changer l’historique */
-const fullP = p => Object.assign({}, p, { equip: EQUIP.map(e => e[0]) });
+const fullP = p => Object.assign({}, p, { equip: EQUIP.map(e => e[0]), _full: true });
 const kgTxt = x => Math.round(x).toLocaleString('fr-FR') + '\u00a0kg';
 function exTonnage(e, p) {
   p = fullP(p);
@@ -6105,7 +6108,7 @@ function lookCard() {
 
 /* ================= Ma semaine : objectifs et jours ================= */
 const weekOf = p => p.program || (p.week = p.week || { weekdays: [], cardio: { course: [], natation: [], velo: [] }, mobility: [] });
-const weekPeek = p => p.program || p.week || null;
+let weekPeek = p => p.program || p.week || null;
 const WK_ROWS = [['weekdays', 'Muscu'], ['course', 'Course'], ['natation', 'Natation'], ['velo', 'Vélo'], ['mobility', 'Mobilité']];
 function wkArr(w, k) { if (k === 'weekdays') return w.weekdays = w.weekdays || []; if (k === 'mobility') return w.mobility = w.mobility || []; w.cardio = w.cardio || {}; return w.cardio[k] = w.cardio[k] || []; }
 weeklyGoal = function (p, start) {
@@ -6127,7 +6130,7 @@ function weekModal() {
     ${WK_ROWS.map(([k, l]) => `<div class="field"><span><b>${l}</b> : ${x[k].length ? x[k].length + ' séance' + (x[k].length > 1 ? 's' : '') : 'aucune'}</span><div class="days7">${DAYS.map((d, i) => `<button class="wkd ${x[k].includes(i) ? 'on' : ''}" data-a="wkDay" data-k="${k}" data-v="${i}">${d}</button>`).join('')}</div></div>`).join('')}
     ${nd < 2 ? '<p class="tiny" style="color:var(--warn)">L’OMS et l’ACSM recommandent au moins 2 séances de renforcement par semaine.</p>' : ''}
     ${pr && nd && nd !== x.n0 ? `<div class="alert info"><span class="ic">i</span><div>Ton programme contient ${pr.templates.length} séance${pr.templates.length > 1 ? 's' : ''} différente${pr.templates.length > 1 ? 's' : ''}. Si tu enregistres, elles s’enchaînent dans l’ordre sur ${nd} jour${nd > 1 ? 's' : ''} par semaine. Pour des séances pensées pour ${nd} jours, recalcule le programme.</div></div>` : ''}
-    <button class="btn primary block" data-a="wkSave" ${nd ? '' : 'disabled'}>Enregistrer</button>${pr && nd && nd !== x.n0 ? '<button class="btn block" style="margin-top:8px" data-a="wkSave" data-v="regen">Enregistrer et recalculer le programme</button>' : ''}<button class="btn ghost block" data-a="closeModal">Annuler</button>`);
+    <button class="btn primary block" data-a="wkSave" ${nd ? '' : 'disabled'}>Enregistrer</button>${pr && nd && nd !== x.n0 ? '<button class="btn block" style="margin-top:8px" data-a="wkSave" data-v="regen">Enregistrer et recalculer le programme</button>' : ''}<button class="btn block" style="margin-top:8px" data-a="vacNew">🏖 Vacances ou semaine allégée</button><button class="btn ghost block" data-a="closeModal">Annuler</button>`);
 }
 function weekProgress(p) {
   const w = weekPeek(p); if (!w) return '';
@@ -6230,7 +6233,7 @@ Object.assign(A, {
 
   look: el => { const k = el.dataset.k; DB.settings[k] = k === 'size' ? +el.dataset.v : el.dataset.v; save(); applyLook(); const y = scrollY; render(); scrollTo(0, y); },
   sessMode: el => { DB.settings.sessHide = el.dataset.v === '1' ? Object.keys(SESS_B) : []; save(); applyLook(); render(); },
-  weekGoals: () => { const w = weekPeek(P()) || {}, c = w.cardio || {}; UI.wk = { weekdays: [...(w.weekdays || [])], course: [...(c.course || [])], natation: [...(c.natation || [])], velo: [...(c.velo || [])], mobility: [...(w.mobility || [])] }; UI.wk.n0 = UI.wk.weekdays.length; weekModal(); },
+  weekGoals: () => { const w = regPlan(P()) || {}, c = w.cardio || {}; UI.wk = { weekdays: [...(w.weekdays || [])], course: [...(c.course || [])], natation: [...(c.natation || [])], velo: [...(c.velo || [])], mobility: [...(w.mobility || [])] }; UI.wk.n0 = UI.wk.weekdays.length; weekModal(); },
   wkDay: el => { const a = UI.wk[el.dataset.k], i = +el.dataset.v, n = a.indexOf(i); if (n >= 0) a.splice(n, 1); else a.push(i); a.sort((x, y) => x - y); weekModal(); },
   wkSave: el => {
     const p = P(), g0 = weeklyGoal(p), ws = weekStartISO(todayISO()), w = weekOf(p);
@@ -7156,6 +7159,114 @@ document.addEventListener('change', e => {
   if (d.rmbw) { UI.rm.bw = e.target.value; setTimeout(render, 0); }
   if (d.pf === 'info.bw') { const p = P(); if (bwKg(p)) { bwBackfill(p); save(); } }
 });
+
+/* PAO v2.4 — mode vacances / semaine allégée */
+'use strict';
+
+/* Une période : { id, from, to, eq: null (tout mon matériel) ou liste, weekdays, cardio, mobility, dur, mode: 'pause' | 'cont' } */
+let VAC_OFF = false;
+const noVac = f => (...a) => { const o = VAC_OFF; VAC_OFF = true; try { return f(...a); } finally { VAC_OFF = o; } };
+const vacOn = (p, d) => (p.vacs || []).find(v => v.from <= d && d <= v.to) || null;
+const vacNow = p => vacOn(p, todayISO());
+/* matériel disponible pendant la période ; null = matériel habituel (engine.js s’en sert dans equipSet) */
+function vacEq(profile) { if (VAC_OFF || profile._full || !profile.vacs) return null; const v = vacNow(profile); return v ? v.eq : null; }
+generateProgram = noVac(generateProgram); // un programme créé pendant les vacances garde le matériel habituel
+printProgram = noVac(printProgram); viewSuivi = noVac(viewSuivi); // l’historique ne dépend pas du lieu
+viewProg = (base => { const off = noVac(base); return () => { const v = vacNow(P()); return (v ? off : base)(); }; })(viewProg);
+
+/* ================= Objectifs de la semaine, jour par jour ================= */
+const wkRow = (w, k) => (w ? k === 'weekdays' ? w.weekdays : k === 'mobility' ? w.mobility : (w.cardio || {})[k] : null) || [];
+const regPlan = p => p.program || p.week || null;
+/* plan d’une semaine : jours de vacances d’un côté, jours habituels de l’autre */
+function planFor(p, ws) {
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => vacOn(p, addDaysISO(ws, i))), reg = regPlan(p);
+  if (!days.some(Boolean)) return reg;
+  const g = k => days.map((v, i) => wkRow(v || reg, k).includes(i) ? i : -1).filter(i => i >= 0);
+  return { weekdays: g('weekdays'), cardio: { course: g('course'), natation: g('natation'), velo: g('velo') }, mobility: g('mobility'), vac: true };
+}
+weekPeek = p => planFor(p, weekStartISO(todayISO()));
+weeklyGoal = (base => (p, start) => {
+  const w = start ? planFor(p, start) : null; if (w && w.vac) return w.weekdays.length;
+  const r = regPlan(p), cur = r && r.weekdays && r.weekdays.length ? r.weekdays.length : 2, past = (p.goalLog || []).find(g => start && start < g.until);
+  return past ? past.goal : cur;
+})(weeklyGoal);
+/* une semaine sans muscu prévue ne casse pas la série et ne l’augmente pas */
+streakInfo = p => {
+  const ws = weekStartISO(todayISO()), goal = weeklyGoal(p, ws), cnt = a => (p.sessions || []).filter(s => s.d >= a && s.d <= addDaysISO(a, 6)).length, cur = cnt(ws);
+  let n = goal && cur >= goal ? 1 : 0, w = addDaysISO(ws, -7);
+  for (let g = 0; g < 520; g++, w = addDaysISO(w, -7)) { const o = weeklyGoal(p, w), c = cnt(w); if (o === 0 && c === 0) continue; if (c < Math.max(1, o)) break; n++; }
+  return { n, cur, goal };
+};
+
+/* ================= Accueil ================= */
+const VAC_SEL = ['quad', 'fess', 'isch', 'pec', 'dos', 'epa', 'tronc'];
+const eqName = k => ({ halteres: 'haltères', kb: 'kettlebell', elastiques: 'élastiques', trx: 'TRX', traction: 'barre de traction', banc: 'banc', box: 'box / step' }[k] || k);
+const vacEqTxt = v => v.eq == null ? 'tout mon matériel' : v.eq.length ? 'poids du corps + ' + v.eq.map(eqName).join(', ') : 'poids du corps';
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+function vacBanner(p) {
+  const td = todayISO(), v = vacNow(p), pr = p.program;
+  if (v) {
+    const done = p.sessions.filter(s => s.d >= v.from && s.d <= v.to).length, plan = planFor(p, weekStartISO(td)), dow = (new Date().getDay() + 6) % 7, today = wkRow(plan, 'weekdays').includes(dow);
+    return `<div class="card hl"><div class="row between"><div><h2>🏖 Mode vacances</h2><div class="tiny dim">jusqu’au ${fdate(v.to)} · ${esc(vacEqTxt(v))}</div></div><button class="btn sm" data-a="vacEdit" data-v="${v.id}">Modifier</button></div>
+      ${v.mode === 'pause' ? `<p class="small muted">${pr ? `Ton programme est en pause à la semaine ${Math.min(pr.progress.week, pr.weeks)} : tu le reprendras là où tu l’as laissé.` : 'Séances courtes pour garder la forme.'} ${today ? '<b>Une séance est prévue aujourd’hui.</b>' : ''}${done ? ` Déjà ${done} séance${done > 1 ? 's' : ''} depuis le ${fdate(v.from)}.` : ''}</p>
+      ${DB.draft ? '' : `<button class="btn primary block" data-a="vacGo">Ma séance de vacances · ${v.dur} min</button>${pr && pr.progress.week <= pr.weeks ? `<button class="btn ghost block" data-a="startSession" data-v="${pr.progress.idx}">Faire quand même « ${esc(pr.templates[pr.progress.idx].name)} »</button>` : ''}`}` : '<p class="small muted">Ton programme continue : les exercices impossibles sont remplacés selon ton matériel.</p>'}
+      <button class="btn block" style="margin-top:8px" data-a="vacStop" data-v="${v.id}">Arrêter le mode vacances</button></div>`;
+  }
+  let h = '';
+  const next = (p.vacs || []).filter(x => x.from > td).sort((a, b) => a.from.localeCompare(b.from))[0];
+  if (next && dayDiff(td, next.from) <= 14) h += `<div class="alert info"><span class="ic">🏖</span><div>Vacances du ${fdate(next.from)} au ${fdate(next.to)} (${esc(vacEqTxt(next))}). <a href="#" data-a="vacEdit" data-v="${next.id}">Modifier</a></div></div>`;
+  const last = (p.vacs || []).filter(x => x.to < td).sort((a, b) => b.to.localeCompare(a.to))[0];
+  if (last && !last.seen && pr && pr.progress.week <= pr.weeks && !DB.draft && dayDiff(last.to, td) <= 10 && dayDiff(last.from, last.to) >= 4 && !p.sessions.some(s => s.d > last.to)) h += `<div class="alert info"><span class="ic">👋</span><div>Bon retour ! Pour reprendre en douceur, commence par une version allégée ; l’appli réajuste tes charges avec ton RPE.<div class="row" style="margin-top:8px"><button class="btn sm primary" data-a="startLight" data-v="${pr.progress.idx}">Reprise allégée</button><button class="btn sm" data-a="vacSeen" data-v="${last.id}">Pas besoin</button></div></div></div>`;
+  return h;
+}
+nextSessionCard = (base => p => { const v = vacNow(p); return v && v.mode === 'pause' ? '' : base(p); })(nextSessionCard);
+
+/* ================= Réglage ================= */
+function vacOpen(v) {
+  const p = P(), td = todayISO(), r = regPlan(p), c = k => wkRow(r, k).slice();
+  UI.vac = v ? JSON.parse(JSON.stringify(v)) : { id: null, from: td, to: addDaysISO(td, 6), eq: [], weekdays: c('weekdays').slice(0, 2), cardio: { course: c('course'), natation: c('natation'), velo: c('velo') }, mobility: c('mobility'), dur: 20, mode: 'pause' };
+  if (!UI.vac.weekdays.length && !v) UI.vac.weekdays = [1, 4];
+  vacModal();
+}
+function vacModal() {
+  const x = UI.vac, own = P().equip, sh = document.querySelector('#modal .sheet'), y = UI.vacShown && sh ? sh.scrollTop : 0;
+  const rows = [['weekdays', 'Muscu / renforcement'], ['course', 'Course'], ['natation', 'Natation'], ['velo', 'Vélo'], ['mobility', 'Mobilité']];
+  const seg = (k, l) => `<div class="seg">${l.map(([v, t]) => `<button class="${String(x[k]) === String(v) ? 'on' : ''}" data-a="vacSet" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  openModal(`<h2>${x.id ? 'Modifier la période' : 'Mode vacances ou semaine allégée'}</h2><p class="small muted">Pour les périodes avec moins de matériel ou moins de temps.</p>
+    <div class="grid2"><label class="field"><span>Du</span><input type="date" data-vac="from" value="${x.from}"></label><label class="field"><span>Au (inclus)</span><input type="date" data-vac="to" value="${x.to}"></label></div>
+    <div class="field"><span>Matériel sur place</span><div class="row" style="gap:6px"><button class="btn sm ${x.eq && !x.eq.length ? 'primary' : ''}" data-a="vacEqSet" data-v="">Poids du corps seul</button>${['elastiques', 'halteres', 'kb', 'trx', 'traction', 'banc', 'box'].map(k => `<button class="btn sm ${x.eq && x.eq.includes(k) ? 'primary' : ''}" data-a="vacEqSet" data-v="${k}">${eqName(k)}</button>`).join('')}<button class="btn sm ${x.eq == null ? 'primary' : ''}" data-a="vacEqSet" data-v="*">Tout mon matériel</button></div></div>
+    <div class="field"><span>Durée d’une séance de muscu</span>${seg('dur', [10, 15, 20, 30, 45].map(d => [d, d + ' min']))}</div>
+    ${rows.map(([k, l]) => { const a = wkRow(x, k); return `<div class="field"><span><b>${l}</b> : ${a.length ? a.length + ' par semaine' : 'aucune'}</span><div class="days7">${DAYS.map((d, i) => `<button class="wkd ${a.includes(i) ? 'on' : ''}" data-a="vacDay" data-k="${k}" data-v="${i}">${d}</button>`).join('')}</div></div>`; }).join('')}
+    ${P().program ? `<div class="field"><span>Mon programme</span><div class="opts">${[['pause', 'En pause (recommandé)', 'Séances courtes pour tout le corps, puis reprise là où j’en étais'], ['cont', 'Il continue', 'Mes séances prévues, avec les exercices impossibles remplacés']].map(([v, l, d]) => `<button class="opt ${x.mode === v ? 'on' : ''}" data-a="vacSet" data-k="mode" data-v="${v}"><b>${l}</b><small>${d}</small></button>`).join('')}</div></div>` : ''}
+    <p class="tiny dim">Rassure-toi : chez les adultes jeunes, une séance de force par semaine suffit à garder sa force et son muscle plusieurs semaines si l’effort reste intense ; après 60 ans, vise plutôt 2 séances (Spiering 2021).</p>
+    <button class="btn primary block" data-a="vacSave">Enregistrer</button>${x.id ? '<button class="btn danger block" style="margin-top:8px" data-a="vacDel">Supprimer cette période</button>' : ''}<button class="btn ghost block" data-a="closeModal">Annuler</button>
+    ${!x.id && (P().vacs || []).some(v => v.to >= todayISO()) ? `<h3 style="margin-top:12px">Périodes prévues</h3><div class="list">${P().vacs.filter(v => v.to >= todayISO()).map(v => `<div class="it"><span class="small">${fdate(v.from)} – ${fdate(v.to)}</span><button class="btn sm" data-a="vacEdit" data-v="${v.id}">Modifier</button></div>`).join('')}</div>` : ''}`);
+  UI.vacShown = true; document.querySelector('#modal .sheet').scrollTop = y;
+}
+{ const c0 = closeModal; closeModal = function () { UI.vacShown = false; return c0.apply(this, arguments); }; }
+Object.assign(A, {
+  vacNew: () => vacOpen(null),
+  vacEdit: el => vacOpen(P().vacs.find(v => v.id === el.dataset.v)),
+  vacSet: el => { const k = el.dataset.k; UI.vac[k] = k === 'dur' ? +el.dataset.v : el.dataset.v; vacModal(); },
+  vacEqSet: el => { const x = UI.vac, v = el.dataset.v; if (v === '*') x.eq = null; else if (!v) x.eq = []; else { x.eq = x.eq || []; const i = x.eq.indexOf(v); if (i >= 0) x.eq.splice(i, 1); else x.eq.push(v); } vacModal(); },
+  vacDay: el => { const x = UI.vac, k = el.dataset.k, i = +el.dataset.v, a = k === 'weekdays' || k === 'mobility' ? x[k] : x.cardio[k], n = a.indexOf(i); if (n >= 0) a.splice(n, 1); else a.push(i); a.sort((q, w) => q - w); vacModal(); },
+  vacSave: () => {
+    const x = UI.vac, p = P(); p.vacs = p.vacs || [];
+    if (!x.from || !x.to || x.to < x.from) { toast('La date de fin est avant le début'); return; }
+    if (p.vacs.some(v => v.id !== x.id && v.from <= x.to && x.from <= v.to)) { toast('Ces dates chevauchent une autre période'); return; }
+    p.vacs = p.vacs.filter(v => v.id !== x.id); if (!x.id) x.id = uid(); p.vacs.push(x); UI.vac = null; UI.mg = null; save(); closeModal(); UI.tab = 'home'; UI.tool = null; render(); scrollTo(0, 0); toast(x.from > todayISO() ? 'Période prévue' : 'Mode vacances activé');
+  },
+  vacDel: () => { const p = P(), id = UI.vac.id; confirmBox('Supprimer cette période ? Tes séances restent dans l’historique.', () => { p.vacs = p.vacs.filter(v => v.id !== id); UI.mg = null; save(); render(); }, 'Supprimer'); },
+  vacStop: el => { const p = P(), v = p.vacs.find(x => x.id === el.dataset.v), y = addDaysISO(todayISO(), -1); if (v.from > y) p.vacs = p.vacs.filter(x => x !== v); else v.to = y; UI.mg = null; save(); render(); toast('Retour à l’entraînement normal'); },
+  vacSeen: el => { P().vacs.find(x => x.id === el.dataset.v).seen = true; save(); render(); },
+  vacGo: () => {
+    const p = P(), v = vacNow(p); if (!v) return;
+    const fat = recoveryState(p), fresh = VAC_SEL.filter(m => fat[m] < RED), fmtK = v.dur < 30 ? 'circuit' : 'classique';
+    UI.mg = Object.assign(mgInit(), { pid: p.id, sel: (fresh.length >= 3 ? fresh : VAC_SEL).slice(), dur: v.dur, fmt: fmtK, ss: fmtK === 'classique', seed: p.sessions.filter(s => s.d >= v.from).length });
+    A.tool({ dataset: { v: 'muscles' } });
+  },
+});
+document.addEventListener('change', e => { const k = e.target.dataset.vac; if (k && UI.vac && e.target.value) { UI.vac[k] = e.target.value; if (k === 'from' && UI.vac.to < UI.vac.from) UI.vac.to = addDaysISO(UI.vac.from, 6); setTimeout(vacModal, 0); } });
 
 </script>
 </body>
