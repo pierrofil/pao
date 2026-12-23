@@ -271,6 +271,7 @@ table.t th{color:var(--tx3);font-weight:600}
 .olink{display:block;width:100%;background:none;border:0;color:var(--tx2);font:inherit;font-size:.8rem;padding:11px 0;cursor:pointer;text-align:center}.olink.on{color:var(--acc);font-weight:700}
 .rgh{font-size:.85rem;color:var(--tx2);margin:14px 0 4px}
 .mlv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.mlv>i{flex:none;width:18px;height:18px;border-radius:6px;margin-top:2px}.mlv.none{opacity:.5}
+#mgMap{max-width:360px;margin:8px auto 0}.mgl{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:.75rem;color:var(--tx2);margin:6px 0 10px}
 
 </style>
 </head>
@@ -3954,9 +3955,10 @@ function stackChart(rows, keys) {
 
 /* ================= OUTILS ================= */
 function viewTools() {
-  if (UI.tool) return `<div class="wrap"><button class="btn sm ghost" data-a="tool" data-v="">← Outils</button>${({ rm: toolRM, plates: toolPlates, tests: toolTests, lib: toolLib, mobi: toolMobi, timer: toolTimer, rpe: toolRPE, wod: toolWod, sante: toolSante, exos: toolExos, seances: toolSeances })[UI.tool]()}</div>`;
+  if (UI.tool) return `<div class="wrap"><button class="btn sm ghost" data-a="tool" data-v="">← Outils</button>${({ rm: toolRM, plates: toolPlates, tests: toolTests, lib: toolLib, mobi: toolMobi, timer: toolTimer, rpe: toolRPE, muscles: toolMuscles, wod: toolWod, sante: toolSante, exos: toolExos, seances: toolSeances })[UI.tool]()}</div>`;
   const t = (k, ico, title, sub) => `<button class="tool" data-a="tool" data-v="${k}"><span class="ico">${ico}</span><b>${title}</b><small>${sub}</small></button>`;
   return `<div class="wrap"><div class="tools" style="margin-top:12px">
+    ${t('muscles', '🧍', 'Séance par muscles', 'Touche la carte, choisis la durée et le format')}
     ${t('wod', '⏲️', 'Chronos WOD', 'EMOM, AMRAP, Tabata, For Time')}
     ${t('seances', '🗂️', 'Mes séances', 'Séances types réutilisables')}
     ${t('sante', '🩺', 'Tests sport santé', 'Assis-debout, TUG, 6 min marche')}
@@ -4082,7 +4084,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.1</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.2</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4445,7 +4447,7 @@ const A = {
   },
   swapSlot: el => { const pr = P().program; const sl = pr.templates[+el.dataset.t].slots[+el.dataset.s]; sl.ex = el.dataset.v; if (sl.role === 'plyo') sl.locked = true; save(); closeModal(); render(); toast('Exercice remplacé'); },
   removeSlot: el => { const pr = P().program; pr.templates[+el.dataset.t].slots.splice(+el.dataset.s, 1); save(); closeModal(); render(); },
-  pickSession: () => { const pr = P().program; openModal(`<h2>Choisir une séance</h2><div class="opts">${pr.templates.map((t, ti) => `<button class="opt" data-a="startSession" data-v="${ti}"><b>${esc(t.name)}</b><small>${t.slots.map(s => EX[s.ex].n).slice(0, 4).join(', ')}…</small></button>`).join('')}</div><p class="tiny dim">Seule la séance prévue fait avancer le programme.</p>`); },
+  pickSession: () => { const pr = P().program; openModal(`<h2>Choisir une séance</h2><div class="opts">${pr.templates.map((t, ti) => `<button class="opt" data-a="startSession" data-v="${ti}"><b>${esc(t.name)}</b><small>${t.slots.map(s => EX[s.ex].n).slice(0, 4).join(', ')}…</small></button>`).join('')}<button class="opt" data-a="mgOpen"><b>Créer une séance par muscles</b><small>Choisis sur la carte, la durée et le format</small></button></div><p class="tiny dim">Seule la séance prévue fait avancer le programme.</p>`); },
   /* séance */
   startSession: el => {
     closeModal();
@@ -5176,6 +5178,7 @@ document.addEventListener('change', e => { const el = e.target; if (el.dataset.c
 
 /* ================= Mode express « Pas le temps ? » ================= */
 const EXP_EQ = [['poids', 'Poids du corps'], ['halteres', 'Haltères / kettlebell'], ['elastiques', 'Élastiques'], ['trx', 'TRX']];
+const FMT_L = k => EXP_FMT[k] || (k === 'tabata' ? 'Tabata' : k);
 const EXP_FMT = { auto: 'Auto', emom: 'EMOM', amrap: 'AMRAP', fortime: 'For Time', circuit: 'Circuit' };
 function expressEquipSet(p, allowed) {
   const own = equipSet(p), set = new Set();
@@ -5221,11 +5224,17 @@ function buildExpress(ti, opts) {
     if (!id) continue;
     used.add(id); items.push({ ex: id, role: sl.role, from: sl.ex });
   }
-  // dose selon l’objectif et le format
+  const { cfg, desc, rpe } = expressDose(items, { fmtK, d: opts.dur, goal: pr.goal, phase: wk.phase, careful });
+  return { ti, name: t.name, goal: pr.goal, fmt: fmtK, dur: opts.dur, cfg, items, desc, rpe };
+}
+/* dose selon l’objectif et le format (express et séances par muscles) */
+function expressDose(items, { fmtK, d, goal, phase, careful }) {
+  const p = P(), pr = { goal }, wk = { phase };
   const strengthy = ['force', 'puissance', 'sport'].includes(pr.goal) || ['hypf', 'force', 'fv', 'pic'].includes(wk.phase);
   const repsFor = (it) => {
     const ex = EX[it.ex];
     if (ex.timed) return { reps: fmtK === 'circuit' ? null : (careful ? 20 : 30), unit: 's' };
+    if (fmtK === 'tabata') return { reps: null, unit: 'reps' };
     if (ex.t === 'plyo') return { reps: 5, unit: 'contacts' };
     if (fmtK === 'circuit') return { reps: null, unit: 'reps' };
     let r = fmtK === 'emom' ? (strengthy ? 5 : 8) : fmtK === 'amrap' ? (strengthy ? 6 : 10) : (pr.goal === 'endurance' ? 15 : 10);
@@ -5233,7 +5242,7 @@ function buildExpress(ti, opts) {
     if (ex.load === 'poids' && ex.t === 'comp' && !ex.uni) r = Math.round(r * 1.5); // poids du corps : plus de reps
     return { reps: r, unit: 'reps' };
   };
-  const rpe = { emom: 7, amrap: 7.5, fortime: 6.5, circuit: careful ? 5.5 : 6.5 }[fmtK];
+  const rpe = { emom: 7, amrap: 7.5, fortime: 6.5, circuit: careful ? 5.5 : 6.5, tabata: 8 }[fmtK];
   items.forEach(it => {
     Object.assign(it, repsFor(it));
     const ex = EX[it.ex];
@@ -5244,17 +5253,17 @@ function buildExpress(ti, opts) {
     if (ex.uni && it.unit === 'reps' && it.reps) it.side = true;
   });
   let cfg, desc;
-  const d = opts.dur;
-  if (fmtK === 'emom') { cfg = { mode: 'emom', interval: 60, rounds: d }; desc = `EMOM ${d} min : chaque minute, un exercice à tour de rôle, le reste de la minute en récup.`; }
+  if (fmtK === 'tabata') { items.forEach(it => { it.reps = null; it.kg = null; it.side = false; }); cfg = { mode: 'tabata', work: 20, rest: 10, trounds: 8 * items.length, block: 8, brk: 60 }; desc = `${items.length} bloc${items.length > 1 ? 's' : ''} Tabata de 4 min : 8 × (20 s d’effort / 10 s de récup) sur un même exercice, 1 min de pause entre les blocs. Charge légère, technique propre.`; }
+  else if (fmtK === 'emom') { cfg = { mode: 'emom', interval: 60, rounds: d }; desc = `EMOM ${d} min : chaque minute, un exercice à tour de rôle, le reste de la minute en récup.`; }
   else if (fmtK === 'amrap') { cfg = { mode: 'amrap', minutes: d }; desc = `AMRAP ${d} min : enchaîne la liste en boucle, le plus de tours possible, technique propre (RPE ≈ ${fmt(rpe)}).`; }
   else if (fmtK === 'fortime') { const rounds = Math.max(2, Math.round(d / 5)); cfg = { mode: 'fortime', cap: d, targetRounds: rounds }; desc = `For Time : ${rounds} tours le plus vite possible, limite ${d} min.`; }
   else { const work = careful ? 30 : 40, rest = careful ? 30 : 20; const tr = Math.max(items.length, Math.floor(d * 60 / (work + rest))); cfg = { mode: 'tabata', work, rest, trounds: tr }; desc = `Circuit ${work} s d’effort / ${rest} s de récup, ${Math.floor(tr / items.length)} tours de ${items.length} exercices.`; }
-  return { ti, name: t.name, goal: pr.goal, fmt: fmtK, dur: d, cfg, items, desc, rpe };
+  return { cfg, desc, rpe };
 }
 function expressItemText(it) {
   const ex = EX[it.ex], p = P();
   const dose = it.unit === 's' ? `${it.reps} s` : it.unit === 'contacts' ? `${it.reps} sauts` : it.reps ? `${it.reps}${it.side ? '/côté' : ''}` : '';
-  const kg = it.kg ? ' · ' + loadInfo(ex, p).fmt(it.kg) : (isLoadable(ex, p) ? ' · charge modérée' : '');
+  const kg = it.kg ? ' · ' + loadInfo(ex, p).fmt(it.kg) : (isLoadable(ex, p) ? WOD && WOD.express && WOD.express.fmt === 'tabata' || UI.tool === 'muscles' && UI.mg && UI.mg.fmt === 'tabata' ? ' · charge légère' : ' · charge modérée' : '');
   return { name: ex.n, dose, kg };
 }
 function expressModal(ti) {
@@ -5280,11 +5289,12 @@ function renderExpressModal() {
 }
 function expressPanel(st) {
   const x = WOD.express, n = x.items.length;
-  if (x.fmt === 'emom' || x.fmt === 'circuit') {
-    const r = st.pre ? 0 : (st.round || 0), cur = x.items[r % n], nxt = x.items[(r + 1) % n];
+  if (x.fmt === 'emom' || x.fmt === 'circuit' || x.fmt === 'tabata') {
+    const r = st.pre ? 0 : (st.round || 0), at = q => x.items[(x.fmt === 'tabata' ? Math.floor(q / 8) : q) % n], cur = at(r), nxt = at(r + 1);
     const t = expressItemText(cur), tn = expressItemText(nxt);
     const resting = st.rest;
-    return `<div class="excur ${resting ? 'resting' : ''}"><div class="tiny dim">${st.pre ? 'Premier exercice' : resting ? 'Prochain exercice' : 'Maintenant'}</div><div class="exn">${esc(resting ? tn.name : t.name)}</div><div class="exd">${esc(resting ? tn.dose : t.dose || 'max de reps propres')}${esc(resting ? tn.kg : t.kg)}</div>
+    if (resting && x.fmt === 'tabata' && r + 1 >= n * 8) return `<div class="excur resting"><div class="exn">Dernière récup</div></div>`;
+    return `<div class="excur ${resting ? 'resting' : ''}"><div class="tiny dim">${st.pre ? 'Premier exercice' : resting ? 'Prochain exercice' : 'Maintenant'}</div><div class="exn">${esc(resting ? tn.name : t.name)}</div><div class="exd">${esc(resting ? tn.dose : t.dose || 'max de reps propres')}${esc(resting ? (tn.dose ? tn.kg : tn.kg.replace(/^ · /, '')) : t.kg)}</div>
       ${!resting && !st.pre ? `<div class="tiny dim" style="margin-top:6px">Ensuite : ${esc(tn.name)}</div>` : ''}</div>`;
   }
   return `<div class="exlist">${x.fmt === 'fortime' ? `<div class="tiny dim">Objectif : ${x.cfg.targetRounds} tours</div>` : ''}${x.items.map(it => { const t = expressItemText(it); return `<div class="exlrow"><span>${esc(t.name)}</span><b>${esc(t.dose)}${esc(t.kg)}</b></div>`; }).join('')}</div>`;
@@ -5297,13 +5307,14 @@ function expressFinish() {
   const sets = x.items.map((it, i) => {
     if (x.fmt === 'emom') return Math.floor(doneMin / x.items.length) + (i < doneMin % x.items.length ? 1 : 0);
     if (x.fmt === 'circuit') { const rounds = Math.floor(Math.min(el, x.cfg.trounds * (x.cfg.work + x.cfg.rest)) / (x.cfg.work + x.cfg.rest)); return Math.floor(rounds / x.items.length) + (i < rounds % x.items.length ? 1 : 0); }
+    if (x.fmt === 'tabata') return Math.min(8, Math.max(0, Math.floor((el - i * 300) / 30))) / 4; // 8 tours de 20 s ≈ 2 séries (choix de l’appli)
     return laps;
-  });
+  }).map(Math.round);
   UI.expDone = { x, sets, min: Math.max(1, Math.round(el / 60)), laps, counts: true, srpe: null };
   clearInterval(WOD.iv); WOD = null; $('#wod').classList.remove('open'); if (!DB.draft) wakeOff();
   const isNext = pr && x.ti === pr.progress.idx;
-  openModal(`<h2>Express terminé 💪</h2><p class="muted">${EXP_FMT[x.fmt]} ${x.dur} min${x.fmt === 'amrap' || x.fmt === 'fortime' ? ` · ${laps} tours` : ''}</p>
-    <div class="list">${x.items.map((it, i) => { const t = expressItemText(it); return `<div class="it"><span>${esc(t.name)}</span><span>${sets[i]} × ${esc(t.dose || '—')}</span></div>`; }).join('')}</div>
+  openModal(`<h2>${x.free ? 'Séance' : 'Express'} ${x.free ? 'terminée' : 'terminé'} 💪</h2><p class="muted">${FMT_L(x.fmt)} ${x.dur} min${x.fmt === 'amrap' || x.fmt === 'fortime' ? ` · ${laps} tours` : ''}</p>
+    <div class="list">${x.items.map((it, i) => { const t = expressItemText(it); return `<div class="it"><span>${esc(t.name)}</span><span>${x.fmt === 'tabata' ? sets[i] * 4 + ' tours de 20 s' : `${sets[i]} × ${esc(t.dose || '—')}`}</span></div>`; }).join('')}</div>
     <label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="expMin" value="${UI.expDone.min}"></label>
     <div class="field"><span>RPE de la séance (0-10)</span><div class="scale s11">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<button data-a="expRPE" data-v="${i}">${i}</button>`).join('')}</div><span class="tiny dim" id="expRPEl"></span></div>
     ${isNext ? `<label class="chk"><input type="checkbox" id="expCounts" checked> Compte comme la séance prévue (le programme avance)</label>` : ''}
@@ -5549,11 +5560,11 @@ Object.assign(A, {
     const d = UI.expDone, x = d.x, p = P(), pr = p.program;
     if (d.srpe == null) { toast('Indique le RPE de la séance'); return; }
     const counts = $('#expCounts') ? $('#expCounts').checked : false;
-    const s = { id: uid(), d: todayISO(), start: Date.now() - d.min * 60000, end: Date.now(), name: `${x.name} — express ${EXP_FMT[x.fmt]} ${x.dur} min`, express: { fmt: x.fmt, dur: x.dur, laps: d.laps }, ti: x.ti, week: pr ? pr.progress.week : '—', fromNext: counts, min: d.min, srpe: d.srpe, notes: x.desc,
+    const s = { id: uid(), d: todayISO(), start: Date.now() - d.min * 60000, end: Date.now(), name: `${x.name} — ${x.free ? '' : 'express '}${FMT_L(x.fmt)} ${x.dur} min`, express: { fmt: x.fmt, dur: x.dur, laps: d.laps }, ti: x.ti, week: pr ? pr.progress.week : '—', fromNext: counts, min: d.min, srpe: d.srpe, notes: x.desc,
       exercises: x.items.map((it, i) => ({ ex: it.ex, role: it.role, presc: {}, sets: Array.from({ length: d.sets[i] }, () => ({ type: 'work', kg: it.kg || null, reps: it.reps, rpe: null, done: true })) })) };
     p.sessions.push(s); sortSessions(p);
     if (pr && counts) advanceProg(pr);
-    save(); closeModal(); render(); toast('Séance express enregistrée');
+    save(); closeModal(); render(); toast('Séance enregistrée');
   },
   mapMode: el => { UI.mapMode = el.dataset.v; render(); },
   mpt: el => { const m = el.dataset.v, v = UI.mapVals; const c = $('#cap-map'); if (c) c.textContent = `${MUSCLES[m]} : ${fmt(v.vol[m])} séries cette semaine · fatigue estimée ${Math.round(v.fat[m] * 100)} %`; },
@@ -5582,9 +5593,9 @@ function renderExpressForced() {
   const chip = (field, v, l, on) => `<button class="btn sm ${on ? 'primary' : ''}" data-a="expSet" data-k="${field}" data-v="${v}">${l}</button>`;
   openModal(`<h2>Pas le temps aujourd’hui ?</h2><p class="small muted">Version courte de « ${esc(x.name)} ».</p>
     <div class="field"><span>Durée</span><div class="row">${[10, 15, 20, 30].map(d => chip('dur', d, d + ' min', o.dur === d)).join('')}</div></div>
-    <div class="field"><span>Format</span><div class="row">${Object.entries(EXP_FMT).map(([k, l]) => chip('format', k, l + (k === 'auto' ? ' (' + EXP_FMT[x.fmt] + ')' : ''), o.format === k)).join('')}</div></div>
+    <div class="field"><span>Format</span><div class="row">${Object.entries(EXP_FMT).map(([k, l]) => chip('format', k, l + (k === 'auto' ? ' (' + FMT_L(x.fmt) + ')' : ''), o.format === k)).join('')}</div></div>
     <div class="field"><span>Matériel sous la main</span><div class="row">${EXP_EQ.map(([k, l]) => { const has = k === 'poids' || (k === 'halteres' ? own.has('halteres') || own.has('kb') : own.has(k)); return has ? chip('eq', k, l, o.eq.includes(k)) : ''; }).join('')}</div></div>
-    <div class="card" style="margin:10px 0"><b>${EXP_FMT[x.fmt]} · ${x.dur} min</b><p class="small muted" style="margin:4px 0 8px">${esc(x.desc)}</p>
+    <div class="card" style="margin:10px 0"><b>${FMT_L(x.fmt)} · ${x.dur} min</b><p class="small muted" style="margin:4px 0 8px">${esc(x.desc)}</p>
       ${x.items.map((it, i) => { const t = expressItemText(it); return `<div class="exline" data-a="expSwap" data-v="${i}"><div><div class="nm">${x.fmt === 'emom' ? `<span class="chip acc" style="margin-right:6px">min ${i + 1}</span>` : ''}${esc(t.name)}</div><div class="tiny dim">touche pour changer</div></div><div class="rx">${esc(t.dose)}${esc(t.kg)}</div></div>`; }).join('')}</div>
     <button class="btn primary block" data-a="expGo">Lancer le chrono (décompte 10 s)</button>`);
 }
@@ -6639,7 +6650,7 @@ suiviMuscles = function () {
   const vol = loggedVolume(p.sessions || [], ws, addDaysISO(ws, 6)), fat = recoveryState(p), rd = readyIn(p), L = rec ? REC_L : VOL_L, V = rec ? fat : vol;
   UI.mapVals = { vol, fat, rd };
   const ks = Object.keys(MUSCLES), col = Object.fromEntries(ks.map(m => [m, lvlOf(L, V[m])[2]]));
-  return `<div class="card"><div class="seg"><button class="${rec ? 'on' : ''}" data-a="mapMode" data-v="rec">Fatigue</button><button class="${rec ? '' : 'on'}" data-a="mapMode" data-v="vol">Séries de la semaine</button></div>
+  return `<button class="btn primary block" style="margin-top:12px" data-a="mgOpen">Créer une séance avec la carte</button><div class="card"><div class="seg"><button class="${rec ? 'on' : ''}" data-a="mapMode" data-v="rec">Fatigue</button><button class="${rec ? '' : 'on'}" data-a="mapMode" data-v="vol">Séries de la semaine</button></div>
     <div style="max-width:360px;margin:10px auto 0">${muscleMap(col)}</div><div class="small" id="cap-map" style="text-align:center;min-height:22px">Touche un muscle pour le détail</div>
     ${L.map(x => { const l = ks.filter(m => lvlOf(L, V[m]) === x).sort((a, b) => V[b] - V[a]); return `<div class="mlv ${l.length ? '' : 'none'}"><i style="background:${x[2]}"></i><div><b>${x[1]}</b> <span class="tiny dim">${x[3]}</span><div class="small">${l.length ? l.map(m => `${MUSCLES[m]}${rec ? (rd[m] > 0 && x[0] > 0 ? ` <span class="tiny dim">(encore ≈ ${hTxt(rd[m])})</span>` : '') : V[m] ? ` <span class="tiny dim">(${fmt(V[m])})</span>` : ''}`).join(' · ') : 'aucun'}</div></div></div>`; }).join('')}
     <p class="tiny dim">${rec ? 'Estimation d’après ta muscu et tes sorties course, vélo et natation notées dans PAO : 48 h de récupération après une séance modérée, 72 h après un gros volume (l’ACSM recommande au moins 48 h pour un même groupe). Pour l’endurance, la charge est durée × RPE, répartie sur les muscles du sport : le dénivelé en course ajoute jusqu’à 50 % sur les quadriceps, à cause des descentes. La répartition et l’échelle sont des choix de l’appli. Ce n’est pas une mesure : fie-toi aussi à tes sensations.' : 'Séries depuis lundi : 1 pour le muscle principal, 0,5 pour un muscle secondaire. Les 10 séries sont un repère pour l’hypertrophie (ACSM 2026) : en force ou en complément d’un sport d’endurance, être en rouge ou en jaune n’est pas un problème.'}</p></div>`;
@@ -6753,6 +6764,196 @@ Object.assign(A, {
   startLight: el => launch(+el.dataset.v, true, false),
   mpt: el => { const m = el.dataset.v, v = UI.mapVals, c = $('#cap-map'), y = whyTired(P(), m); if (c) c.innerHTML = `<b>${MUSCLES[m]}</b> : ${lvlOf(REC_L, v.fat[m])[1].toLowerCase()}${v.rd[m] > 0 && v.fat[m] >= 0.1 ? ', encore ≈ ' + hTxt(v.rd[m]) : ''} · ${fmt(v.vol[m])} séries cette semaine${y.length ? `<br><span class="tiny dim">À cause de : ${y.map(esc).join(' + ')}</span>` : ''}`; },
 });
+
+/* PAO v2.2 — séance créée à partir de la carte des muscles */
+'use strict';
+
+/* vrais blocs Tabata : 8 × 20/10 par exercice, pause entre les blocs */
+wodTotal = (base => c => c.block ? (c.trounds / c.block) * c.block * (c.work + c.rest) + (c.trounds / c.block - 1) * c.brk : base(c))(wodTotal);
+wodState = (base => now => {
+  const w = WOD, c = w.cfg; if (!c.block) return base(now);
+  const el = (now - w.t0 - w.paused) / 1000, tot = wodTotal(c), cyc = c.work + c.rest, B = c.block * cyc;
+  if (el < 0) return { phase: 'Prêt', left: Math.ceil(-el), pre: true };
+  if (el >= tot) return { done: true, el: tot };
+  const b = Math.floor(el / (B + c.brk)), x = el - b * (B + c.brk), n = c.trounds / c.block;
+  if (x >= B) return { phase: 'Pause', left: Math.ceil(B + c.brk - x), rest: true, round: b * c.block + c.block - 1, el };
+  const r = Math.floor(x / cyc), y = x - r * cyc, round = b * c.block + r;
+  return y < c.work ? { phase: `Bloc ${b + 1}/${n} · effort ${r + 1}/${c.block}`, left: Math.ceil(c.work - y), work: true, round, el } : { phase: 'Récup', left: Math.ceil(cyc - y), rest: true, round, el };
+})(wodState);
+
+const MG_FMT = { classique: 'Classique', emom: 'EMOM', amrap: 'AMRAP', tabata: 'Tabata', circuit: 'Circuit', fortime: 'For Time' };
+const MG_GOAL = { hypertrophie: 'Hypertrophie', force: 'Force', endurance: 'Endurance musculaire' };
+/* doses des séances classiques : zones usuelles de l’ACSM (force lourde et peu de reps, hypertrophie large plage, endurance reps hautes) */
+const MG_DOSE = {
+  hypertrophie: { comp: [3, 8, 12, 8, 120], iso: [3, 12, 15, 8.5, 60] },
+  force: { comp: [4, 4, 6, 8, 180], iso: [3, 8, 10, 8, 90] },
+  endurance: { comp: [3, 15, 20, 7, 60], iso: [2, 15, 20, 7.5, 45] },
+};
+const GRP = { haut: ['pec', 'dos', 'epa', 'bic', 'tri'], bas: ['quad', 'isch', 'fess', 'mol'] };
+const mgCareful = p => (p.info.public || 'standard') !== 'standard';
+const mgLevel = p => p.program ? p.program.level : +p.info.level || 2;
+function mgFresh(p) { const fat = recoveryState(p), ws = weekStartISO(todayISO()), vol = loggedVolume(p.sessions || [], ws, addDaysISO(ws, 6)); return Object.keys(MUSCLES).map(m => ({ m, fat: fat[m], vol: vol[m] })).sort((a, b) => a.fat - b.fat || a.vol - b.vol); }
+function mgInit() {
+  const p = P(), own = equipSet(p), g = p.program && p.program.goal;
+  return { sel: [], dur: 45, fmt: 'classique', goal: ['force', 'puissance'].includes(g) ? 'force' : g === 'endurance' ? 'endurance' : 'hypertrophie', ss: false, seed: 0, items: null,
+    eq: EXP_EQ.filter(([k]) => k === 'poids' || (k === 'halteres' ? own.has('halteres') || own.has('kb') : own.has(k))).map(x => x[0]) };
+}
+/* choix du meilleur exercice pour un muscle : cible directe, familles variées, et on épargne les muscles non choisis encore fatigués */
+function mgScore(e, m, c) {
+  let s = e.m[0] === m ? 6 : 4;
+  e.m.forEach(x => { if (x === m) return; s += c.sel.includes(x) ? (c.cover[x] ? 0.3 : 2) : c.fat[x] >= 0.65 ? -7 : c.fat[x] >= 0.35 ? -3 : -0.5; });
+  e.s.forEach(x => { if (!c.sel.includes(x)) s += c.fat[x] >= 0.65 ? -1.5 : c.fat[x] >= 0.35 ? -0.5 : 0; });
+  s += c.cover[m] ? (e.t === 'iso' ? 1.5 : 0) : (e.t === 'comp' ? 2 : 0);
+  if (c.pat[e.p]) s -= 3 * c.pat[e.p];
+  if ((c.p.e1rm || {})[e.id]) s += 1;
+  if (e.load === 'poids' && e.t === 'comp') s -= 0.6;
+  if (c.goal === 'force' && c.fmt === 'classique' && e.load === 'barre') s += 1.5;
+  if (c.careful) s += e.senior ? 3 : -1;
+  if (e.id === 'tibial') s -= 2;
+  if (c.seed) { let h = c.seed * 7919; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) % 9973; s += h / 9973 * 5; }
+  return s;
+}
+function mgPick(m, c) {
+  const all = Object.values(EX).filter(e => !e.hidden && !['plyo', 'power', 'bal'].includes(e.t) && c.ok(e));
+  const direct = all.filter(e => e.m.includes(m)), l = (direct.length ? direct : all.filter(e => e.s.includes(m))).filter(e => !c.used.has(e.id)); // sans exercice direct : travail en muscle secondaire
+  return l.map(e => [mgScore(e, m, c), e]).sort((a, b) => b[0] - a[0]).map(x => x[1])[0] || null;
+}
+function mgDose(e, o, careful, lvl, few) {
+  const t = MG_DOSE[o.goal][e.t === 'comp' ? 'comp' : 'iso'];
+  let [sets, a, b, rpe, rest] = t;
+  if (e.t === 'core') { sets = 3; a = 8; b = 12; rpe = 7; rest = 60; }
+  if (e.timed) { a = 20; b = 40; rpe = null; }
+  if (lvl === 1) sets = Math.max(2, sets - 1);
+  if (few) sets = 2;
+  if (careful) { sets = Math.min(3, sets); if (rpe) rpe = Math.min(7, rpe); rest = Math.max(90, rest); if (!e.timed && a < 8) { a = 8; b = 10; } }
+  rest = restFor(e.id, e.t === 'comp' ? 'sec' : e.t === 'core' ? 'core' : 'acc', rest, P(), true);
+  return { ex: e.id, role: e.t === 'comp' ? 'sec' : e.t === 'core' ? 'core' : 'acc', sets, rMin: a, rMax: b, rpe, rest, ss: false };
+}
+const mgWork = it => { const e = EX[it.ex]; return (e.timed ? it.rMax : it.rMax * 3.5 + 10) * (e.uni ? 1.8 : 1); };
+function mgMinutes(items) {
+  let s = items.some(it => EX[it.ex].t === 'comp') ? 300 : 180;
+  toBlocks(items).forEach(b => { const n = Math.max(...b.map(x => x.sets)); s += n * (b.reduce((a, x) => a + mgWork(x), 0) + Math.max(...b.map(x => x.rest))); });
+  return Math.round(s / 60);
+}
+/* superséries : deux exercices sans muscle principal commun, jamais deux barres */
+function mgPair(items) {
+  const out = [], rest = items.slice(); rest.forEach(x => x.ss = false);
+  while (rest.length) { const a = rest.shift(), i = rest.findIndex(b => !EX[a.ex].m.some(m => EX[b.ex].m.includes(m)) && !(EX[a.ex].load === 'barre' && EX[b.ex].load === 'barre')); out.push(a); if (i >= 0) { a.ss = true; out.push(rest.splice(i, 1)[0]); } }
+  items.splice(0, items.length, ...out);
+}
+function mgBuild(o) {
+  const p = P(), careful = mgCareful(p), lvl = mgLevel(p), fat = recoveryState(p), classic = o.fmt === 'classique', eq = classic ? equipSet(p) : expressEquipSet(p, o.eq);
+  const order = o.sel.slice().sort((a, b) => fat[a] - fat[b]);
+  const mk = () => ({ p, sel: o.sel, goal: o.goal, fmt: o.fmt, seed: o.seed, careful, fat, used: new Set(), cover: {}, pat: {}, ok: e => e.lvl <= lvl && (classic ? eqOK(e, eq) : expressOK(e.id, eq, lvl)) });
+  const take = (c, e, m0) => { c.used.add(e.id); c.pat[e.p] = (c.pat[e.p] || 0) + 1; e.m.forEach(m => c.cover[m] = (c.cover[m] || 0) + 1); if (m0 && !e.m.includes(m0)) c.cover[m0] = 1; };
+  const none = order.filter(m => !mgPick(m, mk()));
+  const todo = order.filter(m => !none.includes(m));
+  if (!classic) {
+    const n = o.fmt === 'tabata' ? { 10: 2, 15: 3, 20: 4, 30: 6 }[o.dur] : Math.max({ 10: 3, 15: 4, 20: 4, 30: 5 }[o.dur], Math.min(6, todo.length)), c = mk(), items = [];
+    for (let r = 0; r < 6 && items.length < n; r++) for (const m of todo) { if (items.length >= n) break; if (r === 0 && c.cover[m]) continue; const e = mgPick(m, c); if (e) { take(c, e, m); items.push({ ex: e.id, role: e.t === 'core' ? 'core' : e.t === 'comp' ? 'sec' : 'acc', from: e.id }); } }
+    return { items, none, miss: todo.filter(m => !c.cover[m]), min: o.dur };
+  }
+  const run = (few, ss) => {
+    const c = mk(), items = [], sets = {}, cap = careful ? 8 : 10;
+    for (let r = 0, add = true; r < 5 && add; r++) { add = false; for (const m of todo) {
+      if (r === 0 && c.cover[m]) continue;
+      const e = mgPick(m, c); if (!e) continue;
+      const it = mgDose(e, o, careful, lvl, few); if (r && e.m.some(x => (sets[x] || 0) + it.sets > cap)) continue;
+      const t = items.concat(it).map(x => ({ ...x })); if (ss) mgPair(t);
+      if (items.length && mgMinutes(t) > o.dur + 2) continue;
+      items.push(it); take(c, e, m); e.m.forEach(x => sets[x] = (sets[x] || 0) + it.sets); add = true;
+    } }
+    const rk = it => ({ comp: 0, iso: 1, core: 2 }[EX[it.ex].t] || 0); items.sort((a, b) => rk(a) - rk(b)); if (ss) mgPair(items);
+    return { items, none, miss: todo.filter(m => !c.cover[m]), min: mgMinutes(items), few, ss };
+  };
+  let best = null; for (const [few, ss] of [[false, o.ss], [true, o.ss], [true, true]]) { const r = run(few, ss); if (!best || r.miss.length < best.miss.length) best = r; if (!r.miss.length) break; }
+  return best;
+}
+function mgPlan() { const o = UI.mg; if (!o.items && o.sel.length) { const r = mgBuild(o); o.items = r.items; o.info = r; } return o; }
+const mgList = l => l.map(m => MUSCLES[m].toLowerCase()).join(', ');
+function mgNotes(o, p) {
+  const fat = recoveryState(p), rd = readyIn(p), n = [], red = o.sel.filter(m => fat[m] >= 0.65); let I = o.info || {};
+  if (red.length) n.push(['warn', `Encore fatigué : ${red.map(m => `${MUSCLES[m].toLowerCase()} (≈ ${hTxt(rd[m] || 1)})`).join(', ')}. Tu peux le faire quand même, ou choisir un muscle plus frais.`]);
+  const also = [...new Set(o.items.flatMap(it => [...EX[it.ex].m, ...EX[it.ex].s]))].filter(m => !o.sel.includes(m) && fat[m] >= 0.65);
+  if (also.length) n.push(['info', `Cette séance sollicite aussi, sans les cibler : ${mgList(also)}, encore en rouge.`]);
+  if ((I.none || []).length) n.push(['warn', `Aucun exercice possible avec ce matériel pour : ${mgList(I.none)}.`]);
+  const ind = o.sel.filter(m => !o.items.some(it => EX[it.ex].m.includes(m)) && o.items.some(it => EX[it.ex].s.includes(m)));
+  if (ind.length) n.push(['info', `Travaillé seulement en muscle secondaire : ${mgList(ind)}. ${(I.miss || []).some(m => ind.includes(m)) ? 'Allonge la durée' : 'Ajoute du matériel'} pour un exercice direct.`]);
+  I = { ...I, miss: (I.miss || []).filter(m => !ind.includes(m)) };
+  if ((I.miss || []).length) n.push(['warn', `Pas assez de temps pour : ${mgList(I.miss)}. Allonge la durée ou choisis moins de muscles.`]);
+  if (o.fmt === 'classique') {
+    const min = mgMinutes(o.items);
+    if (I.few) n.push(['info', `J’ai réduit à 2 séries par exercice${I.ss && !o.ss ? ' et mis des superséries' : ''} pour tout faire tenir.`]);
+    if (min < o.dur - 8) n.push(['info', `${min} min suffisent : j’ai limité à ${mgCareful(p) ? 8 : 10} séries environ par muscle. Ajoute un muscle pour remplir le temps.`]);
+  }
+  return n.map(([k, t]) => `<div class="alert ${k}"><span class="ic">${k === 'warn' ? '!' : 'i'}</span><div>${t}</div></div>`).join('');
+}
+function mgMap(o, p) {
+  const fat = recoveryState(p), col = Object.fromEntries(Object.keys(MUSCLES).map(m => [m, lvlOf(REC_L, fat[m])[2]]));
+  return muscleMap(col).replace(/<g data-a="mpt" data-v="(\w+)"([\s\S]*?)<\/g>/g, (all, m) => { const on = o.sel.includes(m); return all.replace('data-a="mpt"', `data-a="mgTog"${o.sel.length && !on ? ' opacity=".35"' : ''}`).replace(/stroke="var\(--bg\)" stroke-width="1"/g, on ? 'stroke="var(--tx)" stroke-width="2.5"' : 'stroke="var(--bg)" stroke-width="1"'); });
+}
+function toolMuscles() {
+  const p = P(), o = UI.mg = UI.mg && UI.mg.pid === p.id ? UI.mg : Object.assign(mgInit(), { pid: p.id }); mgPlan();
+  const fat = recoveryState(p), own = equipSet(p), classic = o.fmt === 'classique', careful = mgCareful(p);
+  const b = (k, v, l, on) => `<button class="btn sm ${on ? 'primary' : ''}" data-a="mgSet" data-k="${k}" data-v="${v}">${l}</button>`;
+  const durs = classic ? [20, 30, 45, 60, 75] : [10, 15, 20, 30];
+  let plan = '';
+  if (!o.sel.length) plan = '<div class="card empty">Touche un ou plusieurs muscles pour voir ta séance.</div>';
+  else if (!o.items.length) plan = '<div class="card empty">Aucun exercice possible avec ce matériel. Choisis d’autres muscles ou un autre format.</div>';
+  else {
+    let x = null, rows;
+    if (classic) { const BL = blockLabels(o.items); rows = o.items.map((it, i) => ({ h: blockBadge(BL[i]), d: `${it.sets} × ${it.rMin}-${it.rMax}${EX[it.ex].timed ? ' s' : ''}${it.rpe ? ' · RPE ' + fmt(it.rpe) : ''}<br><span class="tiny">repos ${restTxt(it.rest)}</span>` })); }
+    else { x = mgWod(o); rows = x.items.map((it, i) => { const t = expressItemText(it); return { h: o.fmt === 'emom' ? `<span class="chip acc" style="margin-right:6px">min ${i + 1}</span>` : o.fmt === 'tabata' ? `<span class="chip acc" style="margin-right:6px">bloc ${i + 1}</span>` : '', d: esc(t.dose + t.kg).replace(/^ · /, '') }; }); }
+    const min = classic ? mgMinutes(o.items) : o.fmt === 'tabata' ? o.items.length * 5 - 1 : o.dur;
+    plan = `${mgNotes(o, p)}<div class="card hl"><div class="row between"><div><h2>${esc(mgName(o))}</h2><div class="tiny dim">${MG_FMT[o.fmt]} · ≈ ${min} min${classic ? ', échauffement compris' : ''}</div></div><button class="btn sm" data-a="mgNew">↻ Autre</button></div>${x ? `<p class="small muted" style="margin:6px 0">${esc(x.desc)}</p>` : ''}
+      ${o.items.map((it, i) => `<div style="border-top:1px solid var(--line);padding:10px 0"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div>${rows[i].h}<b data-a="exInfo" data-v="${it.ex}">${esc(EX[it.ex].n)}</b><div class="tiny dim">${EX[it.ex].m.map(m => MUSCLES[m]).join(', ')}${EX[it.ex].uni ? ' · par côté' : ''}</div></div><div class="small muted" style="text-align:right;flex:none">${rows[i].d}</div></div><div class="row" style="margin-top:6px"><button class="btn sm" data-a="mgRep" data-v="${i}">Remplacer</button><button class="btn sm ghost" data-a="mgDel" data-v="${i}" ${o.items.length > 1 ? '' : 'disabled'}>Retirer</button></div></div>`).join('')}
+      <button class="btn block" data-a="mgAdd">+ Ajouter un exercice</button><button class="btn primary block" style="margin-top:8px" data-a="mgGo">${classic ? 'Démarrer la séance' : 'Lancer le chrono (décompte 10 s)'}</button>${classic ? '<button class="btn ghost block" data-a="mgKeep">Garder dans « Mes séances »</button>' : ''}<p class="tiny dim">Séance en plus : elle ne fait pas avancer ton programme, mais compte dans la fatigue et l’historique.</p></div>`;
+  }
+  return `<div class="card"><h2>Séance par muscles</h2><p class="small muted">Touche les muscles à travailler. La couleur montre leur fatigue.</p><div id="mgMap">${mgMap(o, p)}</div>
+      <div class="mgl">${REC_L.slice().reverse().map(x => `<span><i class="sw" style="background:${x[2]}"></i> ${x[1]}</span>`).join('')}</div>
+      <div class="row" style="gap:6px">${Object.entries(MUSCLES).map(([m, l]) => `<button class="btn sm ${o.sel.includes(m) ? 'primary' : ''}" data-a="mgTog" data-v="${m}"><i class="sw" style="background:${lvlOf(REC_L, fat[m])[2]}"></i>${l}</button>`).join('')}</div>
+      <div class="field" style="margin-top:12px"><span>Raccourcis</span><div class="row" style="gap:6px"><button class="btn sm" data-a="mgQuick" data-v="frais">✨ Les plus frais</button><button class="btn sm" data-a="mgQuick" data-v="haut">Haut</button><button class="btn sm" data-a="mgQuick" data-v="bas">Bas</button><button class="btn sm ghost" data-a="mgQuick" data-v="">Effacer</button></div></div></div>
+    <div class="card"><div class="field"><span>Format</span><div class="row" style="gap:6px">${Object.entries(MG_FMT).filter(([k]) => !(careful && k === 'tabata')).map(([k, l]) => b('fmt', k, l, o.fmt === k)).join('')}</div></div>
+      <div class="field"><span>Durée</span><div class="row" style="gap:6px">${durs.map(d => b('dur', d, d + ' min', o.dur === d)).join('')}</div></div>
+      ${classic ? `<div class="field"><span>Objectif</span><div class="row" style="gap:6px">${Object.entries(MG_GOAL).map(([k, l]) => b('goal', k, l, o.goal === k)).join('')}</div></div><label class="chk"><input type="checkbox" data-mgss="1" ${o.ss ? 'checked' : ''}> Superséries (plus d’exercices dans le même temps)</label>` : `<div class="field"><span>Matériel sous la main</span><div class="row" style="gap:6px">${EXP_EQ.filter(([k]) => k === 'poids' || (k === 'halteres' ? own.has('halteres') || own.has('kb') : own.has(k))).map(([k, l]) => b('eq', k, l, o.eq.includes(k))).join('')}</div></div>`}</div>
+    ${plan}`;
+}
+function mgName(o) { const s = o.sel, all = (g, x) => g.length === x.length && g.every(m => x.includes(m)); return all(GRP.haut, s) ? 'Haut du corps' : all(GRP.bas, s) ? 'Bas du corps' : s.length > 5 ? 'Corps entier' : s.map((m, i) => i ? MUSCLES[m].toLowerCase() : MUSCLES[m]).join(', '); }
+function mgWod(o) {
+  const p = P(), items = o.items.map(it => ({ ex: it.ex, role: it.role, from: it.ex }));
+  const { cfg, desc, rpe } = expressDose(items, { fmtK: o.fmt, d: o.dur, goal: o.goal, phase: null, careful: mgCareful(p) });
+  return { ti: -1, free: true, name: mgName(o), goal: o.goal, fmt: o.fmt, dur: o.fmt === 'tabata' ? items.length * 5 - 1 : o.dur, cfg, items, desc, rpe };
+}
+function mgItem(id) { const o = UI.mg, p = P(); return mgDose(EX[id], o, mgCareful(p), mgLevel(p), !!(o.info && o.info.few)); }
+function mgRender(keep) { const y = scrollY; if (!keep) UI.mg.items = null; render(); scrollTo(0, y); }
+const mgFilter = e => !['plyo', 'power', 'bal'].includes(e.t) && (UI.mg.fmt === 'classique' || expressOK(e.id, expressEquipSet(P(), UI.mg.eq), mgLevel(P())));
+Object.assign(A, {
+  mgOpen: () => { closeModal(); A.tool({ dataset: { v: 'muscles' } }); },
+  mgTog: el => { const s = UI.mg.sel, m = el.dataset.v, i = s.indexOf(m); if (i >= 0) s.splice(i, 1); else s.push(m); UI.mg.seed = 0; mgRender(); },
+  mgQuick: el => { const v = el.dataset.v; UI.mg.sel = v === 'frais' ? mgFresh(P()).filter(x => x.fat < 0.35 && x.m !== 'tronc').slice(0, 4).map(x => x.m) : v ? GRP[v].slice() : []; UI.mg.seed = 0; if (v === 'frais' && !UI.mg.sel.length) toast('Aucun muscle assez récupéré : mobilité ou repos aujourd’hui'); mgRender(); },
+  mgSet: el => {
+    const o = UI.mg, k = el.dataset.k, v = el.dataset.v;
+    if (k === 'eq') { const i = o.eq.indexOf(v); if (i >= 0) { if (o.eq.length > 1) o.eq.splice(i, 1); } else o.eq.push(v); }
+    else o[k] = k === 'dur' ? +v : v;
+    if (k === 'fmt') { if (v !== 'classique' && ![10, 15, 20, 30].includes(o.dur)) o.dur = 20; if (v === 'classique' && ![20, 30, 45, 60, 75].includes(o.dur)) o.dur = 20; }
+    mgRender();
+  },
+  mgNew: () => { UI.mg.seed++; mgRender(); },
+  mgDel: el => { removeAt(UI.mg.items, +el.dataset.v); mgRender(true); },
+  mgRep: el => { const i = +el.dataset.v, l = UI.mg.items, tgt = EX[l[i].ex].m; exPicker('Remplacer ' + EX[l[i].ex].n, id => { if (l.some((x, j) => j !== i && x.ex === id)) { toast('Déjà dans cette séance'); return; } const ss = l[i].ss; l[i] = Object.assign(mgItem(id), { ss }); mgRender(true); }, mgFilter); const m = UI.mg.sel.find(x => tgt.includes(x)) || tgt[0], btn = document.querySelector(`#pkMus [data-v="${m}"]`); if (btn) A.pkMus(btn); },
+  mgAdd: () => exPicker('Ajouter un exercice', id => { const l = UI.mg.items; if (l.some(x => x.ex === id)) { toast('Déjà dans cette séance'); return; } if (UI.mg.fmt === 'tabata' && l.length >= 6) { toast('6 blocs maximum'); return; } l.push(mgItem(id)); mgRender(true); }, mgFilter),
+  mgGo: () => {
+    const o = UI.mg, p = P();
+    if (DB.draft) { toast('Une séance est déjà en cours'); UI.sessionOpen = true; render(); return; }
+    if (o.fmt !== 'classique') { wodOpen(mgWod(o)); return; }
+    DB.draft = { id: uid(), d: todayISO(), start: Date.now(), pausedTotal: 0, pausedAt: null, week: '—', ti: -1, name: mgName(o), custom: true, light: false, fromNext: false, exercises: [], notes: '' };
+    const { pr, wk } = sessCtx();
+    DB.draft.exercises = o.items.map(it => makeSessionEx(pr, wk, -1, { ex: it.ex, role: it.role, fixed: csFixed(it), ss: it.ss }, p, false));
+    UI.mg = null; UI.sessionOpen = true; save(); render(); scrollTo(0, 0); wakeOn(); toast('Chrono lancé — bonne séance !');
+  },
+  mgKeep: () => { const o = UI.mg; DB.customSessions.push({ id: uid(), name: `${mgName(o)} ${o.dur} min`, notes: '', items: o.items.map(it => ({ ...it })) }); save(); toast('Ajoutée à « Mes séances »'); },
+});
+document.addEventListener('change', e => { if (e.target.dataset.mgss && UI.mg) { UI.mg.ss = e.target.checked; setTimeout(mgRender, 0); } });
 
 </script>
 </body>
