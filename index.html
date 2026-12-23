@@ -2788,6 +2788,9 @@ const EX_RAW = [
   // ---- Fentes lestées sur le dos, HYROX
   ['fente_disque', 'Fentes marchées, disque sur le dos', 'uni_jambe', 'comp', 'disque', 'quad,fess', 'isch,tronc', 'barre', 1, 'u', ['Disque à plat sur le haut du dos, tenu à deux mains', 'Pas long, buste droit, genou arrière qui effleure le sol', 'Se faire poser le disque sur le dos s’il est lourd'], ['fente_marchee', 'fente_sac']],
   ['fente_sac', 'Fentes marchées, sandbag sur les épaules', 'uni_jambe', 'comp', 'sac', 'quad,fess', 'isch,tronc', 'sandbag', 1, 'u', ['Sac posé sur les deux épaules', 'Genou arrière qui touche le sol, se redresser à chaque pas', 'Alterner les jambes, buste droit'], ['fente_disque', 'fente_marchee']],
+  ['mb_squat', 'Squat, médecine-ball contre la poitrine', 'squat', 'comp', 'medball', 'quad,fess', 'tronc', 'medball', 1, '', ['Ballon serré contre la poitrine à deux bras', 'Buste droit, descente contrôlée', 'Ramasser et reposer le ballon dos neutre, avec les jambes'], ['squat_goblet', 'squat_pdc']],
+  ['mb_porte', 'Porté de médecine-ball contre la poitrine', 'carry', 'core', 'medball', 'tronc', 'dos,fess,bic', 'medball', 1, 't', ['Ballon serré haut contre la poitrine', 'Petits pas réguliers, ne pas se pencher en arrière', 'Respirer court sans relâcher le gainage'], ['farmer', 'suitcase']],
+  ['mb_epaule', 'Médecine-ball du sol à l’épaule', 'power', 'power', 'medball', 'fess,isch', 'dos,quad,tronc', 'medball', 2, '', ['Ballon entre les pieds, dos neutre', 'Le monter sur les cuisses, puis étendre les hanches d’un coup', 'Le recevoir sur l’épaule, alterner les côtés'], ['swing', 'mb_slam']],
   ['wall_ball', 'Wall ball', 'cardio', 'cond', 'medball', 'quad,fess', 'epa,tri,tronc', 'medball', 1, '', ['Ballon contre la poitrine, squat sous la parallèle', 'Pousser avec les jambes puis lancer vers la cible', 'Rattraper en descendant dans le squat suivant'], ['thruster', 'squat_goblet']],
   ['thruster', 'Thruster haltères (squat + développé)', 'cardio', 'cond', 'halteres', 'quad,epa', 'fess,tri,tronc', 'halteres|kb', 1, '', ['Haltères aux épaules, squat complet', 'Remonter vite et pousser dans l’élan', 'Tronc gainé, bras tendus en haut'], ['wall_ball', 'dm_halteres']],
   ['burpee_saut', 'Burpee avec saut en longueur', 'cardio', 'cond', 'poids', 'quad,pec', 'fess,epa,tri,tronc', '', 1, 't', ['Poitrine au sol, ramener les pieds près des mains', 'Sauter vers l’avant à deux pieds', 'Garder un rythme régulier plutôt que des sauts maximaux'], ['burpee_box', 'broad_jump']],
@@ -3142,12 +3145,16 @@ function loadInfo(ex, profile) {
   if (lt === 'barre') return { lt, n: 1, head: 'kg total', long: 'Charge totale, barre comprise', fmt: kg => `${fmtN(kg)} kg` };
   if (lt === 'machine') return { lt, n: 1, head: 'kg', long: 'Charge affichée sur la machine ou la poulie', fmt: kg => `${fmtN(kg)} kg` };
   if (lt === 'sled') return { lt, n: 1, head: 'kg', long: 'Charge totale, traîneau compris', fmt: kg => `${fmtN(kg)} kg` };
-  if (lt === 'medball') { const [a, b] = mbRange(profile); return { lt, n: 1, head: 'kg', long: `Charge = poids du ballon (tu as de ${fmtN(a)} à ${fmtN(b)} kg)`, fmt: kg => `ballon ${fmtN(kg)} kg` }; }
+  if (lt === 'medball') return { lt, n: 1, head: 'kg', long: 'Charge = poids du ballon', fmt: kg => `ballon ${fmtN(kg)} kg` };
   if (lt === 'disque' || lt === 'sac') return { lt, n: 1, head: 'kg', long: lt === 'sac' ? 'Charge = poids du sac' : 'Charge = poids du ou des disques sur le dos', fmt: kg => `${fmtN(kg)} kg` };
   return { lt, n: 0, head: '', long: '', fmt: kg => isBW(ex) ? bwTxt(kg) : `${fmtN(kg)} kg` };
 }
-/* poids de ballons disponibles, 3 à 12 kg par défaut */
-function mbRange(profile) { const m = profile.plates || {}, a = +m.mb0 || 3, b = +m.mb1 || 12; return a <= b ? [a, b] : [b, a]; }
+/* ballons disponibles : wall balls (souples) et médecine-balls ; valeurs de Pierre par défaut */
+const BALLS_DEF = { wb: [3, 4, 6, 9, 12], med: [6, 9, 12, 15, 20, 30, 40] };
+const ballList = (profile, k) => { const l = (profile.plates || {})[k]; return l && l.length ? l : BALLS_DEF[k]; };
+/* wall ball : wall balls ; lancers au mur : les deux ; slams et portés : médecine-balls */
+function ballsFor(ex, profile) { return ex.id === 'wall_ball' ? ballList(profile, 'wb') : ['mb_chest', 'mb_rot'].includes(ex.id) ? [...new Set([...ballList(profile, 'wb'), ...ballList(profile, 'med')])].sort((a, b) => a - b) : ballList(profile, 'med'); }
+const nearestBall = (kg, ex, profile) => ballsFor(ex, profile).reduce((a, b) => Math.abs(b - kg) < Math.abs(a - kg) ? b : a);
 function isLoadable(ex, profile) {
   const lt = loadType(ex, profile);
   return lt === 'barre' || lt === 'halteres' || lt === 'machine' || lt === 'kb' || lt === 'sled' || lt === 'disque' || lt === 'sac' || lt === 'medball';
@@ -3166,7 +3173,7 @@ function roundLoad(kg, ex, profile) {
   const lt = loadType(ex, profile);
   const st = stepFor(lt, profile);
   let r = Math.round(kg / st) * st;
-  if (lt === 'medball') r = clamp(r, ...mbRange(profile));
+  if (lt === 'medball') return nearestBall(kg, ex, profile);
   if (lt === 'barre') r = Math.max(r, (profile.plates && profile.plates.bar) || 20);
   return Math.round(r * 100) / 100;
 }
@@ -4185,7 +4192,7 @@ function viewProf() {
     <div class="card"><h3>Matériel de la salle active${currentGym(p) ? ' (' + esc(currentGym(p).name) + ')' : ''}</h3><div class="row">${Object.entries(EQUIP_PRESETS).map(([k, v]) => `<button class="btn sm" data-a="equipPreset" data-v="${k}">${v.label}</button>`).join('')}</div>
       ${EQUIP.map(([k, l]) => `<label class="chk"><input type="checkbox" data-f="equip" data-k="${k}" ${p.equip.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}
       <p class="tiny dim">Le changement s’applique au prochain programme. Pour l’actuel, remplace les exercices un par un dans l’onglet Programme.</p></div>
-    <div class="card"><h3>Barre, disques et ballons</h3><div class="grid3"><label class="field"><span>Barre (kg)</span><input inputmode="decimal" data-pl="bar" value="${p.plates.bar}"></label><label class="field"><span>Pas haltères</span><input inputmode="decimal" data-pl="db" value="${p.plates.db}"></label><label class="field"><span>Pas machines</span><input inputmode="decimal" data-pl="machine" value="${p.plates.machine}"></label></div><div class="grid2"><label class="field"><span>Ballon le plus léger (kg)</span><input inputmode="decimal" data-pl="mb0" value="${p.plates.mb0 || 3}"></label><label class="field"><span>Ballon le plus lourd (kg)</span><input inputmode="decimal" data-pl="mb1" value="${p.plates.mb1 || 12}"></label></div>
+    <div class="card"><h3>Barre, disques et ballons</h3><div class="grid3"><label class="field"><span>Barre (kg)</span><input inputmode="decimal" data-pl="bar" value="${p.plates.bar}"></label><label class="field"><span>Pas haltères</span><input inputmode="decimal" data-pl="db" value="${p.plates.db}"></label><label class="field"><span>Pas machines</span><input inputmode="decimal" data-pl="machine" value="${p.plates.machine}"></label></div><label class="field"><span>Mes wall balls (kg)</span><input data-balls="wb" data-w="p" value="${ballList(p, 'wb').join(' ; ')}"></label><label class="field"><span>Mes médecine-balls (kg)</span><input data-balls="med" data-w="p" value="${ballList(p, 'med').join(' ; ')}"></label>
       <div class="row">${pl.map(x => `<label class="chip" style="cursor:pointer"><input type="checkbox" data-f="plate" data-k="${x}" ${p.plates.list.includes(x) ? 'checked' : ''} style="accent-color:var(--acc)"> ${fmt(x)}</label>`).join('')}</div></div>
     <div class="card"><h3>Sauvegarde et partage</h3>
       <p class="tiny dim">Tes données restent sur cet appareil, sans compte ni serveur. Exporte régulièrement un fichier de sauvegarde (dernière : ${DB.lastBackup ? new Date(DB.lastBackup).toLocaleDateString('fr-FR') : 'jamais'}).</p>
@@ -4199,7 +4206,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.6</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.7</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4290,7 +4297,7 @@ function sessionExCard(e, ei, p) {
   const lp = lastPerf(e.ex, DB.draft.id);
   const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${isBW(ex) ? bwShort(x.kg) : x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${uTxt(ps)}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
   return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && blk.a === ei ? ssHead(exs, blk, x => x.presc.rest) : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${blockBadge(blk)}${ROLE_L[e.role]}${ssl ? ' · ' + SS_NAME(blk.size).toLowerCase() + ' ' + blk.n : ''}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex, true).replace('<br>', ' · ')}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim tip">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
-    <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${rtChips(e, ei)}${bwBar(e, ei, p)}<div class="sets">${hdr}${rows}</div></div>`;
+    <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${rtChips(e, ei)}${bwBar(e, ei, p)}${ballBar(e, ei)}<div class="sets">${hdr}${rows}</div></div>`;
 }
 function setDone(ei, si) {
   const s = DB.draft, e = s.exercises[ei], st = e.sets[si], p = P(), ex = EX[e.ex];
@@ -5644,7 +5651,7 @@ function gymsCard() {
   const p = P(), g = UI.gymEdit;
   if (g) return `<div class="card"><h3>${g.isNew ? 'Nouvelle salle' : 'Modifier la salle'}</h3><label class="field"><span>Nom</span><input data-gym="name" value="${esc(g.name)}" placeholder="FeelGood, club de tri, maison…"></label>
     ${EQUIP.map(([k, l]) => `<label class="chk"><input type="checkbox" data-gymeq="${k}" ${g.equip.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}
-    <div class="grid3"><label class="field"><span>Barre (kg)</span><input inputmode="decimal" data-gym="bar" value="${g.plates.bar}"></label><label class="field"><span>Pas haltères</span><input inputmode="decimal" data-gym="db" value="${g.plates.db}"></label><label class="field"><span>Pas machines</span><input inputmode="decimal" data-gym="machine" value="${g.plates.machine}"></label></div><div class="grid2"><label class="field"><span>Ballon le plus léger (kg)</span><input inputmode="decimal" data-gym="mb0" value="${g.plates.mb0 || 3}"></label><label class="field"><span>Ballon le plus lourd (kg)</span><input inputmode="decimal" data-gym="mb1" value="${g.plates.mb1 || 12}"></label></div>
+    <div class="grid3"><label class="field"><span>Barre (kg)</span><input inputmode="decimal" data-gym="bar" value="${g.plates.bar}"></label><label class="field"><span>Pas haltères</span><input inputmode="decimal" data-gym="db" value="${g.plates.db}"></label><label class="field"><span>Pas machines</span><input inputmode="decimal" data-gym="machine" value="${g.plates.machine}"></label></div><label class="field"><span>Mes wall balls (kg)</span><input data-balls="wb" data-w="g" value="${ballList(g, 'wb').join(' ; ')}"></label><label class="field"><span>Mes médecine-balls (kg)</span><input data-balls="med" data-w="g" value="${ballList(g, 'med').join(' ; ')}"></label>
     <div class="row"><button class="btn ghost" data-a="gymCancel">Annuler</button><button class="btn primary" style="flex:1" data-a="gymSave">Enregistrer</button></div>${g.isNew ? '' : `<button class="btn danger block" style="margin-top:8px" data-a="gymDel" data-v="${g.id}">Supprimer</button>`}</div>`;
   return `<div class="card"><div class="row between"><h3>Mes salles</h3><button class="btn sm" data-a="gymNew">+ Salle</button></div>
     <p class="tiny dim">Choisis où tu t’entraînes aujourd’hui : le matériel change et les exercices impossibles sont remplacés automatiquement dans tes séances.</p>
@@ -7157,6 +7164,7 @@ function shortfall(e, x) {
 /* renvoie vrai si une série suivante a changé */
 function adaptNext(e, si) {
   const p = P(), ex = EX[e.ex], x = e.sets[si], ps = e.presc;
+  if (x && x.done && x.kg > 0 && ex.load === 'medball') e.sets.forEach((y, k) => { if (k > si && !y.done && !y.edited) y.kg = x.kg; });
   if (!x || !x.done || x.type !== 'work' || !(x.reps > 0) || ps.plyo || ps.power || ps.speed) return false;
   shortfall(e, x);
   const later = e.sets.filter((y, k) => k > si && y.type === 'work' && !y.done && !y.edited); if (!later.length) return false;
@@ -7446,7 +7454,7 @@ function condLoad(prog, wk, slot, profile, p) {
     p.kg = f === 1 && ex.load !== 'medball' ? race : roundLoad(race * f, ex, profile) || race; if (last && last.miss && last.kg < p.kg) p.kg = last.kg;
     p.note = ex.id === 'wall_ball' ? `Ballon de course : ${race} kg, cible à ${c.h}` : `Charge de course : ${race} kg${ex.id === 'farmer' ? ' par main' : ''}`;
   } else if (last) p.kg = last.kg;
-  else if (ex.id === 'wall_ball') { p.kg = clamp(profile.info && profile.info.sex === 'F' ? 4 : 6, ...mbRange(profile)); p.note = 'Départ proposé : change-le, l’appli reprendra ton ballon la prochaine fois'; }
+  else if (ex.id === 'wall_ball') { p.kg = nearestBall(profile.info && profile.info.sex === 'F' ? 4 : 6, ex, profile); p.note = 'Départ proposé : change-le, l’appli reprendra ton ballon la prochaine fois'; }
   else if (!p.kg && !p.note) p.note = 'Commence léger, note ta charge : l’appli la reprendra la prochaine fois';
 }
 /* date de course connue : 2 dernières semaines à volume réduit, intensité gardée (Bosquet 2007) */
@@ -7594,6 +7602,20 @@ Object.assign(A, {
 A.editCardio = (base => el => { const c = P().cardio.find(x => x.id === el.dataset.v); if (c && c.hyx) A.hyxView(el); else base(el); })(A.editCardio);
 document.addEventListener('change', e => { if (e.target.dataset.hyxrace && UI.wiz) { const h = UI.wiz.hyx, v = e.target.value; h.race = v && v >= todayISO() ? v : ''; if (h.race) UI.wiz.weeks = clamp(hyxWeeksTo(h.race), 4, 16); const y = scrollY; setTimeout(() => { render(); scrollTo(0, y); }, 0); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DB && DB.hyx && $('#wod').classList.contains('open')) wakeOn(); });
+
+/* ================= Choix du ballon ================= */
+function ballBar(e, ei) {
+  const ex = EX[e.ex]; if (!ex || ex.load !== 'medball') return '';
+  const next = e.sets.find(x => !x.done) || e.sets[e.sets.length - 1];
+  return `<div class="row" style="gap:6px;margin:8px 0"><span class="tiny dim">Ballon</span>${ballsFor(ex, P()).map(k => `<button class="btn sm ${next && next.kg === k ? 'primary' : ''}" data-a="ballSet" data-v="${ei}" data-kg="${k}">${fmtN(k)}</button>`).join('')}</div>`;
+}
+A.ballSet = el => { DB.draft.exercises[+el.dataset.v].sets.forEach(x => { if (!x.done) x.kg = +el.dataset.kg; }); save(); renderSession(); };
+document.addEventListener('change', e => {
+  const k = e.target.dataset.balls; if (!k) return;
+  const l = [...new Set((e.target.value.match(/\d+(\.\d+)?/g) || []).map(Number).filter(x => x > 0 && x <= 100))].sort((a, b) => a - b);
+  const o = e.target.dataset.w === 'g' ? UI.gymEdit : P(); if (!l.length) { toast('Écris au moins un poids, par exemple 3 ; 4 ; 6'); e.target.value = ballList(o, k).join(' ; '); return; }
+  o.plates[k] = l; e.target.value = l.join(' ; '); if (o !== UI.gymEdit) save(); toast('Ballons enregistrés');
+});
 
 </script>
 </body>
