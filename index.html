@@ -3142,12 +3142,15 @@ function loadInfo(ex, profile) {
   if (lt === 'barre') return { lt, n: 1, head: 'kg total', long: 'Charge totale, barre comprise', fmt: kg => `${fmtN(kg)} kg` };
   if (lt === 'machine') return { lt, n: 1, head: 'kg', long: 'Charge affichée sur la machine ou la poulie', fmt: kg => `${fmtN(kg)} kg` };
   if (lt === 'sled') return { lt, n: 1, head: 'kg', long: 'Charge totale, traîneau compris', fmt: kg => `${fmtN(kg)} kg` };
+  if (lt === 'medball') { const [a, b] = mbRange(profile); return { lt, n: 1, head: 'kg', long: `Charge = poids du ballon (tu as de ${fmtN(a)} à ${fmtN(b)} kg)`, fmt: kg => `ballon ${fmtN(kg)} kg` }; }
   if (lt === 'disque' || lt === 'sac') return { lt, n: 1, head: 'kg', long: lt === 'sac' ? 'Charge = poids du sac' : 'Charge = poids du ou des disques sur le dos', fmt: kg => `${fmtN(kg)} kg` };
   return { lt, n: 0, head: '', long: '', fmt: kg => isBW(ex) ? bwTxt(kg) : `${fmtN(kg)} kg` };
 }
+/* poids de ballons disponibles, 3 à 12 kg par défaut */
+function mbRange(profile) { const m = profile.plates || {}, a = +m.mb0 || 3, b = +m.mb1 || 12; return a <= b ? [a, b] : [b, a]; }
 function isLoadable(ex, profile) {
   const lt = loadType(ex, profile);
-  return lt === 'barre' || lt === 'halteres' || lt === 'machine' || lt === 'kb' || lt === 'sled' || lt === 'disque' || lt === 'sac';
+  return lt === 'barre' || lt === 'halteres' || lt === 'machine' || lt === 'kb' || lt === 'sled' || lt === 'disque' || lt === 'sac' || lt === 'medball';
 }
 function stepFor(lt, profile) {
   const pl = profile.plates || {};
@@ -3163,6 +3166,7 @@ function roundLoad(kg, ex, profile) {
   const lt = loadType(ex, profile);
   const st = stepFor(lt, profile);
   let r = Math.round(kg / st) * st;
+  if (lt === 'medball') r = clamp(r, ...mbRange(profile));
   if (lt === 'barre') r = Math.max(r, (profile.plates && profile.plates.bar) || 20);
   return Math.round(r * 100) / 100;
 }
@@ -3511,11 +3515,11 @@ function prescribe(prog, wk, ti, slot, profile, light) {
     } else if (one && !p.plyo) {
       p.kg = roundLoad(loadFor(one, p.rTarget, p.rpe) * tempoFactor(p.tempo), ex, profile);
     }
-    if (!p.kg && !p.note) p.note = p.rpe ? `Trouve une charge à RPE ${fmtN(p.rpe)} — l’appli calibrera ensuite` : '';
+    if (!p.kg && !p.note && loadType(ex, profile) !== 'medball') p.note = p.rpe ? `Trouve une charge à RPE ${fmtN(p.rpe)} — l’appli calibrera ensuite` : '';
   } else if (!p.unit && !p.power) {
     p.note = loadType(ex, profile) === 'elastique' ? 'Élastique : progresse en reps, puis passe à un élastique plus résistant' : 'Poids du corps : progresse en reps, puis en lesté ou en variante plus difficile';
   }
-  if (slot.role === 'cond' || ex.t === 'cond') condLoad(prog, wk, slot, profile, p);
+  if (slot.role === 'cond' || ex.t === 'cond' || ex.load === 'medball') condLoad(prog, wk, slot, profile, p);
   if (isBW(ex) && !p.unit && bwCoef(ex)) { const m = bwModeOf(profile, ex), one = currentE1(profile, slot.ex); if (m !== 'pdc' && one && bwKg(profile)) p.kg = bwTarget(profile, ex, p, one, m, p.tempo).kg; }
   if (p.power && !p.note) p.note = 'Intention de vitesse maximale à chaque rep';
   p.rest0 = p.rest; p.rest = restFor(slot.ex, slot.role, p.rest, profile, slot.fixed); // repos choisi par l’utilisateur
@@ -4181,7 +4185,7 @@ function viewProf() {
     <div class="card"><h3>Matériel de la salle active${currentGym(p) ? ' (' + esc(currentGym(p).name) + ')' : ''}</h3><div class="row">${Object.entries(EQUIP_PRESETS).map(([k, v]) => `<button class="btn sm" data-a="equipPreset" data-v="${k}">${v.label}</button>`).join('')}</div>
       ${EQUIP.map(([k, l]) => `<label class="chk"><input type="checkbox" data-f="equip" data-k="${k}" ${p.equip.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}
       <p class="tiny dim">Le changement s’applique au prochain programme. Pour l’actuel, remplace les exercices un par un dans l’onglet Programme.</p></div>
-    <div class="card"><h3>Barre et disques</h3><div class="grid3"><label class="field"><span>Barre (kg)</span><input inputmode="decimal" data-pl="bar" value="${p.plates.bar}"></label><label class="field"><span>Pas haltères</span><input inputmode="decimal" data-pl="db" value="${p.plates.db}"></label><label class="field"><span>Pas machines</span><input inputmode="decimal" data-pl="machine" value="${p.plates.machine}"></label></div>
+    <div class="card"><h3>Barre, disques et ballons</h3><div class="grid3"><label class="field"><span>Barre (kg)</span><input inputmode="decimal" data-pl="bar" value="${p.plates.bar}"></label><label class="field"><span>Pas haltères</span><input inputmode="decimal" data-pl="db" value="${p.plates.db}"></label><label class="field"><span>Pas machines</span><input inputmode="decimal" data-pl="machine" value="${p.plates.machine}"></label></div><div class="grid2"><label class="field"><span>Ballon le plus léger (kg)</span><input inputmode="decimal" data-pl="mb0" value="${p.plates.mb0 || 3}"></label><label class="field"><span>Ballon le plus lourd (kg)</span><input inputmode="decimal" data-pl="mb1" value="${p.plates.mb1 || 12}"></label></div>
       <div class="row">${pl.map(x => `<label class="chip" style="cursor:pointer"><input type="checkbox" data-f="plate" data-k="${x}" ${p.plates.list.includes(x) ? 'checked' : ''} style="accent-color:var(--acc)"> ${fmt(x)}</label>`).join('')}</div></div>
     <div class="card"><h3>Sauvegarde et partage</h3>
       <p class="tiny dim">Tes données restent sur cet appareil, sans compte ni serveur. Exporte régulièrement un fichier de sauvegarde (dernière : ${DB.lastBackup ? new Date(DB.lastBackup).toLocaleDateString('fr-FR') : 'jamais'}).</p>
@@ -4195,7 +4199,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.5</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.6</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -5640,7 +5644,7 @@ function gymsCard() {
   const p = P(), g = UI.gymEdit;
   if (g) return `<div class="card"><h3>${g.isNew ? 'Nouvelle salle' : 'Modifier la salle'}</h3><label class="field"><span>Nom</span><input data-gym="name" value="${esc(g.name)}" placeholder="FeelGood, club de tri, maison…"></label>
     ${EQUIP.map(([k, l]) => `<label class="chk"><input type="checkbox" data-gymeq="${k}" ${g.equip.includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}
-    <div class="grid3"><label class="field"><span>Barre (kg)</span><input inputmode="decimal" data-gym="bar" value="${g.plates.bar}"></label><label class="field"><span>Pas haltères</span><input inputmode="decimal" data-gym="db" value="${g.plates.db}"></label><label class="field"><span>Pas machines</span><input inputmode="decimal" data-gym="machine" value="${g.plates.machine}"></label></div>
+    <div class="grid3"><label class="field"><span>Barre (kg)</span><input inputmode="decimal" data-gym="bar" value="${g.plates.bar}"></label><label class="field"><span>Pas haltères</span><input inputmode="decimal" data-gym="db" value="${g.plates.db}"></label><label class="field"><span>Pas machines</span><input inputmode="decimal" data-gym="machine" value="${g.plates.machine}"></label></div><div class="grid2"><label class="field"><span>Ballon le plus léger (kg)</span><input inputmode="decimal" data-gym="mb0" value="${g.plates.mb0 || 3}"></label><label class="field"><span>Ballon le plus lourd (kg)</span><input inputmode="decimal" data-gym="mb1" value="${g.plates.mb1 || 12}"></label></div>
     <div class="row"><button class="btn ghost" data-a="gymCancel">Annuler</button><button class="btn primary" style="flex:1" data-a="gymSave">Enregistrer</button></div>${g.isNew ? '' : `<button class="btn danger block" style="margin-top:8px" data-a="gymDel" data-v="${g.id}">Supprimer</button>`}</div>`;
   return `<div class="card"><div class="row between"><h3>Mes salles</h3><button class="btn sm" data-a="gymNew">+ Salle</button></div>
     <p class="tiny dim">Choisis où tu t’entraînes aujourd’hui : le matériel change et les exercices impossibles sont remplacés automatiquement dans tes séances.</p>
@@ -5938,6 +5942,7 @@ function sessionGear(s, p) {
     exGear(ex, p).forEach(k => {
       const it = m[k] = m[k] || { ex: [], kg: new Set() };
       if (!it.ex.includes(ex.n)) it.ex.push(ex.n);
+      if (k === 'medball') e.sets.filter(x => x.type === 'work' && x.kg).forEach(x => it.kg.add('1×' + fmtN(x.kg)));
       if (k === 'halteres' || k === 'kb') {
         const li = loadInfo(ex, p);
         if (li.lt === k) e.sets.filter(x => x.type === 'work' && x.kg).forEach(x => it.kg.add((li.n === 2 ? '2×' : '1×') + fmtN(x.kg)));
@@ -7095,7 +7100,7 @@ const bwShort = kg => kg > 0 ? `+${fmtN(kg)} kg × ` : kg < 0 ? `aide ${fmtN(-kg
 const exTotal = (e, x, ex, p) => { const c = bwCoef(ex), w = bwKg(p, e); return c && w && !(e.bwMode === 'assist' && !x.kg) ? c * w + (x.kg || 0) : 0; }; // élastique d’aide non chiffré : pas de calcul
 /* charge qui sert au 1RM : charge notée, ou poids du corps + lest */
 const rmKg = (e, x, ex, p) => isBW(ex) ? exTotal(e, x, ex, p) : x.kg;
-const rmOK = (ex, p) => ex.t !== 'cond' && (isLoadable(ex, p) || bwCoef(ex) > 0);
+const rmOK = (ex, p) => ex.t !== 'cond' && ex.load !== 'medball' && (isLoadable(ex, p) || bwCoef(ex) > 0);
 const e1Sub = (ex, v, p) => { const c = bwCoef(ex), w = bwKg(p); if (!c) return ''; if (!w) return 'poids du corps compris'; const l = Math.round((v - c * w) * 2) / 2; return l >= 0 ? `poids du corps compris, soit +${fmtN(l)} kg de lest` : `poids du corps compris, soit ${fmtN(-l)} kg d’aide`; };
 /* reps possibles avec une charge totale donnée, en gardant la réserve du RPE visé */
 function repsAt(one, total, rpe) { if (!(one > 0) || !(total > 0)) return null; let n = 0; while (n < 40 && one / repFactor(n + 1) >= total - 1e-9) n++; return Math.max(1, Math.floor(n - (rpe ? 10 - rpe : 0))); }
@@ -7157,7 +7162,7 @@ function adaptNext(e, si) {
   const later = e.sets.filter((y, k) => k > si && y.type === 'work' && !y.done && !y.edited); if (!later.length) return false;
   const miss = x.trep ? x.trep - x.reps : 0;
   const setR = r => later.forEach(y => { y.adjR = r !== y.trep ? r : null; y.reps = r; y.trep = r; });
-  if (['s', 'm'].includes(ps.unit) || ex.timed) { if (miss > 0) setR(Math.max(5, Math.round(x.reps / 5) * 5)); return true; }
+  if (['s', 'm'].includes(ps.unit) || ex.timed) { if (x.kg > 0) later.forEach(y => { y.kg = x.kg; }); if (miss > 0) setR(Math.max(5, Math.round(x.reps / 5) * 5)); return true; }
   if (isBW(ex)) {
     const c = bwCoef(ex), w = bwKg(p, e), rpe = x.rpe || (miss > 0 ? 10 : null), goal = ps.rpe || (miss > 0 ? 9 : null);
     if (x.kg && c && w && rpe) { // lesté ou assisté chiffré : on ajuste le lest pour rester dans la zone de reps
@@ -7175,6 +7180,7 @@ function adaptNext(e, si) {
     return true;
   }
   if (!isLoadable(ex, p)) { const rpe = x.rpe || (miss > 0 ? 10 : null), goal = ps.rpe || 9; if (rpe) setR(Math.max(1, Math.floor(x.reps + goal - rpe))); return true; } // élastiques, haltères absents
+  if (ex.t === 'cond') { if (x.kg > 0) later.forEach(y => { y.kg = x.kg; }); if (miss > 0) setR(x.reps); return true; } // stations : on garde la charge, on adapte les reps
   if (!(x.kg > 0)) return false;
   let next = x.rpe && ps.rpe ? autoregNext(x, ps, ex, p, e.tempo) : null;
   if (!next && miss > 0) next = roundLoad(loadFor(e1rm(x.kg, x.reps, 10), ps.rTarget, 9), ex, p); // exercice sans RPE prévu
@@ -7410,7 +7416,7 @@ const HYX_ST = [
   { k: 'lunge', n: 'Fentes sandbag', ex: 'fente_sac', eq: ['sandbag'], q: 100, u: 'm', spu: 3, w: 'bag', sub: [['barre', 'Fentes marchées, disque sur le dos', 'fente_disque', 100, 'm', 3, 1], ['', 'Fentes marchées', 'fente_marchee', 100, 'm', 2.6]] },
   { k: 'wall', n: 'Wall balls', ex: 'wall_ball', eq: ['medball'], q: 100, u: 'reps', spu: 3.6, w: 'ball', sub: [['halteres', 'Thrusters haltères légers', 'thruster', 70, 'reps', 3.5], ['kb', 'Thrusters kettlebells légers', 'thruster', 70, 'reps', 3.5], ['', 'Squats poids du corps', 'squat_pdc', 100, 'reps', 2.2]] },
 ];
-const HYX_KG = { sled_push: 'push', sled_pull: 'pull', fente_sac: 'bag', fente_disque: 'bag', farmer: 'kb' };
+const HYX_KG = { sled_push: 'push', sled_pull: 'pull', fente_sac: 'bag', fente_disque: 'bag', farmer: 'kb', wall_ball: 'ball' };
 const RUN_S = 0.38; // ≈ 6 min 20 au km, pour l’estimation
 const tms = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 const hyxRound = (q, u) => q >= 400 ? Math.round(q / 50) * 50 : Math.max(5, Math.round(q / 5) * 5);
@@ -7432,16 +7438,16 @@ const ALL8 = [0, 1, 2, 3, 4, 5, 6, 7];
 /* 70 % de la charge de course au premier tiers, 85 % au deuxième, 100 % ensuite (choix de l’appli) */
 function condLoad(prog, wk, slot, profile, p) {
   const ex = EX[slot.ex], c = prog.hyx && HYX_CAT[prog.hyx.cat]; if (slot.role === 'cond') p.tempo = '';
-  if (c && ex.id === 'wall_ball') { p.note = `Ballon de ${c.ball} kg, cible à ${c.h}`; return; }
   if (!isLoadable(ex, profile)) { if (slot.role === 'cond' && !p.unit) p.note = ''; return; }
   const ss = profile.sessions || []; let last = null;
   for (let i = ss.length - 1; i >= 0 && !last; i--) { const e = ss[i].exercises.find(x => x.ex === ex.id && x.presc && !!x.presc.unit === !!p.unit); const d = e && e.sets.filter(x => x.done && x.type === 'work' && x.kg > 0); if (d && d.length) last = { kg: d[d.length - 1].kg, miss: d.some(x => x.rpe >= 9.5) }; }
   if (c && HYX_KG[ex.id]) {
     const race = c[HYX_KG[ex.id]], t = wk.w / prog.weeks, f = (t <= 1 / 3 ? 0.7 : t <= 2 / 3 ? 0.85 : 1) * (prog.public === 'standard' ? 1 : 0.7);
-    p.kg = f === 1 ? race : roundLoad(race * f, ex, profile) || race; if (last && last.miss && last.kg < p.kg) p.kg = last.kg;
-    p.note = `Charge de course : ${race} kg${ex.id === 'farmer' ? ' par main' : ''}`;
+    p.kg = f === 1 && ex.load !== 'medball' ? race : roundLoad(race * f, ex, profile) || race; if (last && last.miss && last.kg < p.kg) p.kg = last.kg;
+    p.note = ex.id === 'wall_ball' ? `Ballon de course : ${race} kg, cible à ${c.h}` : `Charge de course : ${race} kg${ex.id === 'farmer' ? ' par main' : ''}`;
   } else if (last) p.kg = last.kg;
-  else if (!p.kg) p.note = 'Commence léger, note ta charge : l’appli la reprendra la prochaine fois';
+  else if (ex.id === 'wall_ball') { p.kg = clamp(profile.info && profile.info.sex === 'F' ? 4 : 6, ...mbRange(profile)); p.note = 'Départ proposé : change-le, l’appli reprendra ton ballon la prochaine fois'; }
+  else if (!p.kg && !p.note) p.note = 'Commence léger, note ta charge : l’appli la reprendra la prochaine fois';
 }
 /* date de course connue : 2 dernières semaines à volume réduit, intensité gardée (Bosquet 2007) */
 buildPlan = (base => prog => {
