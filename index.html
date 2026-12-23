@@ -272,6 +272,7 @@ table.t th{color:var(--tx3);font-weight:600}
 .rgh{font-size:.85rem;color:var(--tx2);margin:14px 0 4px}
 .mlv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.mlv>i{flex:none;width:18px;height:18px;border-radius:6px;margin-top:2px}.mlv.none{opacity:.5}
 #mgMap{max-width:360px;margin:8px auto 0}.mgl{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:.75rem;color:var(--tx2);margin:6px 0 10px}
+.bwb{padding:0 14px 10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.bwb .seg{width:100%}
 
 </style>
 </head>
@@ -2969,6 +2970,7 @@ const MOBI = [
 
 /* Sources : citées dans l'appli (écran Méthode) */
 const SOURCES = {
+  ebben2011: 'Ebben WP et al. (2011) et Wurm B et al. (2010). Kinetic analysis of several variations of push-ups.',
   schoenfeld2015: 'Schoenfeld BJ, Ogborn DI, Krieger JW (2015). Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med 45(4):577-585.',
   wilk2020: 'Wilk M et al. (2020). Impact du tempo sur le 1RM au développé couché, 90 hommes, descente de 2 à 10 s. J Hum Kinet 72.',
   wilk2020b: 'Wilk M et al. (2020). Impact of Duration of Eccentric Movement in the One-Repetition Maximum Test Result in the Bench Press among Women. J Sports Sci Med 19(2):317-322.',
@@ -3056,7 +3058,7 @@ function loadInfo(ex, profile) {
   if (lt === 'kb') { const n = implCount(ex); return { lt, n, head: n === 2 ? 'KB ×2' : 'KB', long: n === 2 ? 'Charge = poids d’UNE kettlebell (tu en tiens 2)' : 'Charge = poids de la kettlebell', fmt: kg => n === 2 ? `2 KB × ${fmtN(kg)} kg` : `KB ${fmtN(kg)} kg` }; }
   if (lt === 'barre') return { lt, n: 1, head: 'kg total', long: 'Charge totale, barre comprise', fmt: kg => `${fmtN(kg)} kg` };
   if (lt === 'machine') return { lt, n: 1, head: 'kg', long: 'Charge affichée sur la machine ou la poulie', fmt: kg => `${fmtN(kg)} kg` };
-  return { lt, n: 0, head: '', long: '', fmt: kg => `${fmtN(kg)} kg` };
+  return { lt, n: 0, head: '', long: '', fmt: kg => isBW(ex) ? bwTxt(kg) : `${fmtN(kg)} kg` };
 }
 function isLoadable(ex, profile) {
   const lt = loadType(ex, profile);
@@ -3412,8 +3414,9 @@ function prescribe(prog, wk, ti, slot, profile, light) {
     }
     if (!p.kg && !p.note) p.note = p.rpe ? `Trouve une charge à RPE ${fmtN(p.rpe)} — l’appli calibrera ensuite` : '';
   } else if (!p.unit && !p.power) {
-    p.note = loadType(ex, profile) === 'elastique' ? 'Élastique : progresse en reps, puis passe à un élastique plus résistant' : 'Poids du corps : progresse en reps puis en variante plus difficile';
+    p.note = loadType(ex, profile) === 'elastique' ? 'Élastique : progresse en reps, puis passe à un élastique plus résistant' : 'Poids du corps : progresse en reps, puis en lesté ou en variante plus difficile';
   }
+  if (isBW(ex) && !p.unit && bwCoef(ex)) { const m = bwModeOf(profile, ex), one = currentE1(profile, slot.ex); if (m !== 'pdc' && one && bwKg(profile)) p.kg = bwTarget(profile, ex, p, one, m, p.tempo).kg; }
   if (p.power && !p.note) p.note = 'Intention de vitesse maximale à chaque rep';
   p.rest0 = p.rest; p.rest = restFor(slot.ex, slot.role, p.rest, profile, slot.fixed); // repos choisi par l’utilisateur
   return p;
@@ -3467,13 +3470,14 @@ function updateE1FromSession(profile, session) {
   if (session.express) return changes; // formats express : pas assez fiables pour estimer le 1RM
   session.exercises.forEach(e => {
     const ex = EX[e.ex];
-    if (!ex || !isLoadable(ex, profile) || e.role === 'plyo' || e.ex === 'jump_squat' || (e.presc && e.presc.speed)) return;
+    if (!ex || !rmOK(ex, profile) || e.role === 'plyo' || e.ex === 'jump_squat' || (e.presc && e.presc.speed)) return;
     let best = 0, bestSet = null;
     e.sets.forEach(s => {
-      if (s.type !== 'work' || !s.done || !(s.kg > 0) || !(s.reps > 0)) return;
+      const kg = rmKg(e, s, ex, profile);
+      if (s.type !== 'work' || !s.done || !(kg > 0) || !(s.reps > 0)) return;
       const rpe = s.rpe || 10;
       if (rpe < 6 || !e1rmReliable(s.reps, rpe)) return;
-      const v = e1rm(s.kg, s.reps, rpe) / tempoFactor(setTempo(e, s));
+      const v = e1rm(kg, s.reps, rpe) / tempoFactor(setTempo(e, s));
       if (v > best) { best = v; bestSet = s; }
     });
     if (!best) return;
@@ -3611,6 +3615,7 @@ function load() {
   if (DB.settings.sound == null) DB.settings.sound = true;
   registerCustomEx();
   gymsInit();
+  setTimeout(() => { Object.values(DB.profiles).forEach(bwBackfill); }, 0);
   Object.values(DB.profiles).forEach(pf => { const pr = pf.program; if (pr && pr.plan && pr.plan.length && pr.plan[0].plyo == null) { try { pr.plan = buildPlan(pr); } catch (e) { } } });
 }
 function save() {
@@ -3862,11 +3867,11 @@ function suiviProg() {
     const first = hist[0].v, last = hist[hist.length - 1].v;
     const delta = first ? (last - first) / first * 100 : 0;
     h += `<div class="card"><label class="field"><span>Exercice</span><select data-f="suiviEx">${ids.map(id => `<option value="${id}" ${id === UI.suiviEx ? 'selected' : ''}>${esc(EX[id].n)}</option>`).join('')}</select></label>${ids.length > 5 ? '<button class="btn sm" data-a="suiviPick" style="margin-bottom:8px">Rechercher un mouvement</button>' : ''}
-      <div class="row between"><div><div class="tiny dim">1RM estimé actuel</div><div class="hero-n">${fmt(last)} kg</div>${loadInfo(EX[UI.suiviEx], p).lt === 'halteres' || loadInfo(EX[UI.suiviEx], p).lt === 'kb' ? `<div class="tiny dim">par ${loadInfo(EX[UI.suiviEx], p).lt === 'kb' ? 'kettlebell' : 'haltère'}</div>` : ''}</div><span class="chip ${delta >= 0 ? 'ok' : 'warn'}">${delta >= 0 ? '+' : ''}${fmt(Math.round(delta * 10) / 10)} % depuis le début</span></div>
+      <div class="row between"><div><div class="tiny dim">1RM estimé actuel</div><div class="hero-n">${fmt(last)} kg</div>${bwCoef(EX[UI.suiviEx]) ? `<div class="tiny dim">${e1Sub(EX[UI.suiviEx], last, p)}</div>` : ''}${loadInfo(EX[UI.suiviEx], p).lt === 'halteres' || loadInfo(EX[UI.suiviEx], p).lt === 'kb' ? `<div class="tiny dim">par ${loadInfo(EX[UI.suiviEx], p).lt === 'kb' ? 'kettlebell' : 'haltère'}</div>` : ''}</div><span class="chip ${delta >= 0 ? 'ok' : 'warn'}">${delta >= 0 ? '+' : ''}${fmt(Math.round(delta * 10) / 10)} % depuis le début</span></div>
       ${lineChart(pts, { color: 'var(--c1)', unit: 'kg', id: 'e1' })}
       <details class="data"><summary>Voir les données</summary><table class="t"><tr><th>Date</th><th>1RM estimé</th><th>Origine</th></tr>${hist.slice().reverse().map(x => `<tr><td>${fdate(x.d)}</td><td>${fmt(x.v)} kg</td><td>${x.src === 'test' ? 'Test' : x.src === 'manuel' ? 'Saisie' : 'Séance'}</td></tr>`).join('')}</table></details></div>`;
     const recs = ids.map(id => ({ id, v: Math.max(...p.e1rm[id].map(x => x.v)), d: p.e1rm[id].reduce((a, b) => b.v >= a.v ? b : a).d })).sort((a, b) => b.v - a.v);
-    h += `<div class="card"><h3>Records (1RM estimé)</h3><div class="list">${recs.map(r => `<div class="it"><span>${esc(EX[r.id].n)}</span><span><b>${fmt(r.v)} kg${loadInfo(EX[r.id], p).n === 2 ? '/haltère' : ''}</b> <span class="tiny dim">${fdate(r.d)}</span></span></div>`).join('')}</div></div>`;
+    h += `<div class="card"><h3>Records (1RM estimé)</h3><div class="list">${recs.map(r => `<div class="it"><span>${esc(EX[r.id].n)}</span><span><b>${fmt(r.v)} kg${loadInfo(EX[r.id], p).n === 2 ? '/haltère' : bwCoef(EX[r.id]) ? ' au total' : ''}</b> <span class="tiny dim">${fdate(r.d)}</span></span></div>`).join('')}</div></div>`;
   }
   const bests = Object.entries(p.best || {});
   if (bests.length) h += `<div class="card"><h3>Records poids du corps (reps)</h3><div class="list">${bests.map(([id, b]) => `<div class="it"><span>${esc(EX[id] ? EX[id].n : id)}</span><span><b>${b.reps} reps</b> <span class="tiny dim">${fdate(b.d)}</span></span></div>`).join('')}</div></div>`;
@@ -4084,7 +4089,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.2</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.3</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4116,7 +4121,7 @@ function makeSessionEx(pr, wk, ti, sl, p, light) {
   const ps = prescribe(pr, wk, ti, sl, p, light);
   const sets = [];
   const wRoles = (DB.settings.warm && DB.settings.warm.roles) || ['main'];
-  if (wRoles.includes(sl.role) && ps.kg && !sl.fixed) warmupSets(ps.kg, ex, p, ps).forEach(w => sets.push({ type: 'warm', kg: w.kg, reps: w.reps, rpe: null, done: false }));
+  if (wRoles.includes(sl.role) && ps.kg && !isBW(ex) && !sl.fixed) warmupSets(ps.kg, ex, p, ps).forEach(w => sets.push({ type: 'warm', kg: w.kg, reps: w.reps, rpe: null, done: false }));
   for (let i = 0; i < ps.sets; i++) sets.push({ type: 'work', kg: ps.kg, reps: ps.rTarget, rpe: ps.rpe, done: false, tkg: ps.kg });
   return { ex: sl.ex, role: sl.role, presc: ps, sets, open: true, ss: !!sl.ss, fixed: sl.fixed || null, tempo: ps.tempo || '' };
 }
@@ -4159,22 +4164,22 @@ function sessionExCard(e, ei, p) {
     if (st.kind) ++wn;
     if (ps.plyo || (!loadable && ps.unit)) {
       const timed = ps.unit === 's' && !st.done;
-      rows += `<div class="srow ${timed ? 'c4' : 'c3'} ${st.done ? 'done' : ''}"><span class="n">${label}</span><input inputmode="numeric" value="${st.reps ?? ''}" data-set="${ei}.${si}" data-k="reps" aria-label="${unitLbl}">${timed ? `<button class="ck go" data-a="workTimer" data-v="${ei}.${si}" aria-label="Lancer le chrono">▶</button>` : ''}<button class="ck" data-a="setDone" data-v="${ei}.${si}" aria-label="Valider">✓</button></div>`;
+      rows += `<div class="srow ${timed ? 'c4' : 'c3'} ${st.done ? 'done' : ''}"><span class="n">${label}</span><input inputmode="numeric" value="${st.reps ?? ''}" data-set="${ei}.${si}" data-k="reps" aria-label="${unitLbl}">${timed ? `<button class="ck go" data-a="workTimer" data-v="${ei}.${si}" aria-label="Lancer le chrono">▶</button>` : ''}<button class="ck" data-a="setDone" data-v="${ei}.${si}" aria-label="Valider">✓</button>${st.done ? '' : adjTxt(e, st)}</div>`;
     } else {
       rows += `<div class="srow ${st.type} ${st.done ? 'done' : ''}"><span class="n">${label}</span>
-        ${loadable ? `<input inputmode="decimal" value="${st.kg ?? ''}" placeholder="${esc(li.head)}" data-set="${ei}.${si}" data-k="kg" aria-label="Charge">` : '<span class="tiny dim" style="text-align:center">PDC</span>'}
+        ${loadable ? `<input inputmode="decimal" value="${st.kg ?? ''}" placeholder="${esc(li.head)}" data-set="${ei}.${si}" data-k="kg" aria-label="Charge">` : bwCell(e, st, ei, si)}
         <input inputmode="numeric" value="${st.reps ?? ''}" data-set="${ei}.${si}" data-k="reps" aria-label="Reps">
         ${st.type === 'warm' ? '<span class="tiny dim" style="text-align:center">échauf.</span>' : st.type === 'drop' ? '<span class="tiny" style="text-align:center;color:var(--c2)">dégressif</span>' : st.type === 'rp' ? '<span class="tiny" style="text-align:center;color:var(--c5)">rest-pause</span>' : `<select data-set="${ei}.${si}" data-k="rpe" aria-label="RPE"><option value="">RPE</option>${[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(x => `<option value="${x}" ${st.rpe === x ? 'selected' : ''}>${fmt(x)}</option>`).join('')}</select>`}
         <button class="ck" data-a="setDone" data-v="${ei}.${si}" aria-label="Valider">✓</button>
-        ${st.adj ? `<span class="adj">↻ ajusté d’après ta série précédente (${st.adj > 0 ? '+' : ''}${fmt(st.adj)} kg)</span>` : ''}</div>`;
+        ${st.done ? '' : adjTxt(e, st)}</div>`;
     }
   });
-  const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? li.head : ''}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
+  const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? li.head : bwHead(e)}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
   const exs = DB.draft.exercises, blk = blockLabels(exs)[ei], ssl = blk.size > 1 ? blk.lab : '';
   const lp = lastPerf(e.ex, DB.draft.id);
-  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${ps.unit === 's' ? ' s' : ''}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
+  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${isBW(ex) ? bwShort(x.kg) : x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${ps.unit === 's' ? ' s' : ''}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
   return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && blk.a === ei ? ssHead(exs, blk, x => x.presc.rest) : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${blockBadge(blk)}${ROLE_L[e.role]}${ssl ? ' · ' + SS_NAME(blk.size).toLowerCase() + ' ' + blk.n : ''}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex, true).replace('<br>', ' · ')}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim tip">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
-    <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${rtChips(e, ei)}<div class="sets">${hdr}${rows}</div></div>`;
+    <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${rtChips(e, ei)}${bwBar(e, ei, p)}<div class="sets">${hdr}${rows}</div></div>`;
 }
 function setDone(ei, si) {
   const s = DB.draft, e = s.exercises[ei], st = e.sets[si], p = P(), ex = EX[e.ex];
@@ -4190,12 +4195,10 @@ function setDone(ei, si) {
   }
   if (st.done) {
     if (st.type === 'work') {
-      // autorégulation des séries suivantes
-      if (st.kg > 0 && st.reps > 0 && st.rpe && isLoadable(ex, p) && !e.presc.plyo && !e.presc.power && !e.presc.speed) {
-        const next = autoregNext(st, e.presc, ex, p, e.tempo);
-        if (next) e.sets.forEach((x, k) => { if (k > si && x.type === 'work' && !x.done && !x.edited) { const d = Math.round((next - x.kg) * 100) / 100; if (d) { x.adj = (x.adj || 0) + d; x.kg = next; } } });
-      }
-      if (!isLoadable(ex, p) && st.reps > 0 && !e.presc.unit) {
+      const r0 = st.rpe; if (isBW(ex)) e.bwkg = bwKg(p) || e.bwkg;
+      shortfall(e, st); adaptNext(e, si);
+      if (st.rpe !== r0) toast(`RPE passé à ${fmt(st.rpe)} : tu visais ${st.trep} reps. Corrige-le si tu t’es arrêté avant.`);
+      if (!isLoadable(ex, p) && !(st.kg) && e.bwMode !== 'assist' && st.reps > 0 && !e.presc.unit) {
         const b = p.best[e.ex];
         if (!b || st.reps > b.reps) { p.best[e.ex] = { reps: st.reps, d: s.d }; if (b) toast(`Record : ${st.reps} reps !`); }
       }
@@ -4993,7 +4996,7 @@ function exportCSV(kind) {
   const p = P(), nm = p.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-');
   if (kind === 'sets') {
     const rows = [['Date', 'Séance', 'Exercice', 'Rôle', 'Type de série', 'N°', 'Charge (kg)', 'Unité de charge', 'Reps / s', 'RPE', '1RM estimé (kg)', 'Durée séance (min)', 'RPE séance', 'Tempo', 'Temps sous tension (s)']];
-    (p.sessions || []).forEach(s => s.exercises.forEach(e => { let n = 0; e.sets.filter(x => x.done).forEach(x => { n++; rows.push([s.d, s.name, EX[e.ex] ? EX[e.ex].n : e.ex, ROLE_L[e.role] || '', x.type === 'warm' ? 'échauffement' : 'travail', n, x.kg || null, x.kg && EX[e.ex] ? loadInfo(EX[e.ex], p).long : '', x.reps, x.rpe || null, x.type === 'work' && x.kg && x.reps ? Math.round(e1rm(x.kg, x.reps, x.rpe || 10) / tempoFactor(setTempo(e, x)) * 10) / 10 : null, s.min, s.srpe, setTempo(e, x) ? tpTxt(setTempo(e, x)) : '', setTUT(e, x) || null]); }); }));
+    (p.sessions || []).forEach(s => s.exercises.forEach(e => { let n = 0; e.sets.filter(x => x.done).forEach(x => { n++; rows.push([s.d, s.name, EX[e.ex] ? EX[e.ex].n : e.ex, ROLE_L[e.role] || '', x.type === 'warm' ? 'échauffement' : 'travail', n, x.kg || null, isBW(EX[e.ex]) ? (x.kg > 0 ? 'Lest' : x.kg < 0 ? 'Aide' : 'Poids du corps') : x.kg && EX[e.ex] ? loadInfo(EX[e.ex], p).long : '', x.reps, x.rpe || null, x.type === 'work' && EX[e.ex] && rmKg(e, x, EX[e.ex], p) > 0 && x.reps ? Math.round(e1rm(rmKg(e, x, EX[e.ex], p), x.reps, x.rpe || 10) / tempoFactor(setTempo(e, x)) * 10) / 10 : null, s.min, s.srpe, setTempo(e, x) ? tpTxt(setTempo(e, x)) : '', setTUT(e, x) || null]); }); }));
     csvDownload(`PAO-${nm}-series-${todayISO()}.csv`, rows);
   } else {
     const rows = [['Date', 'Activité', 'Durée (min)', 'Distance (km)', 'D+ (m)', 'RPE', 'Charge (UA)', 'Note']];
@@ -5885,11 +5888,11 @@ function testCard(id, p) {
 function testList() {
   const p = P(), q = (UI.testQ || '').trim();
   if (q) {
-    const eq = equipSet(p), r = exSearch(q, e => isLoadable(e, p) && e.t !== 'plyo');
+    const eq = equipSet(p), r = exSearch(q, e => rmOK(e, p) && e.t !== 'plyo');
     const l = r.filter(e => eqOK(e, eq)).concat(r.filter(e => !eqOK(e, eq)));
     return (l.slice(0, 12).map(e => testCard(e.id, p)).join('') || '<div class="card empty">Aucun mouvement avec charge trouvé</div>') + (l.length > 12 ? `<p class="tiny dim">${l.length - 12} autres résultats : précise ta recherche.</p>` : '');
   }
-  const done = Object.keys(p.e1rm || {}).filter(id => EX[id] && p.e1rm[id].length && isLoadable(EX[id], p) && !TEST_IDS.includes(id));
+  const done = Object.keys(p.e1rm || {}).filter(id => EX[id] && p.e1rm[id].length && rmOK(EX[id], p) && !TEST_IDS.includes(id));
   return TEST_IDS.filter(id => eqOK(EX[id], equipSet(p))).map(id => testCard(id, p)).join('') + (done.length ? `<h3 style="margin-top:16px">Autres mouvements déjà mesurés</h3>${done.map(id => testCard(id, p)).join('')}` : '');
 }
 
@@ -5903,6 +5906,7 @@ function exTonnage(e, p) {
   const ps = e.presc || {};
   if (ex.timed || ps.unit || ex.t === 'plyo') return 0; // secondes ou contacts : pas de tonnage
   const n = Math.max(1, loadInfo(ex, p).n) * (ex.uni ? 2 : 1);
+  if (isBW(ex)) { const w = bwTon(ex) * bwKg(p, e), side = ex.uni ? 2 : 1; return e.sets.reduce((a, x) => a + (x.done && x.type !== 'warm' && x.reps > 0 ? Math.max(0, w + (x.kg || 0)) * x.reps * side : 0), 0); }
   return e.sets.reduce((a, x) => a + (x.done && x.type !== 'warm' && x.kg > 0 && x.reps > 0 ? x.kg * x.reps * n : 0), 0);
 }
 function sessStats(s, p) {
@@ -5918,8 +5922,8 @@ const sessKey = s => s.d + '|' + String(s.start || 0).padStart(15, '0');
 function sortSessions(p) { p.sessions.sort((a, b) => sessKey(a).localeCompare(sessKey(b))); }
 function bestE1(e, p) {
   p = fullP(p);
-  const ex = EX[e.ex]; if (!ex || !isLoadable(ex, p) || ex.t === 'plyo' || e.ex === 'jump_squat' || (e.presc && e.presc.speed)) return 0;
-  return Math.max(0, ...e.sets.filter(x => x.done && x.type === 'work' && x.kg > 0 && x.reps > 0 && (x.rpe || 10) >= 6 && e1rmReliable(x.reps, x.rpe || 10)).map(x => e1rm(x.kg, x.reps, x.rpe || 10) / tempoFactor(setTempo(e, x))));
+  const ex = EX[e.ex]; if (!ex || !rmOK(ex, p) || ex.t === 'plyo' || e.ex === 'jump_squat' || (e.presc && e.presc.speed)) return 0;
+  return Math.max(0, ...e.sets.filter(x => x.done && x.type === 'work' && rmKg(e, x, ex, p) > 0 && x.reps > 0 && (x.rpe || 10) >= 6 && e1rmReliable(x.reps, x.rpe || 10)).map(x => e1rm(rmKg(e, x, ex, p), x.reps, x.rpe || 10) / tempoFactor(setTempo(e, x))));
 }
 function sessRecords(s, p) {
   if (s.express) return [];
@@ -5934,7 +5938,7 @@ function sessRecords(s, p) {
 function setTxt(x, ex, ps, p) {
   p = fullP(p);
   const li = ex ? loadInfo(ex, p) : { n: 0 }, u = (ps && ps.unit === 's') || (ex && ex.timed) ? ' s' : '';
-  return `${x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps ?? '?'}${u}${x.rpe ? ' @' + fmt(x.rpe) : ''}${x.kind === 'F' ? ' (échec)' : x.type === 'drop' ? ' (drop)' : x.type === 'rp' ? ' (rest-pause)' : ''}`;
+  return `${ex && isBW(ex) ? bwShort(x.kg) : x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps ?? '?'}${u}${x.rpe ? ' @' + fmt(x.rpe) : ''}${x.kind === 'F' ? ' (échec)' : x.type === 'drop' ? ' (drop)' : x.type === 'rp' ? ' (rest-pause)' : ''}`;
 }
 const pct = (a, b) => b ? Math.round((a - b) / b * 100) : null;
 const pctChip = v => v == null ? '' : `<span class="chip ${v > 0 ? 'ok' : v < 0 ? 'warn' : ''}">${v > 0 ? '+' : ''}${v}\u00a0%</span>`;
@@ -5951,7 +5955,7 @@ function recapHTML(s, p) {
     ${mus.length ? `<h3 style="margin-top:12px">Séries par muscle</h3><div class="row">${mus.map(([m, v]) => `<span class="chip">${MUSCLES[m]} ${fmt(v)}</span>`).join('')}</div>` : ''}
     ${tutHTML(s)}
     ${s.notes ? `<p class="small">📝 ${esc(s.notes)}</p>` : ''}
-    <p class="tiny dim">Tonnage = charge × reps, hors échauffement. Deux haltères et les deux côtés sont comptés ; le poids du corps, les élastiques et les exercices au temps ne le sont pas.</p>`;
+    <p class="tiny dim">Tonnage = charge × reps, hors échauffement. Deux haltères et les deux côtés sont comptés ; le poids du corps est compté pour les exercices sans charge, selon la part soulevée (tractions et dips 100 %, pompes 64 %, autres : approximation)${num(p.info.bw) ? '' : ' — <b>indique ton poids dans Profil</b>'}. Les élastiques et les exercices au temps ne le sont pas.</p>`;
 }
 
 /* Recalcule l’historique des 1RM issus des séances pour les exercices donnés (après correction, ajout ou suppression) */
@@ -5975,7 +5979,7 @@ function replayE1(p, ids) {
     // record de reps au poids du corps
     if (!isLoadable(EX[id], fp) && !EX[id].timed) {
       let b = null;
-      ss.forEach(s => s.exercises.filter(e => e.ex === id && !(e.presc && (e.presc.unit || e.presc.plyo))).forEach(e => e.sets.forEach(x => { if (x.done && x.type === 'work' && x.reps > 0 && (!b || x.reps > b.reps)) b = { reps: x.reps, d: s.d }; })));
+      ss.forEach(s => s.exercises.filter(e => e.ex === id && !(e.presc && (e.presc.unit || e.presc.plyo))).forEach(e => e.sets.forEach(x => { if (x.done && x.type === 'work' && !x.kg && e.bwMode !== 'assist' && x.reps > 0 && (!b || x.reps > b.reps)) b = { reps: x.reps, d: s.d }; })));
       if (b) p.best[id] = b; else delete p.best[id];
     }
   });
@@ -5989,8 +5993,8 @@ function editorHTML() {
     <div class="grid3"><label class="field"><span>Date</span><input type="date" data-se="d" max="${todayISO()}" value="${s.d}"></label><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-se="min" value="${s.min ?? ''}"></label><label class="field"><span>RPE séance</span><select data-se="srpe"><option value="">–</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<option ${s.srpe === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label></div>
     ${s.exercises.map((e, ei) => { const ex = EX[e.ex], ld = ex && isLoadable(ex, p), li = ex ? loadInfo(ex, p) : { head: '' }, sec = (ex && ex.timed) || (e.presc && e.presc.unit === 's');
       return `<div class="edx"><div class="row between"><b>${esc(ex ? ex.n : e.ex)}</b><button class="btn sm ghost" data-a="seDelEx" data-v="${ei}" aria-label="Retirer l’exercice">✕</button></div>
-      <div class="srow hdr"><span>#</span><span>${ld ? li.head : ''}</span><span>${sec ? 'Sec.' : 'Reps'}</span><span>RPE</span><span></span></div>
-      ${e.sets.map((t, si) => t.type === 'warm' ? '' : `<div class="srow"><span class="n">${e.sets.slice(0, si + 1).filter(y => y.type !== 'warm').length}</span>${ld ? `<input inputmode="decimal" data-ses="${ei}.${si}" data-k="kg" value="${t.kg ?? ''}" aria-label="Charge">` : '<span class="tiny dim" style="text-align:center">PDC</span>'}<input inputmode="numeric" data-ses="${ei}.${si}" data-k="reps" value="${t.reps ?? ''}" aria-label="Reps"><select data-ses="${ei}.${si}" data-k="rpe" aria-label="RPE"><option value="">–</option>${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(r => `<option value="${r}" ${t.rpe === r ? 'selected' : ''}>${fmt(r)}</option>`).join('')}</select><button class="ck" data-a="seDelSet" data-v="${ei}.${si}" aria-label="Supprimer la série">✕</button></div>`).join('')}
+      <div class="srow hdr"><span>#</span><span>${ld ? li.head : isBW(ex) ? (e.bwMode === 'assist' ? 'Aide kg' : 'Lest kg') : ''}</span><span>${sec ? 'Sec.' : 'Reps'}</span><span>RPE</span><span></span></div>
+      ${e.sets.map((t, si) => t.type === 'warm' ? '' : `<div class="srow"><span class="n">${e.sets.slice(0, si + 1).filter(y => y.type !== 'warm').length}</span>${ld ? `<input inputmode="decimal" data-ses="${ei}.${si}" data-k="kg" value="${t.kg ?? ''}" aria-label="Charge">` : isBW(ex) ? `<input inputmode="decimal" data-ses="${ei}.${si}" data-k="kg" value="${t.kg ? Math.abs(t.kg) : ''}" placeholder="PDC" aria-label="${e.bwMode === 'assist' ? 'Aide' : 'Lest'}">` : '<span class="tiny dim" style="text-align:center">PDC</span>'}<input inputmode="numeric" data-ses="${ei}.${si}" data-k="reps" value="${t.reps ?? ''}" aria-label="Reps"><select data-ses="${ei}.${si}" data-k="rpe" aria-label="RPE"><option value="">–</option>${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(r => `<option value="${r}" ${t.rpe === r ? 'selected' : ''}>${fmt(r)}</option>`).join('')}</select><button class="ck" data-a="seDelSet" data-v="${ei}.${si}" aria-label="Supprimer la série">✕</button></div>`).join('')}
       <div class="row"><button class="btn sm ghost" data-a="seAddSet" data-v="${ei}">+ Série</button>${tempoOK(ex, e.presc) ? `<select data-set2="${ei}" aria-label="Tempo" style="width:auto">${[...new Set(['', ...TEMPOS, e.tempo || ''])].map(t => `<option value="${t}" ${(e.tempo || '') === t ? 'selected' : ''}>Tempo ${tpTxt(t)}</option>`).join('')}</select>` : ''}</div></div>`; }).join('')}
     <button class="btn block" style="margin-top:8px" data-a="seAddEx">+ Ajouter un exercice</button>
     <label class="field"><span>Notes</span><textarea data-se="notes">${esc(s.notes || '')}</textarea></label>
@@ -6262,7 +6266,7 @@ document.addEventListener('input', e => {
   if (d.q === 'test') { UI.testQ = el.value; $('#testList').innerHTML = testList(); }
   if (d.q === 'hist') { UI.hf.q = el.value; UI.hf.n = 40; $('#histList').innerHTML = histList(); }
   if (d.se && UI.se) { const s = UI.se.s; if (d.se === 'adv') UI.se.adv = el.checked; else if (d.se === 'min') s.min = num(el.value); else if (d.se === 'srpe') s.srpe = el.value === '' ? null : +el.value; else s[d.se] = el.value; }
-  if (d.ses && UI.se) { const [a, b] = d.ses.split('.').map(Number); UI.se.s.exercises[a].sets[b][d.k] = el.value === '' ? null : num(el.value); }
+  if (d.ses && UI.se) { const [a, b] = d.ses.split('.').map(Number); UI.se.s.exercises[a].sets[b][d.k] = el.value === '' ? null : num(el.value) * (d.k === 'kg' && UI.se.s.exercises[a].bwMode === 'assist' ? -1 : 1); }
 });
 document.addEventListener('change', e => {
   const el = e.target, d = el.dataset;
@@ -6527,7 +6531,7 @@ Object.assign(A, {
   mtTarget: el => { METRO.target = clamp(METRO.target + (+el.dataset.v), 1, 50); metroRender(); },
   mtTempo: el => { METRO.t = el.dataset.v; metroRender(); },
   mtUp: el => { METRO.up = el.dataset.v === '1'; if (METRO.ex) { const p = P(); (p.metroUp = p.metroUp || {})[METRO.ex.id] = METRO.up; save(); } metroRender(); },
-  mtOK: () => { const { ei, si, reps, rpe } = METRO; metroClose(); const e = DB.draft && DB.draft.exercises[ei], x = e && e.sets[si]; if (!x || x.done) return; x.reps = reps; x.rpe = rpe; setDone(ei, si); },
+  mtOK: () => { const { ei, si, reps, rpe } = METRO; metroClose(); const e = DB.draft && DB.draft.exercises[ei], x = e && e.sets[si]; if (!x || x.done) return; x.reps = reps; x.rpe = rpe; x.rpeSet = true; setDone(ei, si); },
 });
 document.addEventListener('change', e => { const k = e.target.dataset.mt; if (k) { DB.settings[k] = e.target.checked; save(); } });
 
@@ -6954,6 +6958,204 @@ Object.assign(A, {
   mgKeep: () => { const o = UI.mg; DB.customSessions.push({ id: uid(), name: `${mgName(o)} ${o.dur} min`, notes: '', items: o.items.map(it => ({ ...it })) }); save(); toast('Ajoutée à « Mes séances »'); },
 });
 document.addEventListener('change', e => { if (e.target.dataset.mgss && UI.mg) { UI.mg.ss = e.target.checked; setTimeout(mgRender, 0); } });
+
+/* PAO v2.3 — poids du corps dans le 1RM et le tonnage, lesté / assisté, séries qui s’adaptent aux reps notées */
+'use strict';
+
+/* Part du poids du corps soulevée.
+   BW_RM : utilisée pour le 1RM. Tractions et dips : tout le corps est suspendu ; pompes 64 %, mains surélevées de 30 cm 55 % (Ebben 2011, Wurm 2010).
+   BW_TON : approximations de l’appli, pour le tonnage seulement. */
+const BW_RM = { tractions: 1, tractions_assist: 1, dips: 1, pompes: 0.64, pompes_inclinees: 0.55 };
+const BW_TON = { squat_pdc: 0.85, squat_uni_box: 0.85, pistol: 0.85, pont_fessier: 0.5, pont_uni: 0.5, hyperext: 0.5, nordic: 0.6, mollets: 0.95, tibial: 0.1, pike: 0.6, rowing_inverse: 0.6, rowing_table: 0.6, dips_banc: 0.5, ytw: 0.1, abd_couche: 0.15, releves: 0.35, ab_rollout: 0.4 };
+const isBW = ex => !!ex && ex.load === 'poids' && !ex.timed && !ex.contacts && !['plyo', 'power', 'bal'].includes(ex.t);
+const bwCoef = ex => (isBW(ex) && BW_RM[ex.id]) || 0;
+const bwTon = ex => bwCoef(ex) || (isBW(ex) && BW_TON[ex.id]) || 0;
+const canAssist = ex => ['tractions', 'tractions_assist', 'dips'].includes(ex.id);
+const bwKg = (p, e) => num(e && e.bwkg) || num(p.info && p.info.bw) || 0;
+const bwModeOf = (p, ex) => (p.bwMode || {})[ex.id] || (ex.id === 'tractions_assist' ? 'assist' : 'pdc');
+const bwTxt = kg => kg > 0 ? `+${fmtN(kg)} kg` : kg < 0 ? `aide ${fmtN(-kg)} kg` : 'poids du corps';
+const bwShort = kg => kg > 0 ? `+${fmtN(kg)} kg × ` : kg < 0 ? `aide ${fmtN(-kg)} kg × ` : '';
+const exTotal = (e, x, ex, p) => { const c = bwCoef(ex), w = bwKg(p, e); return c && w && !(e.bwMode === 'assist' && !x.kg) ? c * w + (x.kg || 0) : 0; }; // élastique d’aide non chiffré : pas de calcul
+/* charge qui sert au 1RM : charge notée, ou poids du corps + lest */
+const rmKg = (e, x, ex, p) => isBW(ex) ? exTotal(e, x, ex, p) : x.kg;
+const rmOK = (ex, p) => isLoadable(ex, p) || bwCoef(ex) > 0;
+const e1Sub = (ex, v, p) => { const c = bwCoef(ex), w = bwKg(p); if (!c) return ''; if (!w) return 'poids du corps compris'; const l = Math.round((v - c * w) * 2) / 2; return l >= 0 ? `poids du corps compris, soit +${fmtN(l)} kg de lest` : `poids du corps compris, soit ${fmtN(-l)} kg d’aide`; };
+/* reps possibles avec une charge totale donnée, en gardant la réserve du RPE visé */
+function repsAt(one, total, rpe) { if (!(one > 0) || !(total > 0)) return null; let n = 0; while (n < 40 && one / repFactor(n + 1) >= total - 1e-9) n++; return Math.max(1, Math.floor(n - (rpe ? 10 - rpe : 0))); }
+const roundLest = kg => Math.round(kg / 1.25) * 1.25;
+/* cible d’une série au poids du corps : { kg, reps, over } */
+function bwTarget(p, ex, ps, one, mode, tempo, last, fixed) {
+  const c = bwCoef(ex), w = bwKg(p), f = tempoFactor(tempo), rpe = ps.rpe || null;
+  if (mode !== 'pdc' && c && w && one) {
+    let kg = roundLest(loadFor(one, ps.rTarget, rpe || 8) * f - c * w);
+    kg = mode === 'lest' ? Math.max(0, kg) : Math.min(0, kg);
+    return { kg: kg || null, reps: kg ? ps.rTarget : clamp(repsAt(one * f, c * w, rpe || 8) || ps.rTarget, 1, 30) };
+  }
+  let reps = null;
+  if (last) { // dernière séance au même mode : reps ramenées au RPE visé, +1 si l’objectif était atteint partout
+    const a = last.sets[0]; if (a && a.reps > 0) { reps = a.reps + (rpe && a.rpe ? rpe - a.rpe : 0); if (last.sets.every(x => x.trep && x.reps >= x.trep)) reps++; reps = Math.max(1, Math.floor(reps)); if (mode !== 'pdc') return { kg: a.kg || null, reps: Math.min(reps, ps.rMax) }; }
+  }
+  // 1RM connu et fiable (12 reps ou moins) : il lisse les bons et les mauvais jours, avec +1 si l’objectif était atteint partout
+  if (mode === 'pdc' && c && w && one) { const e = repsAt(one * f, c * w, rpe || 8); if (!reps || e <= 12) reps = e + (last && last.sets.every(x => x.trep && x.reps >= x.trep) ? 1 : 0); }
+  if (!reps) return { kg: null, reps: ps.rTarget };
+  const over = reps > ps.rMax + 1;
+  return { kg: null, reps: clamp(reps, 1, fixed ? ps.rMax : 30), over };
+}
+function lastBW(p, exId, mode, skip) {
+  for (let i = (p.sessions || []).length - 1; i >= 0; i--) {
+    const s = p.sessions[i]; if (s.id === skip || s.express) continue; const e = s.exercises.find(x => x.ex === exId); if (!e || (e.bwMode || 'pdc') !== mode) continue;
+    const sets = e.sets.filter(x => x.type === 'work' && x.done && x.reps > 0); if (sets.length) return { sets };
+  }
+  return null;
+}
+/* remplit les séries non faites d’un exercice au poids du corps */
+function bwFill(e, p) {
+  const ex = EX[e.ex]; if (!isBW(ex) || e.presc.unit) return;
+  e.bwMode = e.bwMode || bwModeOf(p, ex); e.bwkg = bwKg(p) || null;
+  const t = bwTarget(p, ex, e.presc, currentE1(p, e.ex), e.bwMode, e.tempo, lastBW(p, e.ex, e.bwMode, DB.draft && DB.draft.id), !!e.fixed);
+  e.bwLow = false; e.presc.kg = t.kg; e.bwOver = !!t.over;
+  e.sets.forEach(x => { if (x.done) return; if (x.type === 'work') { x.kg = t.kg; x.reps = t.reps; x.trep = t.reps; delete x.adj; delete x.adjR; delete x.edited; } });
+}
+makeSessionEx = (base => function (pr, wk, ti, sl, p, light) {
+  const e = base(pr, wk, ti, sl, p, light);
+  e.sets.forEach(x => { if (x.type === 'work') x.trep = x.reps; }); // objectif, pour savoir si la série est réussie
+  if (isBW(EX[e.ex]) && !e.presc.unit) bwFill(e, p);
+  return e;
+})(makeSessionEx);
+
+/* ================= Adaptation des séries suivantes ================= */
+/* Moins de reps que prévu sans toucher au RPE : les reps manquantes sont retirées de la réserve (10 visées à RPE 8, 6 faites = RPE 10) */
+function shortfall(e, x) {
+  if (!x.trep || !(x.reps > 0) || e.presc.plyo) return;
+  const miss = x.trep - x.reps;
+  if (x.rpeSet) return;
+  if (x.rpe0 === undefined) x.rpe0 = x.rpe;
+  if (x.rpe0) x.rpe = miss > 0 ? Math.min(10, x.rpe0 + miss) : x.rpe0;
+}
+/* renvoie vrai si une série suivante a changé */
+function adaptNext(e, si) {
+  const p = P(), ex = EX[e.ex], x = e.sets[si], ps = e.presc;
+  if (!x || !x.done || x.type !== 'work' || !(x.reps > 0) || ps.plyo || ps.power || ps.speed) return false;
+  shortfall(e, x);
+  const later = e.sets.filter((y, k) => k > si && y.type === 'work' && !y.done && !y.edited); if (!later.length) return false;
+  const miss = x.trep ? x.trep - x.reps : 0;
+  const setR = r => later.forEach(y => { y.adjR = r !== y.trep ? r : null; y.reps = r; y.trep = r; });
+  if (ps.unit === 's' || ex.timed) { if (miss > 0) setR(Math.max(5, Math.round(x.reps / 5) * 5)); return true; }
+  if (isBW(ex)) {
+    const c = bwCoef(ex), w = bwKg(p, e), rpe = x.rpe || (miss > 0 ? 10 : null), goal = ps.rpe || (miss > 0 ? 9 : null);
+    if (x.kg && c && w && rpe) { // lesté ou assisté chiffré : on ajuste le lest pour rester dans la zone de reps
+      const today = e1rm(c * w + x.kg, x.reps, rpe) / tempoFactor(x.tempo) * tempoFactor(e.tempo);
+      let kg = roundLest(loadFor(today, ps.rTarget, goal || 8) - c * w), r = ps.rTarget;
+      if (e.bwMode === 'lest' && kg <= 0) { kg = 0; r = clamp(repsAt(today, c * w, goal || 8) || 1, 1, 30); }
+      if (e.bwMode === 'assist' && kg > 0) kg = 0;
+      later.forEach(y => { const d = Math.round((kg - (y.kg || 0)) * 100) / 100; if (d) y.adj = (y.adj || 0) + d; y.kg = kg || null; y.adjR = r !== y.trep ? r : null; y.reps = r; y.trep = r; });
+      return true;
+    }
+    // poids du corps : on garde le mouvement, on adapte les reps au RPE visé
+    if (rpe && goal) { let g = goal, r = Math.max(1, Math.floor(x.reps + g - rpe)); if (r < ps.rMin && g >= 7.5 && g < 9) { g = 9; r = Math.max(1, Math.floor(x.reps + g - rpe)); } // sous la zone de reps : on va plus près de l’effort max pour garder du travail utile
+      if (ps.rpe) later.forEach(y => { if (!y.rpeSet) y.rpe = g; });
+      e.bwLow = r < ps.rMin; setR(e.fixed ? Math.min(r, ps.rMax) : Math.min(r, 40)); } else if (miss > 0) setR(x.reps);
+    return true;
+  }
+  if (!isLoadable(ex, p)) { const rpe = x.rpe || (miss > 0 ? 10 : null), goal = ps.rpe || 9; if (rpe) setR(Math.max(1, Math.floor(x.reps + goal - rpe))); return true; } // élastiques, haltères absents
+  if (!(x.kg > 0)) return false;
+  let next = x.rpe && ps.rpe ? autoregNext(x, ps, ex, p, e.tempo) : null;
+  if (!next && miss > 0) next = roundLoad(loadFor(e1rm(x.kg, x.reps, 10), ps.rTarget, 9), ex, p); // exercice sans RPE prévu
+  if (!next) return false;
+  later.forEach(y => { const d = Math.round((next - (y.kg || 0)) * 100) / 100; if (d) { y.adj = y.kg ? (y.adj || 0) + d : 0; y.kg = next; } });
+  return true;
+}
+function adjTxt(e, x) {
+  const t = [];
+  if (x.adj) t.push(`${x.adj > 0 ? '+' : '−'}${fmtN(Math.abs(x.adj))} kg`);
+  if (x.adjR) t.push(`objectif ${x.adjR} ${e.presc.unit === 's' ? 's' : 'reps'}`);
+  return t.length ? `<span class="adj">↻ adapté à ta série précédente : ${t.join(', ')}</span>` : '';
+}
+/* met à jour les champs affichés sans redessiner (sinon le bouton touché juste après disparaîtrait) */
+function syncSets(ei) {
+  const e = DB.draft.exercises[ei];
+  e.sets.forEach((x, si) => {
+    document.querySelectorAll(`#session [data-set="${ei}.${si}"]`).forEach(i => { if (i !== document.activeElement) i.value = x[i.dataset.k] ?? ''; });
+    const b = document.querySelector(`#session [data-bw="${ei}.${si}"]`); if (b && b !== document.activeElement) b.value = x.kg ? Math.abs(x.kg) : '';
+    const row = document.querySelector(`#session [data-a="setDone"][data-v="${ei}.${si}"]`); if (row) { const r = row.closest('.srow'), o = r.querySelector('.adj'); if (o) o.remove(); if (!x.done) r.insertAdjacentHTML('beforeend', adjTxt(e, x)); }
+  });
+}
+
+/* ================= Affichage en séance ================= */
+function bwBar(e, ei, p) {
+  const ex = EX[e.ex]; if (!isBW(ex) || e.presc.unit) return '';
+  const c = bwCoef(ex), w = bwKg(p, e), M = [['pdc', 'Poids du corps'], ['lest', 'Lesté'], ...(canAssist(ex) ? [['assist', 'Assisté']] : [])];
+  return `<div class="bwb"><div class="seg">${M.map(([k, l]) => `<button class="${e.bwMode === k ? 'on' : ''}" data-a="bwMode" data-v="${ei}" data-k="${k}">${l}</button>`).join('')}</div>
+    ${c ? (w ? `<div class="tiny dim">Poids du corps compté : ${fmtN(Math.round(c * w * 10) / 10)} kg${c < 1 ? ` (${Math.round(c * 100)} % de ${fmtN(w)} kg)` : ''}${e.bwMode === 'assist' ? '. Élastique : laisse l’aide vide.' : ''}</div>` : `<button class="btn sm" data-a="bwAsk">Indiquer mon poids pour calculer le 1RM</button>`) : ''}
+    ${e.bwOver && e.bwMode === 'pdc' ? `<div class="tiny" style="color:var(--warn)">Tu dépasses la zone prévue (${e.presc.rMin}-${e.presc.rMax} reps) : passe en « Lesté » pour rester dans l’objectif.</div>` : ''}
+    ${e.bwLow && e.bwMode === 'pdc' && canAssist(ex) ? `<div class="tiny" style="color:var(--warn)">Tu es sous la zone prévue (${e.presc.rMin}-${e.presc.rMax} reps) : « Assisté » (élastique ou machine) permet de faire toutes les reps.</div>` : ''}</div>`;
+}
+function bwCell(e, x, ei, si) {
+  if (!isBW(EX[e.ex]) || !e.bwMode || e.bwMode === 'pdc') return '<span class="tiny dim" style="text-align:center">PDC</span>';
+  return `<input inputmode="decimal" value="${x.kg ? fmtN(Math.abs(x.kg)) : ''}" placeholder="${e.bwMode === 'lest' ? '+ kg' : 'aide'}" data-bw="${ei}.${si}" aria-label="${e.bwMode === 'lest' ? 'Lest en kg' : 'Aide en kg'}">`;
+}
+const bwHead = e => !isBW(EX[e.ex]) || !e.bwMode || e.bwMode === 'pdc' ? '' : e.bwMode === 'lest' ? 'Lest kg' : 'Aide kg';
+changeTempo = (base => function (e, t) { base(e, t); if (isBW(EX[e.ex])) bwFill(e, P()); })(changeTempo);
+
+/* ================= Poids de corps : saisie et rattrapage de l’historique ================= */
+function bwBackfill(p) { // calcule le 1RM des anciennes séances de tractions, dips, pompes
+  if (!bwKg(p) || p.bwDone) return; p.e1rm = p.e1rm || {}; p.best = p.best || {};
+  const ids = Object.keys(BW_RM).filter(id => !(p.e1rm[id] || []).length && (p.sessions || []).some(s => s.exercises.some(e => e.ex === id)));
+  if (ids.length) replayE1(p, ids); p.bwDone = true;
+}
+function setBW(v) { const p = P(); p.info.bw = v; (p.body = p.body || []).push({ d: todayISO(), weight: v }); p.body.sort((a, b) => a.d.localeCompare(b.d)); bwBackfill(p); if (DB.draft) DB.draft.exercises.forEach(e => { if (isBW(EX[e.ex])) { if (e.sets.some(x => x.done)) e.bwkg = v; else bwFill(e, p); } }); save(); }
+
+/* ================= Tests de départ au poids du corps ================= */
+function bwTestCard(id, p) {
+  const ex = EX[id], w = bwKg(p), c = currentE1(p, id), m = (UI.bwT || {})[id] || bwModeOf({}, ex);
+  return `<div class="card"><div class="row between"><b>${esc(ex.n)}</b>${c ? `<span class="chip acc">1RM ≈ ${fmt(c)} kg</span>` : ''}</div>${c ? `<div class="tiny dim">${e1Sub(ex, c, p)}</div>` : ''}
+    ${w ? '' : '<label class="field"><span>Ton poids de corps (kg)</span><input inputmode="decimal" id="bwT-' + id + '"></label>'}
+    <div class="seg" style="margin:8px 0">${[['pdc', 'Poids du corps'], ['lest', 'Lesté'], ...(canAssist(ex) ? [['assist', 'Assisté']] : [])].map(([k, l]) => `<button class="${m === k ? 'on' : ''}" data-a="bwTMode" data-v="${id}" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="grid3">${m === 'pdc' ? '' : `<label class="field"><span>${m === 'lest' ? 'Lest (kg)' : 'Aide (kg)'}</span><input inputmode="decimal" data-test="${id}" data-k="kg"></label>`}<label class="field"><span>Reps</span><input inputmode="numeric" data-test="${id}" data-k="reps"></label><label class="field"><span>RPE</span><select data-test="${id}" data-k="rpe">${[10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6].map(x => `<option value="${x}" ${x === 10 ? 'selected' : ''}>${fmt(x)}</option>`).join('')}</select></label></div>
+    <button class="btn sm" data-a="saveBwTest" data-v="${id}">Enregistrer</button></div>`;
+}
+testCard = (base => (id, p) => bwCoef(EX[id]) ? bwTestCard(id, p) : base(id, p))(testCard);
+TEST_IDS.splice(3, 0, 'tractions', 'dips', 'pompes');
+
+/* ================= Calculateur 1RM : mode poids du corps ================= */
+toolRM = (base => function () {
+  const r = UI.rm, p = P(), id = r.bw || '', w = num(r.bwkg) || bwKg(p);
+  const top = `<div class="card"><label class="field"><span>Type d’exercice</span><select data-rmbw="1"><option value="">Charge externe (barre, haltère, machine)</option>${['tractions', 'dips', 'pompes', 'pompes_inclinees'].map(k => `<option value="${k}" ${id === k ? 'selected' : ''}>${esc(EX[k].n)} (poids du corps)</option>`).join('')}</select></label></div>`;
+  if (!id) return top + base();
+  const c = BW_RM[id], kg = num(r.kg) || 0, reps = num(r.reps), rpe = num(r.rpe), tot = c * w + kg, one = w && reps && tot > 0 ? e1rm(tot, reps, rpe || 10) : null;
+  const f = (k, l, v, m) => `<label class="field"><span>${l}</span><input inputmode="${m || 'decimal'}" data-f="rm" data-k="${k}" value="${esc(v ?? '')}"></label>`;
+  return `${top}<div class="card"><h2>${esc(EX[id].n)}</h2><div class="grid2">${f('bwkg', 'Poids de corps (kg)', r.bwkg ?? (w || ''))}${f('kg', 'Lest (kg), vide = sans', r.kg)}${f('reps', 'Reps', r.reps, 'numeric')}${f('rpe', 'RPE (vide = échec)', r.rpe)}</div>${c < 1 ? `<p class="tiny dim">Tu soulèves environ ${Math.round(c * 100)} % de ton poids (Ebben 2011).</p>` : ''}</div>
+    ${one ? `<div class="card"><div class="tiny dim">1RM estimé, poids du corps compris</div><div class="hero-n">${fmt(Math.round(one * 2) / 2)} kg</div><div class="small muted">${Math.round((one - c * w) * 2) / 2 >= 0 ? `soit +${fmt(Math.round((one - c * w) * 2) / 2)} kg de lest sur 1 rep` : ''}</div>
+      ${reps + (rpe ? 10 - rpe : 0) > 10 ? '<p class="tiny" style="color:var(--warn)">Au-delà de 10 reps jusqu’à l’échec, l’estimation devient moins précise (Mayhew 2008 ; Reynolds 2006).</p>' : ''}
+      <h3 style="margin-top:12px">Lest selon reps et RPE</h3><div style="overflow-x:auto"><table class="t"><tr><th>Reps</th>${[10, 9, 8, 7].map(x => `<th>RPE ${x}</th>`).join('')}</tr>${[1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => `<tr><td><b>${n}</b></td>${[10, 9, 8, 7].map(x => { const l = Math.round((loadFor(one, n, x) - c * w) * 2) / 2; return `<td>${l > 0 ? '+' + fmt(l) : l < 0 ? '−' + fmt(-l) : '0'}</td>`; }).join('')}</tr>`).join('')}</table></div><p class="tiny dim">+ : lest à ajouter, en kg. − : aide nécessaire.</p></div>` : ''}`;
+})(toolRM);
+
+Object.assign(A, {
+  bwMode: el => { const p = P(), e = DB.draft.exercises[+el.dataset.v]; (p.bwMode = p.bwMode || {})[e.ex] = e.bwMode = el.dataset.k; bwFill(e, p); save(); renderSession(); },
+  bwAsk: () => openModal(`<h2>Ton poids de corps</h2><label class="field"><span>Poids (kg)</span><input inputmode="decimal" id="bwIn"></label><p class="tiny dim">Il sert au 1RM et au tonnage des tractions, dips et pompes. Mets-le à jour dans Suivi → Corps.</p><button class="btn primary block" data-a="bwSave">Enregistrer</button>`),
+  bwSave: () => { const v = num($('#bwIn').value); if (!(v >= 20 && v <= 300)) { toast('Entre un poids en kg'); return; } setBW(v); closeModal(); render(); if (DB.draft) renderSession(); toast('Poids enregistré'); },
+  bwTMode: el => { (UI.bwT = UI.bwT || {})[el.dataset.v] = el.dataset.k; $('#testList').innerHTML = testList(); },
+  saveBwTest: el => {
+    const id = el.dataset.v, p = P(), ex = EX[id], g = k => { const i = document.querySelector(`[data-test="${id}"][data-k="${k}"]`); return i ? num(i.value) : null; }, m = (UI.bwT || {})[id] || bwModeOf({}, ex);
+    const bi = $('#bwT-' + id); if (bi) { const v = num(bi.value); if (!(v >= 20 && v <= 300)) { toast('Indique ton poids de corps'); return; } setBW(v); }
+    const reps = g('reps'), kg = g('kg'), rpe = g('rpe'); if (!reps || (m !== 'pdc' && !kg)) { toast(m === 'pdc' ? 'Indique tes reps' : 'Charge et reps nécessaires'); return; }
+    const tot = bwCoef(ex) * bwKg(p) + (m === 'lest' ? kg : m === 'assist' ? -kg : 0); if (tot <= 0) { toast('L’aide dépasse ton poids'); return; }
+    const v = e1rm(tot, reps, rpe); pushE1(p, id, v, 'test'); if (m === 'pdc' && (!p.best[id] || reps > p.best[id].reps)) p.best[id] = { reps, d: todayISO() };
+    save(); render(); toast(`1RM estimé : ${fmt(Math.round(v * 2) / 2)} kg, poids du corps compris`);
+  },
+});
+document.addEventListener('input', e => {
+  const d = e.target.dataset;
+  if (d.bw) { const [a, b] = d.bw.split('.').map(Number), x = DB.draft.exercises[a], v = num(e.target.value); x.sets[b].kg = v ? (x.bwMode === 'assist' ? -v : v) : null; x.sets[b].edited = true; save(); }
+  if (d.set && d.k === 'rpe') { const [a, b] = d.set.split('.').map(Number); DB.draft.exercises[a].sets[b].rpeSet = true; }
+});
+/* série déjà validée puis corrigée : les suivantes suivent */
+document.addEventListener('change', e => {
+  const d = e.target.dataset, k = d.set || d.bw;
+  if (k && DB.draft) { const [a, b] = k.split('.').map(Number), x = DB.draft.exercises[a]; if (x && x.sets[b] && x.sets[b].done && x.sets[b].type === 'work') { adaptNext(x, b); save(); syncSets(a); } }
+  if (d.rmbw) { UI.rm.bw = e.target.value; setTimeout(render, 0); }
+  if (d.pf === 'info.bw') { const p = P(); if (bwKg(p)) { bwBackfill(p); save(); } }
+});
 
 </script>
 </body>
