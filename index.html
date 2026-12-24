@@ -273,7 +273,7 @@ table.t th{color:var(--tx3);font-weight:600}
 .mlv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.mlv>i{flex:none;width:18px;height:18px;border-radius:6px;margin-top:2px}.mlv.none{opacity:.5}
 #mgMap{max-width:360px;margin:8px auto 0}.mgl{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:.75rem;color:var(--tx2);margin:6px 0 10px}
 .bwb{padding:0 14px 10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.bwb .seg{width:100%}
-.hbar{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin-top:4px}.hbar i{display:block;height:100%;border-radius:3px;background:var(--acc,#c8f04a)}
+.pline{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin-top:4px}.pline i{display:block;height:100%;border-radius:3px;background:var(--acc,#c8f04a)}
 
 </style>
 </head>
@@ -7561,7 +7561,7 @@ function hyxHide() { clearInterval(HYX_IV); $('#wod').classList.remove('open'); 
 function hyxDraw() {
   const H = DB.hyx, s = H.steps[H.i], nx = H.steps[H.i + 1], run = s.k === 'run', pre = hyxEl() < 0;
   $('#wod').innerHTML = `<div class="wodin ${pre ? 'pre' : run ? 'rest' : 'work'}"><div class="row between"><b>${esc(H.cfg.n)}</b><span class="row" style="gap:6px"><button class="btn sm ghost" data-a="hyxMin">↓ Réduire</button><button class="btn sm ghost" data-a="hyxQuit">✕</button></span></div>
-    <div class="hbar" style="margin:12px 0"><i style="width:${H.i / H.steps.length * 100}%"></i></div>
+    <div class="pline" style="margin:12px 0"><i style="width:${H.i / H.steps.length * 100}%"></i></div>
     <div class="tiny dim">Étape ${H.i + 1}/${H.steps.length}</div><div class="wphase">${run ? '🏃 ' : ''}${esc(s.n)}</div><div style="font-size:1.35rem;font-weight:700">${esc(hyxQ(s))}</div>
     <div class="wbig" id="hyxLap"></div><div class="muted">Total <b id="hyxTot" style="font-variant-numeric:tabular-nums"></b></div>
     <button class="btn primary block" style="margin-top:20px;padding:22px;font-size:1.2rem" data-a="hyxNext" ${pre || H.pausedAt ? 'disabled' : ''}>${nx ? 'Étape terminée' : 'Arrivée !'}</button>
@@ -7682,7 +7682,7 @@ function toolDuo() {
       <p class="tiny dim" style="margin-top:8px">Haltères : ${st.bar ? duoN(Math.round(st.bar)) + ' kg' : 'indique ton poids d’haltère'} · poids du corps : ${bwKg(p) ? duoN(Math.round(st.bw)) + ' kg' : 'indique ton poids'}. Burpee compté comme une pompe + un squat. Box jumps, course, ergomètre et tenues ne comptent pas dans le tonnage.</p>
       <table class="t"><tr><th>Mouvement</th><th>Tours</th><th>Moi</th></tr>${w.items.map((it, i) => { const n = R.filter(r => r.includes(i)).length; return `<tr data-a="exInfo" data-v="${it.ex}"><td>${esc(EX[it.ex].n)}<div class="tiny" style="color:${it.sync ? 'var(--ok)' : 'var(--c4)'}">${it.sync ? 'Synchro' : 'À se partager'} · ${it.q}${duoU(it)} par tour</div></td><td>${n}</td><td><b>${duoN(n * duoMine(it))}${duoU(it)}</b></td></tr>`; }).join('')}</table></div>
     <div class="card"><h3>Fatigue des muscles juste après</h3><div style="max-width:360px;margin:10px auto 0">${muscleMap(Object.fromEntries(Object.keys(MUSCLES).map(m => [m, lvlOf(REC_L, after[m])[2]]))).replace(/data-a="mpt"/g, 'data-a="duoMus"')}</div><div class="small" id="cap-duo" style="text-align:center;min-height:22px">Touche un muscle pour le détail</div>
-      ${ks.map(m => `<div style="margin:8px 0"><div class="row between small"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${lvlOf(REC_L, after[m])[2]};margin-right:8px"></i>${MUSCLES[m]}</span><span class="dim">≈ ${duoN(st.load[m])} séries</span></div><div class="hbar"><i style="width:${Math.round(st.load[m] / mx * 100)}%"></i></div></div>`).join('')}
+      ${ks.map(m => `<div style="margin:8px 0"><div class="row between small"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${lvlOf(REC_L, after[m])[2]};margin-right:8px"></i>${MUSCLES[m]}</span><span class="dim">≈ ${duoN(st.load[m])} séries</span></div><div class="pline"><i style="width:${Math.round(st.load[m] / mx * 100)}%"></i></div></div>`).join('')}
       <p class="tiny dim">${REC_L.slice(0, 4).map(x => `<span style="color:${x[2]}">●</span> ${x[1]}`).join(' · ')}. Fatigue déjà présente comprise. Estimation : 15 reps comptent comme 1 série de muscu (choix de l’appli) ; la charge et l’allure réelles changent beaucoup le ressenti.</p></div>
     <div class="card"><details class="data"><summary>Les ${R.length} tours en détail</summary>${R.map((r, k) => `<div class="exline"><div class="nm">${k + 1}</div><div class="rx" style="text-align:right">${r.map(i => `${w.items[i].q}${duoU(w.items[i])}`).join(' + ')}</div></div>`).join('')}</details>${last ? `<p class="small muted" style="margin-top:10px">Dernière fois : ${tms(last.duo.t)} le ${fdateL(last.d)} (${last.duo.laps.length} tours).</p>` : ''}</div>`;
 }
@@ -7709,7 +7709,7 @@ function duoHide() { clearInterval(DUO_IV); $('#wod').classList.remove('open'); 
 function duoDraw() {
   const H = DB.duo, r = H.R[H.i], pre = duoEl() < 0, lastR = H.i === H.R.length - 1;
   $('#wod').innerHTML = `<div class="wodin ${pre ? 'pre' : 'work'}"><div class="row between"><b>${esc(H.w.n)}</b><span class="row" style="gap:6px"><button class="btn sm ghost" data-a="duoMin">↓ Réduire</button><button class="btn sm ghost" data-a="duoQuit">✕</button></span></div>
-    <div class="hbar" style="margin:10px 0"><i style="width:${H.i / H.R.length * 100}%"></i></div>
+    <div class="pline" style="margin:10px 0"><i style="width:${H.i / H.R.length * 100}%"></i></div>
     <div class="row between" style="align-items:flex-end"><div style="text-align:left"><div class="tiny dim">Tour</div><div class="wphase" style="margin:0">${H.i + 1}/${H.R.length}</div></div><div class="hero-n" id="duoTot" style="font-size:2.6rem;font-variant-numeric:tabular-nums"></div></div>
     <div class="list" style="margin-top:12px;text-align:left">${r.map((i, k) => { const it = H.w.items[i], on = H.tick.includes(k), kg = duoKg(H.w, it); return `<button class="it" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;${on ? 'opacity:.4;text-decoration:line-through' : ''}" data-a="duoTick" data-v="${k}"><span><b>${it.q}${duoU(it)}</b> ${esc(EX[it.ex].n)}${kg ? ` <span class="dim">${fmtN(kg)} kg</span>` : ''}</span><span class="chip ${it.sync ? 'ok' : 'acc'}" style="white-space:nowrap">${it.sync ? 'Synchro' : 'Moi ' + fmtN(duoMine(it)) + duoU(it)}</span></button>`; }).join('')}</div>
     <button class="btn primary block" style="margin-top:14px;padding:20px;font-size:1.15rem" data-a="duoNext" ${pre || H.pausedAt ? 'disabled' : ''}>${lastR ? 'WOD terminé !' : 'Tour terminé'}</button>
