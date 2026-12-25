@@ -1,4 +1,4 @@
-import asyncio, json
+import asyncio, json, os
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
@@ -6,7 +6,7 @@ async def main():
         ctx = await b.new_context(viewport={'width':390,'height':844}, accept_downloads=True)
         pg = await ctx.new_page(); errs=[]
         await pg.add_init_script('window.PAO_FLAT=1'); pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file:///home/claude/pao/dist/index.html'); await pg.wait_for_timeout(300)
+        await pg.goto('file://'+os.path.abspath('dist/index.html')); await pg.wait_for_timeout(300)
         await pg.click('[data-tab="prog"]'); await pg.click('[data-a="wiz"][data-k="goal"][data-v="puissance"]'); await pg.click('[data-a="wiz"][data-k="periodization"][data-v="blocs"]'); await pg.click('[data-a="wizGo"]')
         await pg.click('[data-tab="prof"]')
         async with pg.expect_download() as d: await pg.click('[data-a="exportProfile"]')

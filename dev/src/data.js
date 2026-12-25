@@ -519,6 +519,7 @@ const SOURCES = {
   bazvalle2022: 'Baz-Valle E et al. (2022). A systematic review of the effects of different resistance training volumes on muscle hypertrophy. J Hum Kinet 81:199-210.',
   zourdos2016: 'Zourdos MC et al. (2016). Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 30(1):267-275.',
   helms2016: 'Helms ER, Cronin J, Storey A, Zourdos MC (2016). Application of the repetitions in reserve-based rating of perceived exertion scale for resistance training. Strength Cond J 38(4):42-49.',
+  reynolds2006: 'Reynolds JM, Gordon TJ, Robergs RA (2006). Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res 20(3):584-592.',
   epley: 'Formules d’estimation du 1RM : Epley (1985) 1RM = charge × (1 + reps/30) ; Brzycki (1993) 1RM = charge / (1,0278 − 0,0278 × reps).',
   mayhew2008: 'Mayhew JL et al. (2008). Accuracy of prediction equations for determining one repetition maximum bench press in women before and after resistance training. J Strength Cond Res 22(5):1570-1577. — Reynolds JM et al. (2006). J Strength Cond Res 20(3):584-592 : pas plus de 10 reps pour estimer le 1RM.',
   rogerson2024: 'Rogerson D et al. (2024). Deloading practices in strength and physique sports: a cross-sectional survey. Sports Med Open 10:26.',

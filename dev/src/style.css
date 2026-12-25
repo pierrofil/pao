@@ -256,7 +256,7 @@ table.t th{color:var(--tx3);font-weight:600}
 .orow{display:flex;flex-direction:column;gap:8px}.obt{display:flex;gap:6px}.obt .btn{flex:1}.obt .btn[data-a=orgRep]{flex:2.4}
 .olink{display:block;width:100%;background:none;border:0;color:var(--tx2);font:inherit;font-size:.8rem;padding:11px 0;cursor:pointer;text-align:center}.olink.on{color:var(--acc);font-weight:700}
 .rgh{font-size:.85rem;color:var(--tx2);margin:14px 0 4px}
-.mlv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.mlv>i{flex:none;width:18px;height:18px;border-radius:6px;margin-top:2px}.mlv.none{opacity:.5}
+.mlv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.mlv>i{flex:none;width:18px;height:18px;border-radius:6px;margin-top:2px}.mlv.none>i{opacity:.4}
 #mgMap{max-width:360px;margin:8px auto 0}.mgl{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:.75rem;color:var(--tx2);margin:6px 0 10px}
 .bwb{padding:0 14px 10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.bwb .seg{width:100%}
 .pline{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin-top:4px}.pline i{display:block;height:100%;border-radius:3px;background:var(--acc,#c8f04a)}
@@ -313,3 +313,12 @@ nav.tabs button{font-size:.76rem}.logo small{display:none}.btn.sm{min-height:38p
 /* v3.4 : test de niveau */
 .nvp{height:6px;background:var(--s3);border-radius:9px;overflow:hidden;margin:2px 0 10px}.nvp i{display:block;height:100%;background:var(--acc);transition:width .25s}
 .nvo .opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px}.nvb{display:flex;gap:6px;justify-content:center;margin:8px 0}.nvb i{width:34px;height:8px;border-radius:9px;background:var(--s3)}.nvb i.on{background:var(--acc)}.nvb.sm{margin:0;gap:4px;flex:none}.nvb.sm i{width:16px;height:7px}
+
+/* v3.5 : zones tactiles d’au moins 38 px, textes longs qui passent à la ligne, message qui ne bloque plus les boutons */
+.seg button,.btn.sm{min-height:38px}[data-a=calNav],[data-a=sessionMenu],[data-a=exMenu],[data-a=progMenu]{min-width:38px}.weeks button{min-height:38px}
+.kbtn{min-height:42px;min-width:38px;margin:0 -4px}
+a[data-a=weekGoals]{display:inline-block;padding:12px 8px;margin:-12px -8px}
+[data-a=gymPick]{min-height:38px}
+details.data summary{padding:10px 0;margin:-4px 0}
+.exline.hx .rx{white-space:normal}
+#toast{pointer-events:none}#session.open~#toast{bottom:calc(142px + var(--safe-b))}

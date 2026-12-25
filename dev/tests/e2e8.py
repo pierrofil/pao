@@ -1,5 +1,11 @@
-import asyncio
+import asyncio, csv, io, os, zipfile
 from playwright.async_api import async_playwright
+# faux export Strava (données inventées), recréé à chaque lancement
+os.makedirs('/tmp/sv', exist_ok=True); _f=io.StringIO(); _w=csv.writer(_f)
+_w.writerow(["Activity ID","Activity Date","Activity Name","Activity Type","Activity Description","Elapsed Time","Distance","Moving Time","Elevation Gain","Elevation Loss"])
+_w.writerows([["11","Dec 20, 2026, 8:00:00 AM","Footing","Run","","3000","8.0","2900","60","60"],["12","Dec 18, 2026, 6:00:00 PM","Piscine","Swim","","2400","1500","2300","",""],["13","Dec 16, 2026, 9:00:00 AM","Sortie","Ride","","5400","40.0","5200","300","300"]])
+open('/tmp/sv/activities.csv','w',newline='').write(_f.getvalue())
+with zipfile.ZipFile('/tmp/sv/export_123.zip','w',zipfile.ZIP_DEFLATED) as _z: _z.writestr('export_123/activities.csv',_f.getvalue())
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])

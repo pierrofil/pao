@@ -1,5 +1,6 @@
 # Journal des versions
 
+- v3.5 (25/12/2026) : la charge revient à la séance suivante (features20.js). Avant, un exercice en séries longues (reps + réserve > 12) était proposé sans poids à chaque séance : 205 fois sur 205 en « Sport santé », 193 sur 193 en endurance, 127 sur 173 en hypertrophie débutant (simulation de 12 semaines). Maintenant `prescribe` repart de la dernière séance, hausse de 10 % au plus (ACSM 2009), sans créer de 1RM (Reynolds 2006) ; cran suivant proposé mais pas imposé si la charge était facile. Consigne « Première fois » en reps de réserve, rappel si une série est validée sans poids, RPE 5 et 5,5 dans la liste en séance. Lisibilité : boutons d’au moins 38 px, textes grisés de la récupération, HYROX à 320 px, message qui ne couvre plus le chrono. Tests : `build.py` copie les icônes (sans elles, pas de service worker), e2e2 et e2e8 ne dépendent plus d’un dossier ou d’un fichier local ; e2e28 ajouté.
 - v3.4 (25/12/2026) : test « Trouver mon niveau » (features19.js) : modèle Santos Junior 2021 en 5 critères, activité (OMS, McKay 2022), variantes de mouvements ; la réponse santé n’est pas enregistrée ; nouveau test proposé après 3 mois.
 - v3.3 (25/12/2026) : 26 objets (`OBJ`) et 106 trophées en 20 familles (`TRO`, `SUPR` dans features18.js) : records, progrès, reps, temps, curiosité, équilibre, mobilité, check-ins, séances allégées, course, vélo, natation, D+, semaine triathlon, surprises ; bloc « Presque ! ». Règle : aucun trophée ne récompense l’entraînement quotidien.
 - v3.2 (25/12/2026) : dessins animés propres aux 184 exercices (features17.js : poses `FIG`, planche de contrôle `tests/sheet.py`) ; kilos soulevés comparés à des objets, trophées, image à partager ; mise à jour du programme du coach vers le coaché, par fichier ou code (features18.js).
@@ -10,6 +11,9 @@
 
 ## Idées à étudier
 - Séance par muscles qui remplace la séance du jour et fait avancer le programme (proposé, pas encore de réponse).
+- Tractions : 12-15 reps proposées à quelqu’un qui répond « au moins 3 » au test de niveau ; demander le vrai nombre et partir de là.
+- Vue « Mes coachés » : dernière séance, douleur et prochaine séance de chacun sur un écran.
+- Mémoire du téléphone : 7 profils avec 350 séances chacun font 2 Mo ; prévenir avant la limite du navigateur.
 - Mètres et temps notés ensemble sur les ergomètres.
 - Essai sur de vrais téléphones, iPhone et Android.
 

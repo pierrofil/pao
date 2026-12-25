@@ -83,7 +83,7 @@ function hyxRunTip(pr, w) {
   const iv = w % 2 ? `${3 + Math.round(2 * t) + (lv > 2 ? 1 : 0)} × 1000 m à ton allure de course, 90 s de récup` : `${(lv === 1 ? 5 : 6) + Math.round(3 * t)} × 400 m plus vite que l’allure de course, 75 s de récup`;
   return `Course à pied : 1 fractionné (${iv}) et 1 ou 2 sorties faciles de ${30 + Math.round(25 * t)} min où tu peux parler.`;
 }
-function hyxList(steps) { return steps.map(s => `<div class="exline" ${s.ex ? `data-a="exInfo" data-v="${s.ex}"` : ''}><div><div class="nm">${s.k === 'run' ? '🏃 ' : ''}${esc(s.n)}</div>${s.sub ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(s.sub)} ${s.lvl ? '(ton niveau)' : '(matériel absent)'}</div>` : ''}</div><div class="rx">${esc(hyxQ(s))}</div></div>`).join(''); }
+function hyxList(steps) { return steps.map(s => `<div class="exline hx" ${s.ex ? `data-a="exInfo" data-v="${s.ex}"` : ''}><div><div class="nm">${s.k === 'run' ? '🏃 ' : ''}${esc(s.n)}</div>${s.sub ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(s.sub)} ${s.lvl ? '(ton niveau)' : '(matériel absent)'}</div>` : ''}</div><div class="rx">${esc(hyxQ(s))}</div></div>`).join(''); }
 function hyxWeekCard(p, w, home) {
   const pr = p.program, c = hyxWeek(pr, w, p), l = hyxSteps(c, p), ws = weekStartISO(todayISO()), done = home && (p.cardio || []).some(x => x.type === 'hyrox' && x.d >= ws);
   const dd = pr.hyx.race ? dayDiff(todayISO(), pr.hyx.race) : null;

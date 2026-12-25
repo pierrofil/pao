@@ -273,7 +273,7 @@ table.t th{color:var(--tx3);font-weight:600}
 .orow{display:flex;flex-direction:column;gap:8px}.obt{display:flex;gap:6px}.obt .btn{flex:1}.obt .btn[data-a=orgRep]{flex:2.4}
 .olink{display:block;width:100%;background:none;border:0;color:var(--tx2);font:inherit;font-size:.8rem;padding:11px 0;cursor:pointer;text-align:center}.olink.on{color:var(--acc);font-weight:700}
 .rgh{font-size:.85rem;color:var(--tx2);margin:14px 0 4px}
-.mlv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.mlv>i{flex:none;width:18px;height:18px;border-radius:6px;margin-top:2px}.mlv.none{opacity:.5}
+.mlv{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.mlv>i{flex:none;width:18px;height:18px;border-radius:6px;margin-top:2px}.mlv.none>i{opacity:.4}
 #mgMap{max-width:360px;margin:8px auto 0}.mgl{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:.75rem;color:var(--tx2);margin:6px 0 10px}
 .bwb{padding:0 14px 10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.bwb .seg{width:100%}
 .pline{height:6px;border-radius:3px;background:var(--s3);overflow:hidden;margin-top:4px}.pline i{display:block;height:100%;border-radius:3px;background:var(--acc,#c8f04a)}
@@ -330,6 +330,15 @@ nav.tabs button{font-size:.76rem}.logo small{display:none}.btn.sm{min-height:38p
 /* v3.4 : test de niveau */
 .nvp{height:6px;background:var(--s3);border-radius:9px;overflow:hidden;margin:2px 0 10px}.nvp i{display:block;height:100%;background:var(--acc);transition:width .25s}
 .nvo .opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px}.nvb{display:flex;gap:6px;justify-content:center;margin:8px 0}.nvb i{width:34px;height:8px;border-radius:9px;background:var(--s3)}.nvb i.on{background:var(--acc)}.nvb.sm{margin:0;gap:4px;flex:none}.nvb.sm i{width:16px;height:7px}
+
+/* v3.5 : zones tactiles d’au moins 38 px, textes longs qui passent à la ligne, message qui ne bloque plus les boutons */
+.seg button,.btn.sm{min-height:38px}[data-a=calNav],[data-a=sessionMenu],[data-a=exMenu],[data-a=progMenu]{min-width:38px}.weeks button{min-height:38px}
+.kbtn{min-height:42px;min-width:38px;margin:0 -4px}
+a[data-a=weekGoals]{display:inline-block;padding:12px 8px;margin:-12px -8px}
+[data-a=gymPick]{min-height:38px}
+details.data summary{padding:10px 0;margin:-4px 0}
+.exline.hx .rx{white-space:normal}
+#toast{pointer-events:none}#session.open~#toast{bottom:calc(142px + var(--safe-b))}
 
 </style>
 </head>
@@ -3164,6 +3173,7 @@ const SOURCES = {
   bazvalle2022: 'Baz-Valle E et al. (2022). A systematic review of the effects of different resistance training volumes on muscle hypertrophy. J Hum Kinet 81:199-210.',
   zourdos2016: 'Zourdos MC et al. (2016). Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. J Strength Cond Res 30(1):267-275.',
   helms2016: 'Helms ER, Cronin J, Storey A, Zourdos MC (2016). Application of the repetitions in reserve-based rating of perceived exertion scale for resistance training. Strength Cond J 38(4):42-49.',
+  reynolds2006: 'Reynolds JM, Gordon TJ, Robergs RA (2006). Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res 20(3):584-592.',
   epley: 'Formules d’estimation du 1RM : Epley (1985) 1RM = charge × (1 + reps/30) ; Brzycki (1993) 1RM = charge / (1,0278 − 0,0278 × reps).',
   mayhew2008: 'Mayhew JL et al. (2008). Accuracy of prediction equations for determining one repetition maximum bench press in women before and after resistance training. J Strength Cond Res 22(5):1570-1577. — Reynolds JM et al. (2006). J Strength Cond Res 20(3):584-592 : pas plus de 10 reps pour estimer le 1RM.',
   rogerson2024: 'Rogerson D et al. (2024). Deloading practices in strength and physique sports: a cross-sectional survey. Sports Med Open 10:26.',
@@ -4305,7 +4315,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.4</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.5</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4318,7 +4328,7 @@ function installHelp() {
 function methodHelp() {
   const S = k => `<div class="src">${esc(SOURCES[k])}</div>`;
   return `<details class="data"><summary>Charges, reps et séries par objectif</summary><p class="small muted">Force : charges lourdes (≥ 80 % du 1RM, 1-6 reps), au moins 2 séances/semaine. Hypertrophie : large plage de charges efficace si les séries sont proches de l’échec, au moins 10 séries par muscle et par semaine. Puissance : 30-70 % du 1RM, vitesse maximale, séries × reps ≤ 24, mouvements haltérophiliques. Endurance musculaire : 40-60 % du 1RM, plus de 15 reps, repos courts.</p>${S('acsm2026')}${S('acsm2009')}${S('schoenfeld2021')}${S('schoenfeld2017')}${S('bazvalle2022')}</details>
-    <details class="data"><summary>RPE, RIR et calcul des charges</summary><p class="small muted">Charge = 1RM estimé ÷ facteur(reps visées + reps en réserve). Après chaque série notée, PAO recalcule le 1RM du jour et ajuste les séries suivantes. Après la séance, le 1RM retenu = 60 % de la meilleure série fiable du jour + 40 % de la valeur précédente (choix de conception pour lisser les jours sans). Séries retenues : RPE ≥ 6 et reps + RIR ≤ 12.</p>${S('zourdos2016')}${S('helms2016')}${S('epley')}${S('mayhew2008')}</details>
+    <details class="data"><summary>RPE, RIR et calcul des charges</summary><p class="small muted">Charge = 1RM estimé ÷ facteur(reps visées + reps en réserve). Après chaque série notée, PAO recalcule le 1RM du jour et ajuste les séries suivantes. Après la séance, le 1RM retenu = 60 % de la meilleure série fiable du jour + 40 % de la valeur précédente (choix de conception pour lisser les jours sans). Séries retenues : RPE ≥ 6 et reps + RIR ≤ 12, car l’estimation devient moins précise avec plus de reps (étude sur presse et développé). En séries longues, PAO ne calcule donc pas de 1RM : il reprend la charge de ta dernière séance, ajustée à tes reps et à ton RPE, avec une hausse de 10 % au plus. L’ACSM conseille 2 à 10 %.</p>${S('reynolds2006')}${S('acsm2009')}${S('zourdos2016')}${S('helms2016')}${S('epley')}${S('mayhew2008')}</details>
     <details class="data"><summary>Périodisation et décharge</summary><p class="small muted">Par phases (par défaut) : adaptation anatomique ou hypertrophie (8-12 reps) → hypertrophie fonctionnelle (5-8) → force (3-5) → force-vitesse (2-4 + plio et puissance), ou pic de force pour l’objectif force. Linéaire : les reps baissent sur tout le programme. Ondulatoire : une zone différente à chaque séance de la semaine. Dans les trois cas, la pliométrie n’arrive qu’après le premier tiers, d’abord à faible intensité (pogo, CMJ, réceptions), puis modérée (box jump, bonds latéraux), puis élevée (sauts unipodaux, bondissements, drop jumps). Décharge : environ 40 % de séries en moins et RPE −2, à la fréquence choisie.</p>${S('bompa2022')}${S('haff2016')}${S('suchomel2018')}${S('grgic2017')}${S('issurin2010')}${S('rogerson2024')}${S('acsm2026')}</details>
     <details class="data"><summary>Pliométrie et puissance</summary><p class="small muted">Volume en contacts au sol par séance : 50-80 (débutant), 80-100 (intermédiaire), 100-120 (avancé). PAO se place entre le minimum efficace (> 50 contacts, 2 séances/sem.) et les repères classiques, en restant prudent puisque la plio est ajoutée à une séance de musculation.</p>${S('potach')}${S('devillarreal')}</details>
     <details class="data"><summary>Course, natation et musculation</summary><p class="small muted">Programme « sport d’endurance » : l’unilatéral est un exercice principal (bulgare, step-up, presse à une jambe…), comme dans les protocoles de Rønnestad. Des accessoires ciblés (mollets, tibial, adducteurs, fléchisseurs de hanche, coiffe des rotateurs) se font pendant la récup des exercices lourds. La musculation lourde ou explosive améliore l’économie de course. L’interférence de l’endurance porte surtout sur la force explosive, davantage quand les deux sont dans la même séance ; la course interfère plus que le vélo dans l’ancienne méta-analyse.</p>${S('ronnestad2014')}${S('ronnestad2010')}${S('schumann2022')}${S('wilson2012')}</details>
@@ -4387,7 +4397,7 @@ function sessionExCard(e, ei, p) {
       rows += `<div class="srow ${st.type} ${st.done ? 'done' : ''}"><span class="n">${label}</span>
         ${loadable ? `<input inputmode="decimal" value="${st.kg ?? ''}" placeholder="${esc(li.head)}" data-set="${ei}.${si}" data-k="kg" aria-label="Charge">` : bwCell(e, st, ei, si)}
         <input inputmode="numeric" value="${st.reps ?? ''}" data-set="${ei}.${si}" data-k="reps" aria-label="Reps">
-        ${st.type === 'warm' ? '<span class="tiny dim" style="text-align:center">échauf.</span>' : st.type === 'drop' ? '<span class="tiny" style="text-align:center;color:var(--c2)">dégressif</span>' : st.type === 'rp' ? '<span class="tiny" style="text-align:center;color:var(--c5)">rest-pause</span>' : `<select data-set="${ei}.${si}" data-k="rpe" aria-label="RPE"><option value="">RPE</option>${[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(x => `<option value="${x}" ${st.rpe === x ? 'selected' : ''}>${fmt(x)}</option>`).join('')}</select>`}
+        ${st.type === 'warm' ? '<span class="tiny dim" style="text-align:center">échauf.</span>' : st.type === 'drop' ? '<span class="tiny" style="text-align:center;color:var(--c2)">dégressif</span>' : st.type === 'rp' ? '<span class="tiny" style="text-align:center;color:var(--c5)">rest-pause</span>' : `<select data-set="${ei}.${si}" data-k="rpe" aria-label="RPE"><option value="">RPE</option>${[5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(x => `<option value="${x}" ${st.rpe === x ? 'selected' : ''}>${fmt(x)}</option>`).join('')}</select>`}
         <button class="ck" data-a="setDone" data-v="${ei}.${si}" aria-label="Valider">✓</button>
         ${st.done ? '' : adjTxt(e, st)}</div>`;
     }
@@ -7603,7 +7613,7 @@ function hyxRunTip(pr, w) {
   const iv = w % 2 ? `${3 + Math.round(2 * t) + (lv > 2 ? 1 : 0)} × 1000 m à ton allure de course, 90 s de récup` : `${(lv === 1 ? 5 : 6) + Math.round(3 * t)} × 400 m plus vite que l’allure de course, 75 s de récup`;
   return `Course à pied : 1 fractionné (${iv}) et 1 ou 2 sorties faciles de ${30 + Math.round(25 * t)} min où tu peux parler.`;
 }
-function hyxList(steps) { return steps.map(s => `<div class="exline" ${s.ex ? `data-a="exInfo" data-v="${s.ex}"` : ''}><div><div class="nm">${s.k === 'run' ? '🏃 ' : ''}${esc(s.n)}</div>${s.sub ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(s.sub)} ${s.lvl ? '(ton niveau)' : '(matériel absent)'}</div>` : ''}</div><div class="rx">${esc(hyxQ(s))}</div></div>`).join(''); }
+function hyxList(steps) { return steps.map(s => `<div class="exline hx" ${s.ex ? `data-a="exInfo" data-v="${s.ex}"` : ''}><div><div class="nm">${s.k === 'run' ? '🏃 ' : ''}${esc(s.n)}</div>${s.sub ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(s.sub)} ${s.lvl ? '(ton niveau)' : '(matériel absent)'}</div>` : ''}</div><div class="rx">${esc(hyxQ(s))}</div></div>`).join(''); }
 function hyxWeekCard(p, w, home) {
   const pr = p.program, c = hyxWeek(pr, w, p), l = hyxSteps(c, p), ws = weekStartISO(todayISO()), done = home && (p.cardio || []).some(x => x.type === 'hyrox' && x.d >= ws);
   const dd = pr.hyx.race ? dayDiff(todayISO(), pr.hyx.race) : null;
@@ -9041,6 +9051,62 @@ PROF_G[0][3] = /^Mon niveau|^Fiche de/; PROF_G[0][2] = 'Niveau, âge, poids, not
 syncPayload = (base => function (p, o) { const d = base(p, o); if (p.lvTest) d.lvTest = p.lvTest; return d; })(syncPayload);
 syncMerge = (base => function (p, d) { const t = d.lvTest; if (t && isDay(t.d) && NV_L[t.lv] && NV_L[t.raw] && NV_ACT[t.act]) p.lvTest = { d: t.d, lv: +t.lv, raw: +t.raw, mean: num(t.mean) || null, act: +t.act }; return base(p, d); })(syncMerge);
 FIND.push({ i: '🎚️', t: 'Trouver mon niveau', s: 'Débutant, intermédiaire, avancé…', go: ['nvGo', {}], w: 'test sportif debutant questionnaire evaluation nouveau' });
+
+/* PAO v3.5 — la charge revient à la séance suivante, même en séries longues */
+'use strict';
+
+/* Pourquoi : un 1RM tiré de plus de 10 à 12 reps est peu précis (Reynolds 2006), donc l’appli n’en enregistre pas.
+   Mais elle ne proposait alors aucune charge la fois suivante (séries de 12-15, sport santé, endurance).
+   Ici : on repart de la dernière séance de l’exercice, sans toucher aux 1RM ni aux records.
+   Hausse limitée à 10 % d’une séance à l’autre (ACSM 2009 : 2 à 10 %). Médiane des séries : choix de l’appli. */
+const LAST_UP = 1.1;
+function lastLoad(profile, exId) {
+  const ss = profile.sessions || [];
+  for (let i = ss.length - 1; i >= 0; i--) {
+    const s = ss[i], e = s.express ? null : (s.exercises || []).find(x => x.ex === exId), pr = (e && e.presc) || {};
+    if (!e || pr.unit || pr.speed || pr.plyo) continue;
+    const l = (e.sets || []).filter(x => x.type === 'work' && x.done && x.kg > 0 && x.reps > 0); if (!l.length) continue;
+    const v = l.map(x => e1rm(x.kg, x.reps, x.rpe || pr.rpe) / tempoFactor(setTempo(e, x))).sort((a, b) => a - b), m = v.length >> 1;
+    /* facile : toutes les reps faites, au moins 1 point de RPE sous l’objectif de ce jour-là */
+    const easy = !!pr.rpe && l.every(x => x.rpe && x.rpe <= pr.rpe - 1 && !(x.trep > x.reps));
+    return { d: s.d, easy, kg: l[l.length - 1].kg, v: v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2 };
+  }
+  return null;
+}
+function loadFromLast(l, p, ex, profile) {
+  const raw = loadFor(l.v, p.rTarget, p.rpe) * tempoFactor(p.tempo), st = stepFor(loadType(ex, profile), profile);
+  if (Math.abs(raw - l.kg) <= st / 2) return l.kg; // même charge, même si elle n’est pas « ronde »
+  const kg = roundLoad(raw, ex, profile);
+  return kg > l.kg * LAST_UP ? Math.max(l.kg, Math.floor(l.kg * LAST_UP / st + 1e-9) * st) : kg;
+}
+prescribe = (base => function (prog, wk, ti, slot, profile, light) {
+  const p = base(prog, wk, ti, slot, profile, light), ex = EX[slot.ex];
+  if (p.unit || p.plyo || p.power || p.speed || slot.role === 'cond' || ex.t === 'cond' || ex.load === 'medball' || slot.ex === 'jump_squat' || !isLoadable(ex, profile)) return p;
+  const h = (profile.e1rm || {})[slot.ex], one = h && h[h.length - 1];
+  if (p.kg && e1rmReliable(p.rTarget, p.rpe)) return p; // reps basses et 1RM connu : rien ne change
+  const l = lastLoad(profile, slot.ex); if (!l || (p.kg && one && one.d >= l.d)) return p; // 1RM mesuré depuis : il est plus à jour
+  p.kg = loadFromLast(l, p, ex, profile); p.last = true;
+  /* cran suivant à plus de 10 % (petites charges, machines) : on le propose, la personne décide */
+  if (l.easy && p.kg === l.kg && !wk.deload && !light) p.up = Math.round((l.kg + stepFor(loadType(ex, profile), profile)) * 100) / 100;
+  if (/^Trouve une charge/.test(p.note)) p.note = '';
+  return p;
+})(prescribe);
+
+/* ---------- Consignes en séance ---------- */
+const rirTxt = rpe => { const r = clamp(10 - rpe, 0, 5); return Number.isInteger(r) ? `${r} rep${r > 1 ? 's' : ''}` : `${Math.floor(r)} ou ${Math.ceil(r)} reps`; };
+makeSessionEx = (base => function (pr, wk, ti, sl, p, light) {
+  const e = base(pr, wk, ti, sl, p, light), ps = e.presc, ex = EX[e.ex]; if (!ps.rpe || ps.unit) return e;
+  if (ps.last) ps.note = 'Charge calée sur ta dernière séance' + (ps.up ? `. C’était facile : si tu te sens bien, essaie ${loadInfo(ex, p).fmt(ps.up)}.` : '');
+  else if (/^Trouve une charge/.test(ps.note)) ps.note = `Première fois : prends un poids qui te laisse ${rirTxt(ps.rpe)} en réserve à la fin, et note-le. PAO le reprendra la prochaine fois.`;
+  else if (isBW(ex) && (e.bwMode || 'pdc') === 'pdc' && !currentE1(p, e.ex) && !lastBW(p, e.ex, 'pdc')) ps.note = `Première fois : arrête-toi quand il te reste ${rirTxt(ps.rpe)} en réserve et note ton vrai nombre. PAO s’ajuste ensuite.`;
+  return e;
+})(makeSessionEx);
+/* série validée sans poids : rien à reprendre la fois suivante, on le dit une fois par exercice */
+setDone = (base => function (ei, si) {
+  base(ei, si); const s = DB.draft, e = s && s.exercises[ei], x = e && e.sets[si]; if (!x || !x.done || x.type !== 'work' || x.kg > 0) return;
+  const k = s.id + ei; if (e.presc.plyo || e.presc.power || !isLoadable(EX[e.ex], P()) || (UI.noKg = UI.noKg || {})[k]) return;
+  UI.noKg[k] = 1; toast('Note aussi le poids : PAO le reprendra la prochaine fois');
+})(setDone);
 
 </script>
 </body>
