@@ -2674,7 +2674,7 @@ const EX_RAW = [
   ['dc_incline_h', 'Développé incliné (haltères)', 'push_h', 'comp', 'halteres', 'pec', 'epa,tri', 'halteres+banc', 1, 's', ['Banc à 30-45°', 'Omoplates serrées', 'Trajectoire au-dessus du haut de la poitrine'], ['dc_incline_b', 'dc_halteres', 'pompes']],
   ['dc_incline_b', 'Développé incliné (barre)', 'push_h', 'comp', 'barre', 'pec', 'epa,tri', 'barre+banc', 2, '', ['Banc à 30-45°', 'Barre vers le haut de la poitrine'], ['dc_incline_h']],
   ['pompes', 'Pompes', 'push_h', 'comp', 'poids', 'pec', 'tri,epa,tronc', '', 1, '', ['Corps gainé, une ligne des talons à la tête', 'Mains un peu plus larges que les épaules', 'Poitrine près du sol'], ['pompes_inclinees', 'dc_halteres']],
-  ['pompes_inclinees', 'Pompes mains surélevées (banc ou mur)', 'push_h', 'comp', 'poids', 'pec', 'tri', '', 1, 's', ['Plus les mains sont hautes, plus c’est facile', 'Corps gainé', 'Coudes à ~45°'], ['pompes']],
+  ['pompes_inclinees', 'Pompes mains surélevées (banc ou box basse)', 'push_h', 'comp', 'poids', 'pec', 'tri', '', 1, 's', ['Plus les mains sont hautes, plus c’est facile', 'Corps gainé', 'Coudes à ~45°'], ['pompes']],
   ['chest_press', 'Chest press (machine)', 'push_h', 'comp', 'machine', 'pec', 'tri,epa', 'machines', 1, 's', ['Poignées à hauteur de poitrine', 'Dos plaqué', 'Ne pas verrouiller les coudes'], ['dc_halteres']],
   ['dips', 'Dips', 'push_h', 'comp', 'poids', 'pec,tri', 'epa', 'traction', 2, '', ['Épaules basses, buste légèrement penché', 'Descendre jusqu’à ~90° aux coudes', 'Version assistée si besoin'], ['dc_barre', 'pompes']],
   ['dc_uni', 'Développé couché unilatéral (haltère)', 'push_h', 'comp', 'halteres', 'pec', 'tri,tronc', 'halteres+banc', 2, 'u', ['Un haltère, l’autre main sur la hanche', 'Le corps ne doit pas tourner', 'Omoplates serrées'], ['dc_halteres']],
@@ -2798,6 +2798,30 @@ const EX_RAW = [
   ['sit_up', 'Sit-up', 'tronc', 'core', 'poids', 'tronc', 'quad', '', 1, '', ['Plantes de pieds jointes ou pieds à plat', 'Monter le buste sans tirer sur la nuque', 'Contrôler la descente'], ['dead_bug', 'crunch_swiss']],
   ['atr_tenue', 'Équilibre sur les mains contre un mur', 'tronc', 'core', 'poids', 'epa', 'tri,tronc', '', 3, 't', ['Mains à largeur d’épaules, bras tendus', 'Pousser le sol, corps aligné', 'Plus facile : pieds sur une box, hanches hautes'], ['pike', 'planche']],
   ['course_pied', 'Course à pied', 'cardio', 'cond', 'poids', 'quad,mol', 'isch,fess', '', 1, 't', ['Foulée courte et rapide', 'Épaules relâchées', 'Repartir progressivement après une station'], ['rameur', 'ski_erg']],
+  // ---- Variantes plus accessibles
+  ['pompes_neg', 'Pompes négatives (descente lente)', 'push_h', 'comp', 'poids', 'pec', 'tri,epa,tronc', '', 1, '', ['Descendre en 3 à 5 s, corps gainé', 'Poser les genoux pour remonter', 'Arrêter quand la descente n’est plus contrôlée'], ['pompes', 'pompes_inclinees']],
+  ['pompes_genoux', 'Pompes sur les genoux', 'push_h', 'comp', 'poids', 'pec', 'tri,epa', '', 1, 's', ['Genoux sur un tapis, ligne droite des genoux à la tête', 'Fessiers serrés, ne pas casser les hanches', 'Poitrine près du sol'], ['pompes_inclinees', 'pompes_hautes']],
+  ['pompes_hautes', 'Pompes mains sur support haut (box, table)', 'push_h', 'comp', 'poids', 'pec', 'tri', '', 1, 's', ['Support stable, à hauteur de cuisse ou plus', 'Corps gainé de la tête aux talons', 'Baisser le support au fil des semaines'], ['pompes_genoux', 'pompes_mur']],
+  ['pompes_mur', 'Pompes au mur', 'push_h', 'comp', 'poids', 'pec', 'tri', '', 1, 's', ['Mains au mur à hauteur de poitrine', 'Reculer les pieds pour durcir', 'Corps gainé, coudes à ~45°'], ['pompes_hautes']],
+  ['tractions_neg', 'Tractions négatives (descente lente)', 'pull_v', 'comp', 'poids', 'dos', 'bic', 'traction', 1, '', ['Monter avec une box ou un saut', 'Descendre en 3 à 5 s jusqu’aux bras tendus', 'Arrêter quand la descente n’est plus contrôlée'], ['tractions', 'tractions_assist']],
+  ['suspension', 'Suspension à la barre', 'pull_v', 'core', 'poids', 'dos', 'bic', 'traction', 1, 'st', ['Épaules actives, loin des oreilles', 'Garder les pieds au sol pour alléger si besoin', 'Respirer calmement'], ['tractions_assist', 'rowing_inverse']],
+  ['dips_banc_genoux', 'Dips sur banc, genoux fléchis', 'triceps', 'iso', 'poids', 'tri', 'pec', '', 1, 's', ['Pieds proches, genoux à 90°', 'Descente courte et confortable pour l’épaule', 'Épaules basses'], ['dips_banc', 'ext_tri_h']],
+  ['fente_appui', 'Fente statique avec appui', 'uni_jambe', 'comp', 'poids', 'quad,fess', 'isch', '', 1, 'us', ['Une main sur un mur ou une chaise', 'Descendre seulement jusqu’où c’est confortable', 'Genou avant dans l’axe du pied'], ['split_squat', 'squat_chaise']],
+  ['squat_chaise', 'Squat sur chaise ou box', 'squat', 'comp', 'poids', 'quad,fess', '', '', 1, 's', ['S’asseoir en contrôle', 'Se relever sans élan', 'Chaise plus haute = plus facile'], ['squat_pdc', 'squat_appui']],
+  ['squat_appui', 'Squat avec appui des mains', 'squat', 'comp', 'poids', 'quad,fess', '', '', 1, 's', ['Tenir un support fixe devant soi', 'S’aider des bras juste ce qu’il faut', 'Amplitude confortable'], ['squat_chaise']],
+  ['planche_genoux', 'Planche sur les genoux', 'tronc', 'core', 'poids', 'tronc', '', '', 1, 'st', ['Coudes sous les épaules, genoux au sol', 'Ligne droite des genoux à la tête', 'Fessiers serrés'], ['planche', 'planche_haute']],
+  ['planche_haute', 'Planche mains sur support haut', 'tronc', 'core', 'poids', 'tronc', '', '', 1, 'st', ['Mains sur un banc, une box ou un mur', 'Corps gainé', 'Baisser le support pour durcir'], ['planche_genoux']],
+  ['planche_lat_genoux', 'Planche latérale sur les genoux', 'tronc', 'core', 'poids', 'tronc', '', '', 1, 'ust', ['Coude sous l’épaule, genoux fléchis', 'Bassin haut', 'Respirer'], ['planche_lat']],
+  ['releves_genoux', 'Relevés de genoux suspendu', 'tronc', 'core', 'poids', 'tronc', '', 'traction', 1, '', ['Sans balancement', 'Monter les genoux vers la poitrine', 'Redescendre lentement'], ['releves', 'genoux_assis']],
+  ['genoux_assis', 'Genoux-poitrine assis au sol', 'tronc', 'core', 'poids', 'tronc', '', '', 1, 's', ['Assis, mains derrière soi', 'Ramener les genoux vers la poitrine', 'Dos long, sans à-coups'], ['releves_genoux', 'dead_bug']],
+  ['crunch_sol', 'Crunch au sol', 'tronc', 'core', 'poids', 'tronc', '', '', 1, 's', ['Décoller seulement le haut du dos', 'Ne pas tirer sur la nuque', 'Souffler en montant'], ['sit_up', 'dead_bug']],
+  ['burpee_simple', 'Burpee sans pompe ni saut', 'cardio', 'cond', 'poids', 'quad', 'pec,fess,epa,tronc', '', 1, 's', ['Mains au sol, reculer un pied puis l’autre', 'Revenir en marchant', 'Se relever, bras en l’air'], ['burpee_haut', 'burpee_box']],
+  ['burpee_haut', 'Burpee mains sur box ou banc', 'cardio', 'cond', 'poids', 'quad', 'pec,fess,epa,tronc', '', 1, 's', ['Mains sur un support stable', 'Reculer les pieds en marchant, corps gainé', 'Revenir et se redresser'], ['burpee_simple']],
+  ['box_bas', 'Saut sur step bas (20 à 30 cm)', 'plyo', 'plyo', 'poids', 'quad,fess', 'mol', '', 1, 'cs', ['Petit saut, réception souple', 'Redescendre en marchant', 'Genoux dans l’axe des pieds'], ['box_jump', 'box_montee']],
+  ['box_montee', 'Montée sur box en marchant, sans saut', 'cardio', 'cond', 'poids', 'quad,fess', 'mol', 'box|banc', 1, 's', ['Tout le pied sur la box', 'Alterner la jambe qui monte', 'Redescendre en contrôle'], ['step_up', 'step_over_box']],
+  ['atr_box', 'Appui sur les mains, pieds ou genoux sur box', 'tronc', 'core', 'poids', 'epa', 'tri,tronc', 'box|banc', 1, 't', ['Hanches hautes, au-dessus des épaules', 'Bras tendus, pousser le sol', 'Genoux sur la box pour débuter'], ['atr_tenue', 'planche']],
+  ['leg_curl_glisse', 'Leg curl glissé au sol (serviette ou sliders)', 'leg_curl', 'iso', 'poids', 'isch', 'fess', '', 1, 's', ['Sur le dos, talons sur une serviette, bassin haut', 'Laisser glisser les talons lentement', 'Plus facile : poser le bassin pour revenir'], ['leg_curl_swiss', 'nordic']],
+  ['marche_rapide', 'Marche rapide', 'cardio', 'cond', 'poids', 'quad,mol', 'isch,fess', '', 1, 'st', ['Pas dynamique, bras actifs', 'Pouvoir parler, un peu essoufflé', 'Ajouter de la pente pour durcir'], ['course_pied']],
   ['mb_squat', 'Squat, médecine-ball contre la poitrine', 'squat', 'comp', 'medball', 'quad,fess', 'tronc', 'medball', 1, '', ['Ballon serré contre la poitrine à deux bras', 'Buste droit, descente contrôlée', 'Ramasser et reposer le ballon dos neutre, avec les jambes'], ['squat_goblet', 'squat_pdc']],
   ['mb_porte', 'Porté de médecine-ball contre la poitrine', 'carry', 'core', 'medball', 'tronc', 'dos,fess,bic', 'medball', 1, 't', ['Ballon serré haut contre la poitrine', 'Petits pas réguliers, ne pas se pencher en arrière', 'Respirer court sans relâcher le gainage'], ['farmer', 'suitcase']],
   ['mb_epaule', 'Médecine-ball du sol à l’épaule', 'power', 'power', 'medball', 'fess,isch', 'dos,quad,tronc', 'medball', 2, '', ['Ballon entre les pieds, dos neutre', 'Le monter sur les cuisses, puis étendre les hanches d’un coup', 'Le recevoir sur l’épaule, alterner les côtés'], ['swing', 'mb_slam']],
@@ -2839,7 +2863,7 @@ const COND = {
   sled_push: { m: [15, 25], spu: 1.6 }, sled_pull: { m: [12, 25], spu: 2.2 }, sled_arriere: { m: [20, 30], spu: 1.5 }, sled_avant: { m: [20, 30], spu: 1.3 }, sled_rowing: { m: [12, 20], spu: 2.5 },
   ski_erg: { m: [200, 400], spu: 0.27 }, ski_erg_alt: { m: [200, 300], spu: 0.29 }, rameur: { m: [250, 500], spu: 0.25 }, rameur_jambes: { m: [150, 250], spu: 0.32 },
   cordes_alt: { s: [20, 30] }, cordes_double: { s: [20, 30] }, cordes_slam: { s: [15, 25] }, cordes_cercles: { s: [20, 30] },
-  burpee_saut: { m: [15, 25], spu: 3.5 }, fente_disque: { m: [20, 40], spu: 2.4 }, fente_sac: { m: [20, 40], spu: 2.4 }, wall_ball: { r: [15, 25] }, thruster: { r: [10, 15] }, step_over_box: { r: [15, 25] }, burpee_box: { r: [8, 12] }, burpee_barre: { r: [8, 12] }, devil_press_uni: { r: [6, 10] }, db_snatch: { r: [10, 16] }, course_pied: { m: [200, 400], spu: 0.36 }, farmer: { s: [30, 45] },
+  burpee_saut: { m: [15, 25], spu: 3.5 }, fente_disque: { m: [20, 40], spu: 2.4 }, fente_sac: { m: [20, 40], spu: 2.4 }, wall_ball: { r: [15, 25] }, thruster: { r: [10, 15] }, step_over_box: { r: [15, 25] }, burpee_box: { r: [8, 12] }, burpee_barre: { r: [8, 12] }, devil_press_uni: { r: [6, 10] }, db_snatch: { r: [10, 16] }, course_pied: { m: [200, 400], spu: 0.36 }, marche_rapide: { m: [200, 400], spu: 0.6 }, burpee_simple: { r: [8, 12] }, burpee_haut: { r: [8, 12] }, box_montee: { r: [12, 20] }, farmer: { s: [30, 45] },
 };
 const condM = (id, role) => !!(COND[id] && COND[id].m && (role === 'cond' || EX[id].t === 'cond'));
 const uTxt = (ps, ex) => ps && ps.unit === 'm' ? ' m' : ps && ps.unit === 'cal' ? ' cal' : (ps && ps.unit === 's') || (ex && ex.timed) ? ' s' : '';
@@ -3060,6 +3084,8 @@ const MOBI = [
 
 /* Sources : citées dans l'appli (écran Méthode) */
 const SOURCES = {
+  kotarsky2018: 'Kotarsky CJ, Christensen BK, Miller JS, Hackney KJ (2018). Effect of progressive calisthenic push-up training on muscle strength and thickness. J Strength Cond Res 32(3):651-659.',
+  kikuchi2017: 'Kikuchi N, Nakazato K (2017). Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit 15(1):37-42.',
   brandt2025: 'Brandt T et al. (2025). Acute physiological responses and performance determinants in Hyrox© – a new running-focused high intensity functional fitness trend. Front Physiol 16:1519240.',
   bosquet2007: 'Bosquet L, Montpetit J, Arvisais D, Mujika I (2007). Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 39(8):1358-1365.',
   maddigan2014: 'Maddigan ME, Button DC, Behm DG (2014). Lower-limb and trunk muscle activation with back squats and weighted sled apparatus. J Strength Cond Res 28(12):3346-3353.',
@@ -3204,6 +3230,7 @@ function pushE1(profile, exId, v, src, date) {
 function allowedEx(id, profile, opts, used) {
   const ex = EX[id];
   if (!ex || used.has(id)) return false;
+  if (typeof EASY !== 'undefined' && EASY.has(id)) return false; // variantes faciles : seulement par « Mes niveaux »
   if (ex.lvl > opts.level) return false;
   if (!eqOK(ex, equipSet(profile))) return false;
   return true;
@@ -3787,7 +3814,7 @@ function viewHome() {
       <div class="it"><span>2. Entre tes charges connues (facultatif)</span><button class="btn sm" data-a="tool" data-v="tests">Tests</button></div>
       <div class="it"><span>3. Crée ton programme</span><button class="btn sm primary" data-a="tab" data-v="prog">Créer</button></div></div></div>`;
   } else h += nextSessionCard(p);
-  h += duoCard(p) + hyxCard(p);
+  h += duoCard(p) + hyxCard(p) + lvUpCard(p);
   if (!hideHome('streak')) { const st = streakInfo(p), g = vacEq(p) ? null : currentGym(p), fat = recoveryState(p); const tired = Object.entries(fat).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
     h += `<div class="card"><div class="row between"><div><b>🔥 ${st.n} semaine${st.n > 1 ? 's' : ''} d’affilée</b><div class="tiny dim">muscu cette semaine : ${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''} · <a href="#" data-a="weekGoals">modifier</a></div></div>${g ? `<button class="chip" data-a="gymPick" style="cursor:pointer">📍 ${esc(g.name)}</button>` : ''}</div>
       <div class="wkbar">${Array.from({ length: st.goal }, (_, i) => `<i class="${i < st.cur ? 'on' : ''}"></i>`).join('')}</div>
@@ -3807,7 +3834,7 @@ function nextSessionCard(p) {
   const wk = pr.plan[pr.progress.week - 1], ti = pr.progress.idx, t = pr.templates[ti];
   const lines = weekSlots(pr, wk, ti, p).map(sl => {
     const ps = prescribe(pr, wk, ti, sl, p);
-    return `<div class="exline" data-a="exInfo" data-v="${sl.ex}"><div><div class="role ${sl.role}">${ROLE_L[sl.role]}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${sl.subst ? `<div class="tiny" style="color:var(--c4)">remplace ${esc(EX[sl.subst].n)}</div>` : ''}</div><div class="rx">${rxText(ps, sl.ex)}</div></div>`;
+    return `<div class="exline" data-a="exInfo" data-v="${sl.ex}"><div><div class="role ${sl.role}">${ROLE_L[sl.role]}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${vsTxt(sl)}${sl.subst ? `<div class="tiny" style="color:var(--c4)">remplace ${esc(EX[sl.subst].n)}</div>` : ''}</div><div class="rx">${rxText(ps, sl.ex)}</div></div>`;
   }).join('');
   return `<div class="card hl"><div class="row between"><div><div class="tiny dim">Semaine ${pr.progress.week}/${pr.weeks} · ${esc(wk.label)}</div><h2>${esc(t.name)}</h2></div>${wk.deload ? '<span class="chip warn">Décharge</span>' : ''}</div>
     ${pr.periodization === 'ondulatoire' ? `<div class="chip acc" style="margin:4px 0">${esc(GOALS[pr.goal].dup[ti % GOALS[pr.goal].dup.length].k)}</div>` : ''}
@@ -3894,7 +3921,7 @@ function viewProg() {
     ${(() => { const ws = weekSlots(pr, wk, ti, p); const hidden = t.slots.filter(x => (x.role === 'plyo' || x.role === 'power') && !x.fixed).length - ws.filter(x => (x.role === 'plyo' || x.role === 'power') && !x.fixed).length;
       const first = pr.plan.find(w => !w.deload && w.plyo > 0);
       return (hidden > 0 && first ? `<div class="tiny dim" style="margin:2px 0 6px">Pliométrie / puissance : à partir de la semaine ${first.w}${pr.periodization === 'blocs' ? ' (phase ' + esc(PHASES[first.phase].l) + ')' : ''}, d’abord à faible intensité.</div>` : '') +
-      (() => { const BL = blockLabels(ws); return ws.map((sl, k) => { const si = sl.si; const ps = prescribe(pr, wk, ti, sl, p); const bl = BL[k], linked = bl.size > 1; return `${linked && bl.a === k ? ssHead(ws, bl, x => prescribe(pr, wk, ti, x, p).rest) : ''}<div class="exline ${linked ? 'sslink' : ''}" data-a="slotMenu" data-t="${ti}" data-s="${si}"><div><div class="role ${sl.role}">${blockBadge(bl)}${ROLE_L[sl.role]}${linked ? ' · ' + SS_NAME(bl.size).toLowerCase() + ' ' + bl.n : ''}${sl.fixed ? ' · perso' : ''}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${sl.subst ? `<div class="tiny" style="color:var(--c4)">remplace ${esc(EX[sl.subst].n)} (pas dans cette salle)</div>` : ''}${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}</div><div class="rx">${rxText(ps, sl.ex)}</div></div>`; }).join(''); })(); })()}
+      (() => { const BL = blockLabels(ws); return ws.map((sl, k) => { const si = sl.si; const ps = prescribe(pr, wk, ti, sl, p); const bl = BL[k], linked = bl.size > 1; return `${linked && bl.a === k ? ssHead(ws, bl, x => prescribe(pr, wk, ti, x, p).rest) : ''}<div class="exline ${linked ? 'sslink' : ''}" data-a="slotMenu" data-t="${ti}" data-s="${si}"><div><div class="role ${sl.role}">${blockBadge(bl)}${ROLE_L[sl.role]}${linked ? ' · ' + SS_NAME(bl.size).toLowerCase() + ' ' + bl.n : ''}${sl.fixed ? ' · perso' : ''}</div><div class="nm">${esc(EX[sl.ex].n)}</div>${vsTxt(sl)}${sl.subst ? `<div class="tiny" style="color:var(--c4)">remplace ${esc(EX[sl.subst].n)} (pas dans cette salle)</div>` : ''}${ps.note ? `<div class="tiny dim">${esc(ps.note)}</div>` : ''}</div><div class="rx">${rxText(ps, sl.ex)}</div></div>`; }).join(''); })(); })()}
     <div class="row" style="margin-top:8px"><button class="btn sm" data-a="startSession" data-v="${ti}">Faire cette séance</button><button class="btn sm ghost" data-a="express" data-v="${ti}">⏱ Version express</button><button class="btn sm ghost" data-a="org" data-v="${ti}">⇅ Organiser</button><button class="btn sm ghost" data-a="addQuick" data-v="${ti}">+ Exercice</button></div></div>`).join('');
   const vol = weeklyVolume(pr, p, wi);
   const tgt = g.volumeTarget;
@@ -4086,10 +4113,11 @@ function stackChart(rows, keys) {
 
 /* ================= OUTILS ================= */
 function viewTools() {
-  if (UI.tool) return `<div class="wrap"><button class="btn sm ghost" data-a="tool" data-v="">← Outils</button>${({ rm: toolRM, plates: toolPlates, tests: toolTests, lib: toolLib, mobi: toolMobi, timer: toolTimer, rpe: toolRPE, muscles: toolMuscles, wod: toolWod, sante: toolSante, hyrox: toolHyrox, duo: toolDuo, exos: toolExos, seances: toolSeances })[UI.tool]()}</div>`;
+  if (UI.tool) return `<div class="wrap"><button class="btn sm ghost" data-a="tool" data-v="">← Outils</button>${({ rm: toolRM, plates: toolPlates, tests: toolTests, lib: toolLib, mobi: toolMobi, timer: toolTimer, rpe: toolRPE, muscles: toolMuscles, wod: toolWod, sante: toolSante, hyrox: toolHyrox, duo: toolDuo, niveaux: toolLevels, exos: toolExos, seances: toolSeances })[UI.tool]()}</div>`;
   const t = (k, ico, title, sub) => `<button class="tool" data-a="tool" data-v="${k}"><span class="ico">${ico}</span><b>${title}</b><small>${sub}</small></button>`;
   return `<div class="wrap"><div class="tools" style="margin-top:12px">
     ${t('muscles', '🧍', 'Séance par muscles', 'Touche la carte, choisis la durée et le format')}
+    ${t('niveaux', '🪜', 'Niveaux et remplacements', 'Pompes genoux, tractions assistées, burpees sans saut…')}
     ${t('duo', '👥', 'WOD à deux', 'Synchro ou à se partager : reps, tonnage, muscles')}
     ${t('hyrox', '🏁', 'HYROX', 'Simulation chronométrée, charges et résultats')}
     ${t('wod', '⏲️', 'Chronos WOD', 'EMOM, AMRAP, Tabata, For Time')}
@@ -4190,6 +4218,7 @@ function viewProf() {
       <label class="field"><span>Niveau par défaut</span><select data-pf="info.level">${Object.entries(LEVELS).map(([k, l]) => `<option value="${k}" ${+i.level === +k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="field"><span>Public</span><select data-pf="info.public">${Object.entries(PUBLICS).map(([k, l]) => `<option value="${k}" ${i.public === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="field"><span>Notes (antécédents, contre-indications, objectifs…)</span><textarea data-pf="info.notes">${esc(i.notes)}</textarea></label></div>
+    ${lvCard(p)}
     ${rtCard(p)}
     ${lookCard()}
     <div class="card"><h3>Coaching et suivi</h3><div class="grid2">
@@ -4217,7 +4246,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.8</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v2.9</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4234,6 +4263,7 @@ function methodHelp() {
     <details class="data"><summary>Périodisation et décharge</summary><p class="small muted">Par phases (par défaut) : adaptation anatomique ou hypertrophie (8-12 reps) → hypertrophie fonctionnelle (5-8) → force (3-5) → force-vitesse (2-4 + plio et puissance), ou pic de force pour l’objectif force. Linéaire : les reps baissent sur tout le programme. Ondulatoire : une zone différente à chaque séance de la semaine. Dans les trois cas, la pliométrie n’arrive qu’après le premier tiers, d’abord à faible intensité (pogo, CMJ, réceptions), puis modérée (box jump, bonds latéraux), puis élevée (sauts unipodaux, bondissements, drop jumps). Décharge : environ 40 % de séries en moins et RPE −2, à la fréquence choisie.</p>${S('bompa2022')}${S('haff2016')}${S('suchomel2018')}${S('grgic2017')}${S('issurin2010')}${S('rogerson2024')}${S('acsm2026')}</details>
     <details class="data"><summary>Pliométrie et puissance</summary><p class="small muted">Volume en contacts au sol par séance : 50-80 (débutant), 80-100 (intermédiaire), 100-120 (avancé). PAO se place entre le minimum efficace (> 50 contacts, 2 séances/sem.) et les repères classiques, en restant prudent puisque la plio est ajoutée à une séance de musculation.</p>${S('potach')}${S('devillarreal')}</details>
     <details class="data"><summary>Course, natation et musculation</summary><p class="small muted">Programme « sport d’endurance » : l’unilatéral est un exercice principal (bulgare, step-up, presse à une jambe…), comme dans les protocoles de Rønnestad. Des accessoires ciblés (mollets, tibial, adducteurs, fléchisseurs de hanche, coiffe des rotateurs) se font pendant la récup des exercices lourds. La musculation lourde ou explosive améliore l’économie de course. L’interférence de l’endurance porte surtout sur la force explosive, davantage quand les deux sont dans la même séance ; la course interfère plus que le vélo dans l’ancienne méta-analyse.</p>${S('ronnestad2014')}${S('ronnestad2010')}${S('schumann2022')}${S('wilson2012')}</details>
+    <details class="data"><summary>Variantes plus faciles des mouvements</summary><p class="small muted">Part du poids du corps à pousser : pompe classique 64 %, mains à 30 cm 55 %, sur les genoux 49 %, mains à 60 cm 41 %. Des pompes adaptées à une charge légère (à genoux par exemple) ont donné des gains de muscle et de force proches du développé couché à 40 % du max en 8 semaines, et progresser de variante en variante a augmenté la force en 4 semaines. Petites études, sur des hommes. Pour les autres mouvements, l’ordre des variantes est un choix de l’appli.</p>${S('ebben2011')}${S('kikuchi2017')}${S('kotarsky2018')}</details>
     <details class="data"><summary>HYROX, traîneau, cordes et Swiss ball</summary><p class="small muted">HYROX : sur une course simulée (11 amateurs), la course à pied a pris environ 51 min sur 86, et les plus rapides avaient surtout une meilleure VO2max et plus d’entraînement d’endurance. Les auteurs conseillent de garder beaucoup d’endurance, de courir aussi entre les stations et de limiter la musculation à ce qu’il faut pour les charges. Avant la course : volume réduit d’environ moitié pendant 2 semaines, intensité gardée. Le contenu semaine par semaine est un choix de l’appli.</p>${S('brandt2025')}${S('bosquet2007')}<p class="small muted">Pousser un traîneau lourd sollicite les quadriceps et ischios comme un squat, avec plus de mollets et moins de bas du dos. Au Swiss ball, le rollout et le pike sont les plus intenses pour les abdos. Aux cordes, les slams à deux bras activent le plus de muscles.</p>${S('maddigan2014')}${S('escamilla2010')}${S('salzgeber2019')}</details>
     <details class="data"><summary>Santé, seniors, bien-être, douleur</summary><p class="small muted">Seniors : 2-3 séries de 8-12 reps, départ léger, progression jusqu’à ~80 % du 1RM, puissance à 30-60 %, l’échec n’apporte rien de plus ; équilibre ajouté. Au moins 2 jours de renforcement par semaine pour tous (OMS). Bien-être : indice de Hooper. Douleur : modèle de Silbernagel (jusqu’à 5/10 toléré si elle redescend le lendemain), utilisé ici comme repère prudent. Charge globale : session-RPE de Foster.</p>${S('fragala2019')}${S('oms2020')}${S('hooper1995')}${S('silbernagel2007')}${S('foster2001')}${S('acsmflex')}</details>
     <p class="tiny dim">Ce qui relève de la pratique de terrain et non d’une étude est signalé comme tel : échauffement spécifique par paliers, lissage du 1RM, comptage 0,5 pour un muscle secondaire, seuils du bien-être relatifs à ta moyenne.</p>`;
@@ -4308,7 +4338,7 @@ function sessionExCard(e, ei, p) {
   const lp = lastPerf(e.ex, DB.draft.id);
   const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${isBW(ex) ? bwShort(x.kg) : x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${uTxt(ps)}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
   return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && blk.a === ei ? ssHead(exs, blk, x => x.presc.rest) : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${blockBadge(blk)}${ROLE_L[e.role]}${ssl ? ' · ' + SS_NAME(blk.size).toLowerCase() + ' ' + blk.n : ''}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex, true).replace('<br>', ' · ')}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim tip">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
-    <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${rtChips(e, ei)}${bwBar(e, ei, p)}${ballBar(e, ei)}<div class="sets">${hdr}${rows}</div></div>`;
+    <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${lvBar(e, ei)}${rtChips(e, ei)}${bwBar(e, ei, p)}${ballBar(e, ei)}<div class="sets">${hdr}${rows}</div></div>`;
 }
 function setDone(ei, si) {
   const s = DB.draft, e = s.exercises[ei], st = e.sets[si], p = P(), ex = EX[e.ex];
@@ -4637,7 +4667,7 @@ const A = {
       ${s.notes ? `<p class="small">${esc(s.notes)}</p>` : ''}<div class="row"><button class="btn danger" data-a="delSession" data-v="${s.id}">Supprimer</button><button class="btn" style="flex:1" data-a="closeModal">Fermer</button></div>`);
   },
   delSession: el => confirmBox('Supprimer cette séance de l’historique ? (les 1RM déjà calculés restent)', () => { const p = P(); p.sessions = p.sessions.filter(s => s.id !== el.dataset.v); save(); render(); }, 'Supprimer'),
-  exInfo: el => openModal(exInfoHTML(el.dataset.v)),
+  exInfo: el => openModal(exInfoHTML(el.dataset.v) + lvInfo(el.dataset.v)),
   saveManE1: el => { const v = num($('#manE1').value); if (!v) return; pushE1(P(), el.dataset.v, v, 'manuel'); save(); closeModal(); render(); toast('1RM enregistré'); },
   /* chrono */
   timer: el => startTimer(+el.dataset.v),
@@ -5040,12 +5070,12 @@ function programPayload(p) {
   const pr = p.program;
   const cx = {};
   pr.templates.forEach(t => t.slots.forEach(s => { if (DB.customEx && DB.customEx[s.ex]) cx[s.ex] = DB.customEx[s.ex]; }));
-  return { v: 1, sp: pr.sports || [], hx: pr.hyx || 0, n: p.name, g: pr.goal, l: pr.level, pu: pr.public, pe: pr.periodization, w: pr.weeks, de: pr.deloadEvery, du: pr.duration, wd: pr.weekdays, c: pr.cardio, m: pr.mobility, pl: pr.plyo ? 1 : 0, rt: rtShare(pr, p),
+  return { v: 1, sp: pr.sports || [], hx: pr.hyx || 0, vl: { ...(pr.vlv || {}), ...(p.vlv || {}) }, sw: { ...(pr.swap || {}), ...(p.swap || {}) }, n: p.name, g: pr.goal, l: pr.level, pu: pr.public, pe: pr.periodization, w: pr.weeks, de: pr.deloadEvery, du: pr.duration, wd: pr.weekdays, c: pr.cardio, m: pr.mobility, pl: pr.plyo ? 1 : 0, rt: rtShare(pr, p),
     t: pr.templates.map(t => [t.name, t.slots.map(s => [s.ex, s.role, s.ss ? 1 : 0, s.fixed ? [s.fixed.sets, s.fixed.rMin, s.fixed.rMax, s.fixed.rpe, s.fixed.rest] : 0, s.slot || 0, s.locked ? 1 : 0])]), cx };
 }
 function programFromPayload(d, profile) {
   Object.entries(d.cx || {}).forEach(([id, c]) => { DB.customEx[id] = c; }); registerCustomEx();
-  const prog = { id: uid(), createdAt: todayISO(), goal: d.g, level: d.l, public: d.pu, days: d.t.length, weekdays: d.wd || [], duration: d.du || 60, periodization: d.pe, weeks: d.w, deloadEvery: d.de, plyo: !!d.pl, cardio: d.c || {}, mobility: d.m || [], progress: { week: 1, idx: 0 }, engine: 2, sports: d.sp || [], hyx: d.hx || undefined,
+  const prog = { id: uid(), createdAt: todayISO(), goal: d.g, level: d.l, public: d.pu, days: d.t.length, weekdays: d.wd || [], duration: d.du || 60, periodization: d.pe, weeks: d.w, deloadEvery: d.de, plyo: !!d.pl, cardio: d.c || {}, mobility: d.m || [], progress: { week: 1, idx: 0 }, engine: 2, sports: d.sp || [], hyx: d.hx || undefined, vlv: d.vl || undefined, swap: d.sw || undefined,
     templates: d.t.map(([name, slots]) => ({ name, slots: slots.filter(s => EX[s[0]]).map(([ex, role, ss, f, slot, locked]) => { const o = { ex, role }; if (slot) o.slot = slot; if (locked) o.locked = true; if (ss) o.ss = true; if (f) o.fixed = { sets: f[0], rMin: f[1], rMax: f[2], rpe: f[3], rest: f[4] }; return o; }) })) };
   prog.plan = buildPlan(prog);
   prog.templates.forEach((t, ti) => t.estMin = Math.round(templateMinutes(prog, ti, profile)));
@@ -5333,7 +5363,7 @@ function expressOK(id, eqs, level) {
 function expressSwap(id, eqs, level, used, careful) {
   if (expressOK(id, eqs, level) && !used.has(id)) return id;
   const ex = EX[id];
-  const pool = [...(ex.alt || []), ...Object.values(EX).filter(x => x.p === ex.p).map(x => x.id)].filter(x => !used.has(x) && expressOK(x, eqs, level));
+  const pool = [...(ex.alt || []), ...Object.values(EX).filter(x => x.p === ex.p).map(x => x.id)].filter(x => !used.has(x) && vAuto(P(), x) && expressOK(x, eqs, level));
   const score = x => (EX[x].uni === ex.uni ? 2 : 0) + (EX[x].t === ex.t ? 2 : 0) + (careful && EX[x].senior ? 1 : 0) + (EX[x].load !== 'poids' && eqs.has('halteres') ? 0.5 : 0);
   pool.sort((a, b) => score(b) - score(a));
   return pool[0] || null;
@@ -5361,6 +5391,7 @@ function buildExpress(ti, opts) {
     if (!id) continue;
     used.add(id); items.push({ ex: id, role: sl.role, from: sl.ex });
   }
+  items.forEach(it => { it.ex = vSub(p, it.ex); });
   const { cfg, desc, rpe } = expressDose(items, { fmtK, d: opts.dur, goal: pr.goal, phase: wk.phase, careful });
   return { ti, name: t.name, goal: pr.goal, fmt: fmtK, dur: opts.dur, cfg, items, desc, rpe };
 }
@@ -5565,8 +5596,8 @@ const POSE = {
 function schemaFor(ex) {
   const id = ex.id, p = ex.p;
   if (['hip_thrust', 'hip_thrust_uni', 'pont_fessier', 'pont_uni', 'pont_swiss'].includes(id)) return 'bridge';
-  if (['pompes_declinees', 'pompes_swiss', 'pompes', 'pompes_inclinees', 'pompes_expl'].includes(id)) return 'pushup';
-  if (['planche_swiss', 'pot_swiss', 'planche', 'planche_lat', 'copenhague'].includes(id)) return 'plank';
+  if (['pompes_genoux', 'pompes_hautes', 'pompes_neg', 'pompes_declinees', 'pompes_swiss', 'pompes', 'pompes_inclinees', 'pompes_expl'].includes(id)) return 'pushup';
+  if (['planche_genoux', 'planche_lat_genoux', 'planche_swiss', 'pot_swiss', 'planche', 'planche_lat', 'copenhague'].includes(id)) return 'plank';
   if (id === 'pogo') return 'calf';
   if (id === 'swing') return 'hinge';
   if (id === 'push_press') return 'press';
@@ -6957,7 +6988,7 @@ function mgScore(e, m, c) {
   return s;
 }
 function mgPick(m, c) {
-  const all = Object.values(EX).filter(e => !e.hidden && !['course_pied', 'atr_tenue'].includes(e.id) && !(c.fmt === 'classique' ? NOSTR : ['plyo', 'power', 'bal']).includes(e.t) && c.ok(e));
+  const all = Object.values(EX).filter(e => !e.hidden && !['course_pied', 'marche_rapide', 'atr_tenue'].includes(e.id) && vAuto(P(), e.id) && !(c.fmt === 'classique' ? NOSTR : ['plyo', 'power', 'bal']).includes(e.t) && c.ok(e));
   const direct = all.filter(e => e.m.includes(m)), l = (direct.length ? direct : all.filter(e => e.s.includes(m))).filter(e => !c.used.has(e.id)); // sans exercice direct : travail en muscle secondaire
   return l.map(e => [mgScore(e, m, c), e]).sort((a, b) => b[0] - a[0]).map(x => x[1])[0] || null;
 }
@@ -7105,8 +7136,8 @@ document.addEventListener('change', e => { if (e.target.dataset.mgss && UI.mg) {
 /* Part du poids du corps soulevée.
    BW_RM : utilisée pour le 1RM. Tractions et dips : tout le corps est suspendu ; pompes 64 %, mains surélevées de 30 cm 55 % (Ebben 2011, Wurm 2010).
    BW_TON : approximations de l’appli, pour le tonnage seulement. */
-const BW_RM = { tractions: 1, tractions_assist: 1, dips: 1, pompes: 0.64, pompes_inclinees: 0.55 };
-const BW_TON = { burpee_barre: 1.5, burpee_box: 1.5, t2b: 0.35, sit_up: 0.3, pompes_declinees: 0.7, pompes_swiss: 0.55, pont_swiss: 0.5, squat_swiss: 0.85, leg_curl_swiss: 0.4, leg_curl_swiss_uni: 0.4, ext_dos_swiss: 0.4, rollout_swiss: 0.4, pike_swiss: 0.5, genoux_swiss: 0.4, crunch_swiss: 0.3, squat_pdc: 0.85, squat_uni_box: 0.85, pistol: 0.85, pont_fessier: 0.5, pont_uni: 0.5, hyperext: 0.5, nordic: 0.6, mollets: 0.95, tibial: 0.1, pike: 0.6, rowing_inverse: 0.6, rowing_table: 0.6, dips_banc: 0.5, ytw: 0.1, abd_couche: 0.15, releves: 0.35, ab_rollout: 0.4 };
+const BW_RM = { tractions: 1, tractions_assist: 1, dips: 1, pompes: 0.64, pompes_inclinees: 0.55, pompes_genoux: 0.49, pompes_hautes: 0.41 };
+const BW_TON = { pompes_neg: 0.64, pompes_mur: 0.2, tractions_neg: 1, dips_banc_genoux: 0.4, fente_appui: 0.7, squat_chaise: 0.85, squat_appui: 0.7, releves_genoux: 0.25, genoux_assis: 0.25, crunch_sol: 0.25, burpee_simple: 0.85, burpee_haut: 0.6, box_montee: 0.85, leg_curl_glisse: 0.4, burpee_barre: 1.5, burpee_box: 1.5, t2b: 0.35, sit_up: 0.3, pompes_declinees: 0.7, pompes_swiss: 0.55, pont_swiss: 0.5, squat_swiss: 0.85, leg_curl_swiss: 0.4, leg_curl_swiss_uni: 0.4, ext_dos_swiss: 0.4, rollout_swiss: 0.4, pike_swiss: 0.5, genoux_swiss: 0.4, crunch_swiss: 0.3, squat_pdc: 0.85, squat_uni_box: 0.85, pistol: 0.85, pont_fessier: 0.5, pont_uni: 0.5, hyperext: 0.5, nordic: 0.6, mollets: 0.95, tibial: 0.1, pike: 0.6, rowing_inverse: 0.6, rowing_table: 0.6, dips_banc: 0.5, ytw: 0.1, abd_couche: 0.15, releves: 0.35, ab_rollout: 0.4 };
 const isBW = ex => !!ex && ex.load === 'poids' && !ex.timed && !ex.contacts && !['plyo', 'power', 'bal'].includes(ex.t);
 const bwCoef = ex => (isBW(ex) && BW_RM[ex.id]) || 0;
 const bwTon = ex => bwCoef(ex) || (isBW(ex) && BW_TON[ex.id]) || 0;
@@ -7448,7 +7479,7 @@ function hyxStation(i, c, p) {
   const b = s.sub.find(x => !x[0] || own.has(x[0])), kg = b[6] ? W.bag : null;
   return { k: s.k, n: b[1], ex: b[2], q: hyxRound(b[3] * f), u: b[4], kg, w: kg ? kg + ' kg' : '', est: b[3] * f * b[5], sub: s.n };
 }
-function hyxSteps(c, p) { const l = []; c.st.forEach(i => { if (c.run) l.push({ k: 'run', n: 'Course', q: c.run, u: 'm', est: c.run * RUN_S }); l.push(hyxStation(i, c, p)); }); return l; }
+function hyxSteps(c, p) { const l = []; c.st.forEach(i => { if (c.run) l.push({ k: 'run', n: vSub(p, 'course_pied') === 'course_pied' ? 'Course' : EX[vSub(p, 'course_pied')].n, q: c.run, u: 'm', est: c.run * RUN_S }); l.push(lvStation(hyxStation(i, c, p), p)); }); return l; }
 const hyxQ = s => `${s.q} ${s.u}${s.w ? ' · ' + s.w : ''}`;
 const hyxMin = l => Math.max(1, Math.round(l.reduce((a, s) => a + s.est, 0) / 60));
 const ALL8 = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -7492,7 +7523,7 @@ function hyxRunTip(pr, w) {
   const iv = w % 2 ? `${3 + Math.round(2 * t) + (lv > 2 ? 1 : 0)} × 1000 m à ton allure de course, 90 s de récup` : `${(lv === 1 ? 5 : 6) + Math.round(3 * t)} × 400 m plus vite que l’allure de course, 75 s de récup`;
   return `Course à pied : 1 fractionné (${iv}) et 1 ou 2 sorties faciles de ${30 + Math.round(25 * t)} min où tu peux parler.`;
 }
-function hyxList(steps) { return steps.map(s => `<div class="exline" ${s.ex ? `data-a="exInfo" data-v="${s.ex}"` : ''}><div><div class="nm">${s.k === 'run' ? '🏃 ' : ''}${esc(s.n)}</div>${s.sub ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(s.sub)} (matériel absent)</div>` : ''}</div><div class="rx">${esc(hyxQ(s))}</div></div>`).join(''); }
+function hyxList(steps) { return steps.map(s => `<div class="exline" ${s.ex ? `data-a="exInfo" data-v="${s.ex}"` : ''}><div><div class="nm">${s.k === 'run' ? '🏃 ' : ''}${esc(s.n)}</div>${s.sub ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(s.sub)} ${s.lvl ? '(ton niveau)' : '(matériel absent)'}</div>` : ''}</div><div class="rx">${esc(hyxQ(s))}</div></div>`).join(''); }
 function hyxWeekCard(p, w, home) {
   const pr = p.program, c = hyxWeek(pr, w, p), l = hyxSteps(c, p), ws = weekStartISO(todayISO()), done = home && (p.cardio || []).some(x => x.type === 'hyrox' && x.d >= ws);
   const dd = pr.hyx.race ? dayDiff(todayISO(), pr.hyx.race) : null;
@@ -7522,7 +7553,7 @@ const HYX_PRE = { full: ['Course complète', 1000, 100, ALL8], half: ['Demi-cour
 function toolHyrox() {
   const p = P(), pr = p.program, h0 = (pr && pr.hyx) || p.hyxCfg || {};
   const c = UI.hyx || (UI.hyx = { cat: h0.cat || (p.info.sex === 'F' ? 'fo' : 'mo'), duo: !!h0.duo, n: 'Demi-course', st: ALL8.slice(), run: 500, pct: 50, pre: 'half' });
-  const l = hyxSteps(c, p), W = HYX_CAT[c.cat], subs = l.some(s => s.sub), b = (k, v, t, on) => `<button class="btn sm ${on ? 'primary' : ''}" data-a="hyxSet" data-k="${k}" data-v="${v}">${t}</button>`;
+  const l = hyxSteps(c, p), W = HYX_CAT[c.cat], subs = l.some(s => s.sub && !s.lvl), b = (k, v, t, on) => `<button class="btn sm ${on ? 'primary' : ''}" data-a="hyxSet" data-k="${k}" data-v="${v}">${t}</button>`;
   const log = (p.cardio || []).filter(x => x.type === 'hyrox' && x.hyx).sort((x, y) => (y.end || 0) - (x.end || 0) || y.d.localeCompare(x.d));
   return `<div class="card"><h2>🏁 HYROX</h2><p class="small muted">8 tours : 1 km de course puis 1 station. Lance une simulation, touche le bouton à la fin de chaque étape, et PAO garde tous tes temps.</p>
       <div class="field"><span>Séance</span><div class="row" style="gap:6px">${pr && pr.hyx && pr.progress.week <= pr.weeks ? b('pre', 'week', 'Celle de ma semaine', c.pre === 'week') : ''}${Object.entries(HYX_PRE).map(([k, x]) => b('pre', k, x[0], c.pre === k)).join('')}</div></div>
@@ -7618,7 +7649,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function ballBar(e, ei) {
   const ex = EX[e.ex]; if (!ex || ex.load !== 'medball') return '';
   const next = e.sets.find(x => !x.done) || e.sets[e.sets.length - 1];
-  return `<div class="row" style="gap:6px;margin:8px 0"><span class="tiny dim">Ballon</span>${ballsFor(ex, P()).map(k => `<button class="btn sm ${next && next.kg === k ? 'primary' : ''}" data-a="ballSet" data-v="${ei}" data-kg="${k}">${fmtN(k)}</button>`).join('')}</div>`;
+  return `<div class="row" style="gap:6px;margin:8px 12px"><span class="tiny dim">Ballon</span>${ballsFor(ex, P()).map(k => `<button class="btn sm ${next && next.kg === k ? 'primary' : ''}" data-a="ballSet" data-v="${ei}" data-kg="${k}">${fmtN(k)}</button>`).join('')}</div>`;
 }
 A.ballSet = el => { DB.draft.exercises[+el.dataset.v].sets.forEach(x => { if (!x.done) x.kg = +el.dataset.kg; }); save(); renderSession(); };
 document.addEventListener('change', e => {
@@ -7652,8 +7683,8 @@ const duoEq = (it, tot) => tot / (it.u === 's' ? 30 : it.u === 'm' ? (it.ex === 
 /* exercices d’une personne, au format séance. done : liste de tours réellement faits */
 function duoExercises(w, done, second, p) {
   return w.items.map((it, i) => {
-    const n = done.filter(r => r.includes(i)).length, me = duoMine(it), ex = EX[it.ex]; if (!n) return null;
-    return { ex: it.ex, role: ['core', 'cond', 'plyo', 'power', 'bal'].includes(ex.t) ? ex.t : 'acc', presc: it.u === 'reps' ? {} : { unit: it.u }, eq: Math.round(duoEq(it, n * me) * 10) / 10, bwkg: isBW(ex) ? bwKg(p) || null : undefined, sets: Array.from({ length: n }, () => ({ type: 'work', kg: duoKg(w, it, second), reps: me, rpe: null, done: true })) };
+    const n = done.filter(r => r.includes(i)).length, me = duoMine(it), id = vSub(p, it.ex), ex = EX[id]; if (!n) return null; it = { ...it, ex: id };
+    return { ex: id, role: ['core', 'cond', 'plyo', 'power', 'bal'].includes(ex.t) ? ex.t : 'acc', presc: it.u === 'reps' ? {} : { unit: it.u }, eq: Math.round(duoEq(it, n * me) * 10) / 10, bwkg: isBW(ex) ? bwKg(p) || null : undefined, sets: Array.from({ length: n }, () => ({ type: 'work', kg: duoKg(w, it, second), reps: me, rpe: null, done: true })) };
   }).filter(Boolean);
 }
 function duoStats(w, done, second, p) {
@@ -7680,7 +7711,7 @@ function toolDuo() {
       ${DB.duo ? '<button class="btn primary block" data-a="duoResume">Reprendre le WOD en cours</button>' : '<button class="btn primary block" data-a="duoGo">Lancer (décompte 10 s)</button>'}</div>
     <div class="card"><h3>Ma part</h3><div class="grid3" style="text-align:center"><div><div class="hero-n" style="font-size:1.5rem">${duoN(st.reps)}</div><div class="tiny dim">reps</div></div><div><div class="hero-n" style="font-size:1.5rem">${duoN(Math.round(st.bar + st.bw))}</div><div class="tiny dim">kg au total</div></div><div><div class="hero-n" style="font-size:1.5rem">${R.length}</div><div class="tiny dim">tours</div></div></div>
       <p class="tiny dim" style="margin-top:8px">Haltères : ${st.bar ? duoN(Math.round(st.bar)) + ' kg' : 'indique ton poids d’haltère'} · poids du corps : ${bwKg(p) ? duoN(Math.round(st.bw)) + ' kg' : 'indique ton poids'}. Burpee compté comme une pompe + un squat. Box jumps, course, ergomètre et tenues ne comptent pas dans le tonnage.</p>
-      <table class="t"><tr><th>Mouvement</th><th>Tours</th><th>Moi</th></tr>${w.items.map((it, i) => { const n = R.filter(r => r.includes(i)).length; return `<tr data-a="exInfo" data-v="${it.ex}"><td>${esc(EX[it.ex].n)}<div class="tiny" style="color:${it.sync ? 'var(--ok)' : 'var(--c4)'}">${it.sync ? 'Synchro' : 'À se partager'} · ${it.q}${duoU(it)} par tour</div></td><td>${n}</td><td><b>${duoN(n * duoMine(it))}${duoU(it)}</b></td></tr>`; }).join('')}</table></div>
+      <table class="t"><tr><th>Mouvement</th><th>Tours</th><th>Moi</th></tr>${w.items.map((it, i) => { const n = R.filter(r => r.includes(i)).length; return `<tr data-a="exInfo" data-v="${vSub(p, it.ex)}"><td>${esc(EX[it.ex].n)}${duoLv(p, it.ex)}<div class="tiny" style="color:${it.sync ? 'var(--ok)' : 'var(--c4)'}">${it.sync ? 'Synchro' : 'À se partager'} · ${it.q}${duoU(it)} par tour</div></td><td>${n}</td><td><b>${duoN(n * duoMine(it))}${duoU(it)}</b></td></tr>`; }).join('')}</table></div>
     <div class="card"><h3>Fatigue des muscles juste après</h3><div style="max-width:360px;margin:10px auto 0">${muscleMap(Object.fromEntries(Object.keys(MUSCLES).map(m => [m, lvlOf(REC_L, after[m])[2]]))).replace(/data-a="mpt"/g, 'data-a="duoMus"')}</div><div class="small" id="cap-duo" style="text-align:center;min-height:22px">Touche un muscle pour le détail</div>
       ${ks.map(m => `<div style="margin:8px 0"><div class="row between small"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${lvlOf(REC_L, after[m])[2]};margin-right:8px"></i>${MUSCLES[m]}</span><span class="dim">≈ ${duoN(st.load[m])} séries</span></div><div class="pline"><i style="width:${Math.round(st.load[m] / mx * 100)}%"></i></div></div>`).join('')}
       <p class="tiny dim">${REC_L.slice(0, 4).map(x => `<span style="color:${x[2]}">●</span> ${x[1]}`).join(' · ')}. Fatigue déjà présente comprise. Estimation : 15 reps comptent comme 1 série de muscu (choix de l’appli) ; la charge et l’allure réelles changent beaucoup le ressenti.</p></div>
@@ -7711,7 +7742,7 @@ function duoDraw() {
   $('#wod').innerHTML = `<div class="wodin ${pre ? 'pre' : 'work'}"><div class="row between"><b>${esc(H.w.n)}</b><span class="row" style="gap:6px"><button class="btn sm ghost" data-a="duoMin">↓ Réduire</button><button class="btn sm ghost" data-a="duoQuit">✕</button></span></div>
     <div class="pline" style="margin:10px 0"><i style="width:${H.i / H.R.length * 100}%"></i></div>
     <div class="row between" style="align-items:flex-end"><div style="text-align:left"><div class="tiny dim">Tour</div><div class="wphase" style="margin:0">${H.i + 1}/${H.R.length}</div></div><div class="hero-n" id="duoTot" style="font-size:2.6rem;font-variant-numeric:tabular-nums"></div></div>
-    <div class="list" style="margin-top:12px;text-align:left">${r.map((i, k) => { const it = H.w.items[i], on = H.tick.includes(k), kg = duoKg(H.w, it); return `<button class="it" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;${on ? 'opacity:.4;text-decoration:line-through' : ''}" data-a="duoTick" data-v="${k}"><span><b>${it.q}${duoU(it)}</b> ${esc(EX[it.ex].n)}${kg ? ` <span class="dim">${fmtN(kg)} kg</span>` : ''}</span><span class="chip ${it.sync ? 'ok' : 'acc'}" style="white-space:nowrap">${it.sync ? 'Synchro' : 'Moi ' + fmtN(duoMine(it)) + duoU(it)}</span></button>`; }).join('')}</div>
+    <div class="list" style="margin-top:12px;text-align:left">${r.map((i, k) => { const it = H.w.items[i], on = H.tick.includes(k), kg = duoKg(H.w, it); return `<button class="it" style="width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;${on ? 'opacity:.4;text-decoration:line-through' : ''}" data-a="duoTick" data-v="${k}"><span><b>${it.q}${duoU(it)}</b> ${esc(EX[it.ex].n)}${duoLv(DB.profiles[H.pid] || P(), it.ex)}${kg ? ` <span class="dim">${fmtN(kg)} kg</span>` : ''}</span><span class="chip ${it.sync ? 'ok' : 'acc'}" style="white-space:nowrap">${it.sync ? 'Synchro' : 'Moi ' + fmtN(duoMine(it)) + duoU(it)}</span></button>`; }).join('')}</div>
     <button class="btn primary block" style="margin-top:14px;padding:20px;font-size:1.15rem" data-a="duoNext" ${pre || H.pausedAt ? 'disabled' : ''}>${lastR ? 'WOD terminé !' : 'Tour terminé'}</button>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-a="duoPause">${H.pausedAt ? '▶ Reprendre' : '⏸ Pause'}</button>${H.i ? '<button class="btn sm" data-a="duoBack">↶ Tour précédent</button>' : ''}</div></div>`;
   H._pre = pre; duoTick();
@@ -7772,6 +7803,116 @@ document.addEventListener('change', e => {
   if (d.dued && UI.duoEd) { const w = UI.duoEd, k = d.dued; if (k === 'n') w.n = v.trim() || 'WOD à deux'; else if (k === 'rounds') w.rounds = clamp(Math.round(num(v)) || 1, 1, 50); else if (k === 'redo') w.redo = [...new Set((v.match(/\d+/g) || []).map(Number))]; else { const it = w.items[+d.i]; it[k] = k === 'u' ? v : num(v) || (k === 'q' ? 1 : null); } }
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && DB && DB.duo && $('#wod').classList.contains('open')) wakeOn(); });
+
+/* PAO v2.9 — niveaux de mouvement (pompes genoux, tractions assistées…) et remplacements permanents, par profil */
+'use strict';
+
+/* l : du plus difficile au plus facile. top : variantes encore plus dures ou spéciales, traitées comme le 1er échelon.
+   deb / fac : niveau choisi par les réglages rapides « Débutant » et « En douceur ». Ordre des pompes : Ebben 2011 ; les autres : choix de l’appli. */
+const LADDERS = [
+  { k: 'pompes', n: 'Pompes', top: ['pompes_declinees', 'pompes_swiss', 'pompes_expl'], l: ['pompes', 'pompes_neg', 'pompes_inclinees', 'pompes_genoux', 'pompes_hautes', 'pompes_mur'], deb: 'pompes_genoux', fac: 'pompes_mur' },
+  { k: 'tractions', n: 'Tractions', top: [], l: ['tractions', 'tractions_neg', 'tractions_assist', 'rowing_inverse', 'tirage_elast', 'suspension'], deb: 'tractions_assist', fac: 'tirage_elast' },
+  { k: 'dips', n: 'Dips', top: [], l: ['dips', 'dips_banc', 'dips_banc_genoux'], deb: 'dips_banc', fac: 'dips_banc_genoux' },
+  { k: 'fentes', n: 'Fentes', top: ['bulgare', 'pistol', 'fente_oh', 'fente_disque', 'fente_sac'], l: ['fente_marchee', 'fente_avant', 'fente_arr', 'split_squat', 'fente_appui'], deb: 'split_squat', fac: 'fente_appui' },
+  { k: 'squat', n: 'Squat', top: [], l: ['squat_goblet', 'squat_pdc', 'squat_chaise', 'squat_appui'], deb: 'squat_goblet', fac: 'squat_chaise' },
+  { k: 'burpees', n: 'Burpees', top: ['burpee_saut', 'burpee_box', 'burpee_barre'], l: ['burpee_simple', 'burpee_haut'], deb: 'burpee_simple', fac: 'burpee_haut', std: 'Burpee complet' },
+  { k: 'sauts', n: 'Sauts', top: ['drop_jump', 'broad_jump', 'cmj', 'squat_jump', 'box_jump_assis'], l: ['box_jump', 'box_bas', 'box_montee'], deb: 'box_bas', fac: 'box_montee' },
+  { k: 'planche', n: 'Planche', top: ['planche_swiss', 'pot_swiss'], l: ['planche', 'planche_genoux', 'planche_haute'], deb: 'planche_genoux', fac: 'planche_haute' },
+  { k: 'planche_lat', n: 'Planche latérale', top: ['copenhague'], l: ['planche_lat', 'planche_lat_genoux'], deb: 'planche_lat_genoux', fac: 'planche_lat_genoux' },
+  { k: 'abdos', n: 'Abdos à la barre', top: [], l: ['t2b', 'releves', 'releves_genoux', 'genoux_assis', 'dead_bug'], deb: 'releves_genoux', fac: 'dead_bug' },
+  { k: 'situp', n: 'Sit-ups', top: [], l: ['sit_up', 'crunch_sol'], deb: 'crunch_sol', fac: 'crunch_sol' },
+  { k: 'ischios', n: 'Ischios au sol', top: [], l: ['nordic', 'leg_curl_swiss', 'leg_curl_glisse'], deb: 'leg_curl_swiss', fac: 'leg_curl_glisse' },
+  { k: 'atr', n: 'Équilibre sur les mains', top: [], l: ['atr_tenue', 'atr_box', 'planche'], deb: 'atr_box', fac: 'planche' },
+  { k: 'course', n: 'Course dans les WOD', top: [], l: ['course_pied', 'marche_rapide'], deb: 'course_pied', fac: 'marche_rapide' },
+];
+LADDERS.forEach(f => { f.top = f.top.filter(id => EX[id]); f.l = f.l.filter(id => EX[id]); });
+const EASY = new Set(['pompes_neg', 'pompes_genoux', 'pompes_hautes', 'pompes_mur', 'tractions_neg', 'suspension', 'dips_banc_genoux', 'fente_appui', 'squat_chaise', 'squat_appui', 'planche_genoux', 'planche_haute', 'planche_lat_genoux', 'releves_genoux', 'genoux_assis', 'crunch_sol', 'burpee_simple', 'burpee_haut', 'box_bas', 'box_montee', 'atr_box', 'leg_curl_glisse', 'marche_rapide']);
+const famOf = id => LADDERS.find(f => f.l.includes(id) || f.top.includes(id)) || null;
+const famRank = (f, id) => f.top.includes(id) ? -1 : f.l.indexOf(id);
+/* réglages du profil, puis ceux reçus avec le programme du coach */
+const lvOf = (p, k) => { const v = p.vlv || {}; return k in v ? v[k] : ((p.program && p.program.vlv) || {})[k] || null; };
+const swOf = p => ({ ...((p.program && p.program.swap) || {}), ...(p.swap || {}) });
+/* exercice réellement proposé à cette personne */
+function vSub(p, id) {
+  const sw = swOf(p)[id]; if (sw && EX[sw]) return sw;
+  const f = famOf(id), lv = f && lvOf(p, f.k); if (!lv || !f.l.includes(lv)) return id;
+  const r = famRank(f, id), t = famRank(f, lv); if (r >= t) return id;
+  const own = equipSet(p), ok = i => eqOK(EX[i], own);
+  return [...f.l.slice(t), ...f.l.slice(Math.max(0, r + 1), t).reverse()].find(ok) || id; // matériel absent : la variante plus facile, sinon la plus proche
+}
+/* propositions automatiques : ni trop dures pour la personne, ni variantes faciles non demandées */
+const vAuto = (p, id) => vSub(p, id) === id && (!EASY.has(id) || (f => !!f && lvOf(p, f.k) === id)(famOf(id)));
+const vsTxt = sl => sl.vs ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(EX[sl.vs].n)} (ton niveau)</div>` : '';
+weekSlots = (base => function (prog, wk, ti, profile) {
+  return base(prog, wk, ti, profile).map(sl => { const id = vSub(profile, sl.ex); return id === sl.ex ? sl : Object.assign(sl, { vs: sl.ex, ex: id }); });
+})(weekSlots);
+A.csStart = (base => el => { base(el); const s = DB.draft, p = P(); if (!s || s._lv) return; s._lv = 1; const { pr, wk } = sessCtx(); s.exercises = s.exercises.map(e => { const id = vSub(p, e.ex); return id === e.ex || e.sets.some(x => x.done) ? e : makeSessionEx(pr, wk, -1, { ex: id, role: e.role, fixed: e.fixed, ss: e.ss }, p, false); }); save(); renderSession(); })(A.csStart);
+function lvStation(s, p) {
+  const id = vSub(p, s.ex); if (id === s.ex) return s;
+  const reps = s.ex === 'burpee_saut'; return { ...s, ex: id, n: EX[id].n, sub: s.n, lvl: true, ...(reps ? { q: hyxRound(s.q / 2, 'reps'), u: 'reps' } : {}) };
+}
+const duoLv = (p, id) => { const v = vSub(p, id); return v === id ? '' : `<div class="tiny" style="color:var(--acc)">Pour moi : ${esc(EX[v].n)}</div>`; };
+
+/* ================= Page des niveaux ================= */
+const lvSummary = p => { const a = LADDERS.filter(f => lvOf(p, f.k)), n = Object.keys(swOf(p)).length; return a.length || n ? [...a.map(f => EX[lvOf(p, f.k)].n), ...(n ? [`${n} remplacement${n > 1 ? 's' : ''} permanent${n > 1 ? 's' : ''}`] : [])].join(' · ') : 'Tous les mouvements en version classique.'; };
+const lvCard = p => `<div class="card"><div class="row between"><h3>🪜 Niveaux et remplacements</h3><button class="btn sm primary" data-a="tool" data-v="niveaux">Régler</button></div><p class="small muted">${esc(lvSummary(p))}</p></div>`;
+function toolLevels() {
+  const p = P(), own = equipSet(p), sw = Object.entries(swOf(p));
+  return `<div class="card"><h2>🪜 Niveaux de ${esc(p.name)}</h2><p class="small muted">Choisis la variante que tu sais faire. PAO l’utilise partout : programme, séances, WOD et HYROX. C’est immédiat, et tu peux revenir en arrière à tout moment.</p>
+      <div class="field"><span>Réglage rapide</span><div class="row" style="gap:6px"><button class="btn sm" data-a="lvAll" data-v="">Tout en classique</button><button class="btn sm" data-a="lvAll" data-v="deb">Débutant</button><button class="btn sm" data-a="lvAll" data-v="fac">En douceur</button></div></div></div>
+    ${LADDERS.map(f => { const lv = lvOf(p, f.k), std = f.std || EX[f.l[0]].n; return `<div class="card"><label class="field" style="margin:0"><span><b>${f.n}</b></span><select data-lv="${f.k}"><option value="">${esc(std)} (classique)</option>${f.l.slice(f.std ? 0 : 1).map(id => `<option value="${id}" ${lv === id ? 'selected' : ''}>${esc(EX[id].n)}${eqOK(EX[id], own) ? '' : ' (matériel absent)'}</option>`).join('')}</select></label></div>`; }).join('')}
+    <div class="card"><h3>Remplacements permanents</h3><p class="small muted">Pour n’importe quel exercice : une douleur, une machine absente, une préférence…</p>
+      ${sw.length ? `<div class="list">${sw.map(([a, b]) => EX[a] && EX[b] ? `<div class="it"><span class="small">${esc(EX[a].n)}<br><b>→ ${esc(EX[b].n)}</b></span><button class="btn sm ghost" data-a="swDel" data-v="${a}" aria-label="Retirer">✕</button></div>` : '').join('')}</div>` : ''}
+      <button class="btn block" style="margin-top:8px" data-a="swNew">+ Remplacer toujours un exercice</button></div>
+    <p class="tiny dim" style="margin:12px 4px">De haut en bas, les variantes vont de la plus dure à la plus facile. Pour les pompes, l’ordre suit la part du poids du corps mesurée (64 % en classique, 49 % sur les genoux). Pour le reste, c’est un choix de l’appli.</p>`;
+}
+function setLv(p, k, id) { (p.vlv = p.vlv || {})[k] = id || null; }
+
+/* ================= Dans la séance : plus facile / plus difficile ================= */
+function lvBar(e, ei) {
+  const f = famOf(e.ex); if (!f) return '';
+  const r = famRank(f, e.ex), own = equipSet(P()), ok = id => eqOK(EX[id], own), dn = f.l.slice(r + 1).find(ok), up = r > 0 ? f.l.slice(0, r).reverse().find(ok) : null;
+  return `<div class="row" style="gap:6px;margin:10px 12px 8px">${dn ? `<button class="btn sm" data-a="lvGo" data-e="${ei}" data-v="${dn}">− Plus facile</button>` : ''}${up ? `<button class="btn sm" data-a="lvGo" data-e="${ei}" data-v="${up}">+ Plus dur</button>` : ''}<button class="btn sm ghost" data-a="lvPick" data-v="${ei}">Variantes</button></div>`;
+}
+/* change la variante en gardant les séries déjà faites : elles restent sous l’ancien exercice */
+function lvApply(ei, id) {
+  const s = DB.draft, p = P(), { pr, wk } = sessCtx(), old = s.exercises[ei], done = old.sets.filter(x => x.done && x.type !== 'warm'), left = old.sets.filter(x => !x.done && x.type === 'work').length;
+  const ne = makeSessionEx(pr, wk, s.ti, { ex: id, role: ['core', 'cond', 'plyo'].includes(EX[id].t) ? EX[id].t : ['core', 'cond', 'plyo'].includes(old.role) ? 'acc' : old.role, fixed: old.fixed, ss: old.ss }, p, s.light);
+  if (done.length) { const w = ne.sets.filter(x => x.type === 'work'); ne.sets = (left ? w.slice(0, left) : w.slice(0, 1)); while (ne.sets.length < left) ne.sets.push({ ...ne.sets[0] }); old.sets = old.sets.filter(x => x.done); old.ss = false; s.exercises.splice(ei + 1, 0, ne); } else s.exercises[ei] = ne;
+  save(); renderSession();
+}
+/* conseil : 2 dernières séances réussies au haut de la fourchette, sans aller au bout */
+function lvReady(p) {
+  for (const f of LADDERS) {
+    const lv = lvOf(p, f.k); if (!lv || (p.lvNo || {})[f.k] >= addDaysISO(todayISO(), -14)) continue;
+    const i = f.l.indexOf(lv), own = equipSet(p), up = f.l.slice(0, i).reverse().find(id => eqOK(EX[id], own)); if (!up && !(i === 0 && f.std)) continue;
+    const h = (p.sessions || []).filter(s => !s.express).map(s => s.exercises.find(e => e.ex === lv && e.sets.some(x => x.done && x.type === 'work'))).filter(Boolean).slice(-2);
+    if (h.length === 2 && h.every(e => { const d = e.sets.filter(x => x.done && x.type === 'work'); return d.length >= 2 && d.every(x => x.reps >= ((e.presc && e.presc.rMax) || 12) && (!x.rpe || x.rpe <= 8)); })) return { f, lv, up: up || null };
+  }
+  return null;
+}
+function lvUpCard(p) { const r = lvReady(p); return r ? `<div class="alert info"><span class="ic">🪜</span><div>Tu maîtrises « ${esc(EX[r.lv].n)} » : objectif atteint sur tes 2 dernières séances. Tu veux essayer « ${esc(r.up ? EX[r.up].n : r.f.std)} » ?<div class="row" style="margin-top:8px"><button class="btn sm primary" data-a="lvUp" data-k="${r.f.k}" data-v="${r.up && r.f.l.indexOf(r.up) > 0 ? r.up : r.up && r.f.std ? r.up : ''}">Oui, je monte</button><button class="btn sm" data-a="lvNo" data-k="${r.f.k}">Pas encore</button></div></div></div>` : ''; }
+/* fiche d’un exercice : échelle des variantes et remplacement permanent */
+function lvInfo(id) {
+  const f = famOf(id), p = P();
+  return `${f ? `<h3 style="margin-top:14px">Variantes, de la plus dure à la plus facile</h3><div class="list">${f.l.map(x => `<div class="it"><span class="small">${x === id ? `<b>${esc(EX[x].n)}</b>` : esc(EX[x].n)}</span><button class="btn sm ${lvOf(p, f.k) === x ? 'primary' : ''}" data-a="lvSet" data-k="${f.k}" data-v="${x}">${lvOf(p, f.k) === x ? 'Mon niveau ✓' : 'Mon niveau'}</button></div>`).join('')}</div>` : ''}<button class="btn block" style="margin-top:10px" data-a="swFrom" data-v="${id}">Toujours remplacer par un autre exercice</button>`;
+}
+const lvRe = () => { const y = scrollY; render(); scrollTo(0, y); };
+function swSave(a, b) { const p = P(); if (a === b) { toast('Choisis un autre exercice'); return; } p.swap = p.swap || {}; Object.keys(p.swap).forEach(k => { if (p.swap[k] === a && k === b) delete p.swap[k]; }); p.swap[a] = b; save(); closeModal(); lvRe(); toast(`${EX[a].n} → ${EX[b].n}, partout`); }
+Object.assign(A, {
+  lvAll: el => { const p = P(), v = el.dataset.v; LADDERS.forEach(f => setLv(p, f.k, v && (f[v] !== f.l[0] || f.std) ? f[v] : null)); save(); lvRe(); toast('Niveaux mis à jour'); },
+  lvSet: el => { const p = P(), f = LADDERS.find(x => x.k === el.dataset.k), v = el.dataset.v; setLv(p, f.k, v === f.l[0] && !f.std ? null : v); save(); closeModal(); lvRe(); toast('Mon niveau : ' + EX[v].n); },
+  lvUp: el => { setLv(P(), el.dataset.k, el.dataset.v || null); save(); lvRe(); toast('Niveau supérieur, bravo !'); },
+  lvNo: el => { const p = P(); (p.lvNo = p.lvNo || {})[el.dataset.k] = todayISO(); save(); lvRe(); },
+  lvGo: el => { const v = el.dataset.v, f = famOf(v); lvApply(+el.dataset.e, v); UI.lvLast = { k: f.k, v }; lvAsk(f, v); },
+  lvPick: el => { const ei = +el.dataset.v, e = DB.draft.exercises[ei], f = famOf(e.ex), own = equipSet(P()); openModal(`<h2>${esc(f.n)} : variantes</h2><p class="small muted">De la plus dure à la plus facile.</p><div class="list">${[...f.top, ...f.l].map(id => `<div class="it" ${id === e.ex ? '' : `data-a="lvGo" data-e="${ei}" data-v="${id}" style="cursor:pointer"`}><div><b>${esc(EX[id].n)}</b>${eqOK(EX[id], own) ? '' : '<div class="tiny dim">matériel absent</div>'}</div>${id === e.ex ? '<span class="chip ok">Actuel</span>' : '<span class="btn sm">Choisir</span>'}</div>`).join('')}</div><button class="btn block" style="margin-top:10px" data-a="closeModal">Fermer</button>`); },
+  lvKeep: () => { const { k, v } = UI.lvLast, f = LADDERS.find(x => x.k === k); setLv(P(), k, f.top.includes(v) || (v === f.l[0] && !f.std) ? null : v); save(); closeModal(); toast('Gardé pour les prochaines séances'); },
+  swNew: () => exPicker('Quel exercice remplacer ?', a => A.swFrom({ dataset: { v: a } }), null, () => closeModal()),
+  swFrom: el => { const a = el.dataset.v; exPicker(`Remplacer « ${EX[a].n} » par…`, b => swSave(a, b), null, () => closeModal()); },
+  swDel: el => { const p = P(), k = el.dataset.v; if (p.swap) delete p.swap[k]; if (p.program && p.program.swap) delete p.program.swap[k]; save(); lvRe(); },
+});
+function lvAsk(f, v) { openModal(`<h2>${esc(EX[v].n)}</h2><p class="small muted">C’est changé pour aujourd’hui. Tu veux garder ce niveau pour les prochaines séances ?</p><button class="btn primary block" data-a="lvKeep">Oui, à partir de maintenant</button><button class="btn block" style="margin-top:8px" data-a="closeModal">Non, juste aujourd’hui</button>`); }
+document.addEventListener('change', e => { const k = e.target.dataset.lv; if (!k) return; setLv(P(), k, e.target.value); save(); toast('Niveau enregistré'); });
 
 </script>
 </body>
