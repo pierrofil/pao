@@ -326,6 +326,7 @@ nav.tabs button{font-size:.76rem}.logo small{display:none}.btn.sm{min-height:38p
 .exline{align-items:center}.figt.sm{width:52px;height:46px}.figb{background:none;border:0;padding:0;margin-right:10px;cursor:pointer;flex:none}.figs{display:block;width:104px;height:92px;background:var(--s2);border-radius:12px}
 @media(max-width:350px){.figs{width:76px;height:68px}.exline .figt{width:50px;height:44px}}
 :root[data-theme=light]{--fg-body:#6f7c8a;--fg-far:#a3adb8;--fg-mat:#c3cbd3;--fg-steel:#8d98a4;--fg-eq:#1f6fc4;--fg-mus:#ff7a3d;--fg-mus2:#e3b799}
+.trosec{margin-top:16px}.trosec h3{margin:0}.trosec .tros{margin:8px 0 6px}
 
 </style>
 </head>
@@ -4299,7 +4300,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.2</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.3</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -8667,13 +8668,20 @@ document.addEventListener('visibilitychange', figWake);
 
 /* ================= Objets : poids sourcés (kg) ================= */
 const OBJ = [
+  ['velo', '🚲', 'vélo de course', 'vélos de course', 6.8, 'Poids minimal d’un vélo de course en compétition : 6,8 kg (UCI, article 1.3.019)', 'un', 'Un vélo de course'],
+  ['kangourou', '🦘', 'kangourou', 'kangourous', 85, 'Kangourou roux mâle, jusqu’à 85 kg (Parks Australia)', 'un', 'Un kangourou'],
   ['gorille', '🦍', 'gorille', 'gorilles', 169, 'Gorille de 169 kg, BBC Wildlife (discoverwildlife.com)', 'un', 'Un gorille'],
+  ['lion', '🦁', 'lion', 'lions', 200, 'Lion mâle, 170 à 230 kg : 200 kg retenus (PBS Nature)', 'un', 'Un lion'],
   ['piano', '🎹', 'piano de concert', 'pianos de concert', 480, 'Piano à queue Steinway modèle D, 480 kg (steinway.co.uk)', 'un', 'Un piano de concert'],
+  ['vache', '🐄', 'vache montbéliarde', 'vaches montbéliardes', 650, 'Vache montbéliarde, 600 à 700 kg : 650 kg retenus (Wikipédia)', 'une', 'Une vache montbéliarde'],
+  ['f1', '🏎️', 'Formule 1', 'Formule 1', 768, 'Formule 1 de 2026, poids minimal 768 kg, sans carburant (Mercedes F1)', 'une', 'Une Formule 1'],
   ['clio', '🚗', 'Renault Clio', 'Renault Clio', 1202, 'Clio TCe 115, poids à vide 1 202 kg (renault.fr)', 'une', 'Une voiture'],
   ['girafe', '🦒', 'girafe', 'girafes', 1900, 'Girafe mâle, jusqu’à 1 900 kg, BBC Wildlife', 'une', 'Une girafe'],
   ['elephant', '🐘', 'éléphant', 'éléphants', 5000, 'Éléphant d’Afrique, 2,5 à 7 t : 5 t retenues (Natural History Museum, Londres)', 'un', 'Un éléphant'],
+  ['orque', '🐳', 'orque', 'orques', 6000, 'Orque mâle, environ 6 t (U.S. Fish and Wildlife Service)', 'une', 'Une orque'],
   ['trex', '🦖', 'T. rex', 'T. rex', 7000, 'Tyrannosaure adulte, environ 7 t (Royal Ontario Museum)', 'un', 'Un T. rex'],
   ['bus', '🚌', 'bus', 'bus', 12190, 'Mercedes Citaro 12 m à vide, 12 190 kg (Transports publics fribourgeois)', 'un', 'Un bus'],
+  ['bigben', '🔔', 'cloche Big Ben', 'cloches Big Ben', 13700, 'Big Ben, la grande cloche de Londres, 13,7 t (Parlement britannique)', 'une', 'La cloche Big Ben'],
   ['camion', '🚛', 'camion plein', 'camions pleins', 44000, 'Poids maximal autorisé en France : 44 t (Code de la route, R312-4)', 'un', 'Un camion plein'],
   ['a320', '✈️', 'Airbus A320', 'Airbus A320', 79000, 'A320neo, masse maximale au décollage 79 t (Airbus)', 'un', 'Un avion de ligne'],
   ['baleine', '🐋', 'baleine bleue', 'baleines bleues', 100000, 'Adulte, le plus souvent 72 à 135 t : 100 t retenues (Natural History Museum)', 'une', 'Une baleine bleue'],
@@ -8682,10 +8690,13 @@ const OBJ = [
   ['iss', '🛰️', 'Station spatiale', 'Stations spatiales', 419725, 'Station spatiale internationale, 419 725 kg (NASA)', 'une', 'La Station spatiale'],
   ['ariane', '🚀', 'fusée Ariane 6', 'fusées Ariane 6', 540000, 'Ariane 62 au décollage, 540 t (CNES)', 'une', 'Une fusée Ariane 6'],
   ['a380', '🛫', 'Airbus A380', 'Airbus A380', 575000, 'A380, masse maximale au décollage 575 t (Airbus)', 'un', 'Un Airbus A380'],
+  ['bassin25', '🏊', 'bassin de 25 m rempli', 'bassins de 25 m remplis', 675000, 'Calcul : 25 × 15 m (6 lignes de 2,5 m) × 1,8 m de profondeur (préférée selon le CIBSE) = 675 m³ d’eau, soit 675 t', 'un', 'Un bassin de 25 m'],
+  ['bassin50', '🌊', 'bassin olympique rempli', 'bassins olympiques remplis', 2500000, 'Calcul : 50 × 25 × 2 m = 2 500 m³ d’eau, soit 2 500 t', 'un', 'Un bassin olympique'],
   ['eiffel', '🗼', 'tour Eiffel', 'tours Eiffel', 7300000, 'Charpente métallique, 7 300 t (toureiffel.paris)', 'une', 'La tour Eiffel'],
+  ['titanic', '🚢', 'Titanic', 'Titanic', 53150000, 'Titanic en charge, 52 310 tonnes anglaises, soit environ 53 150 t (markchirnside.co.uk)', 'le', 'Le Titanic'],
 ].map(([id, e, n1, n2, kg, src, un, titre]) => ({ id, e, n1, n2, kg, src, un, titre }));
-const objUn = o => `${['liberte', 'iss', 'eiffel'].includes(o.id) ? 'la' : o.un} ${o.n1}`;
-const tonTxt = kg => kg >= 10000 ? (Math.round(kg / 100) / 10).toLocaleString('fr-FR') + ' t' : kgTxt(kg);
+const objUn = o => `${['liberte', 'iss', 'eiffel', 'bigben'].includes(o.id) ? 'la' : o.un} ${o.n1}`;
+const tonTxt = kg => kg < 10 ? kg.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + '\u00a0kg' : kg >= 10000 ? (Math.round(kg / 100) / 10).toLocaleString('fr-FR') + ' t' : kgTxt(kg);
 const nTxt = n => (n >= 20 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString('fr-FR');
 /* séance : objet comparable, différent d’une séance à l’autre ; total : le plus gros déjà atteint */
 function objFor(kg, seed) {
@@ -8735,25 +8746,82 @@ function funCard(p, s) { // carte complète : séance et total
 }
 
 /* ================= Trophées ================= */
-const T_SESS = [[1, '🌱', 'Première séance'], [10, '💪', '10 séances'], [25, '⚡', '25 séances'], [50, '🔥', '50 séances'], [100, '💯', '100 séances'], [200, '👑', '200 séances']];
-const T_WEEK = [[2, '📅', '2 semaines de suite'], [4, '🗓️', '4 semaines de suite'], [8, '⛓️', '8 semaines de suite'], [12, '🏔️', '12 semaines de suite'], [26, '🧭', '6 mois de suite'], [52, '🌍', 'Un an de suite']];
+/* Tous les trophées cumulent ou valorisent la régularité, la variété et la récupération : aucun ne pousse à s’entraîner tous les jours ou à charger trop vite. */
 function bestStreak(p) { // semaines avec au moins une séance ou activité ; les vacances ne cassent pas la série
   const has = new Set([...(p.sessions || []), ...(p.cardio || [])].map(x => weekStartISO(x.d))); if (!has.size) return 0;
   const off = w => (p.vacs || []).some(v => v && v.from && v.to && v.from <= addDaysISO(w, 6) && v.to >= w);
   let w = [...has].sort()[0], n = 0, best = 0, end = weekStartISO(todayISO()), g = 0;
   while (w <= end && g++ < 1500) { if (has.has(w)) { n++; best = Math.max(best, n); } else if (!off(w)) n = 0; w = addDaysISO(w, 7); } return best;
 }
-function trophyList(p) {
-  const T = totals(p), n = (p.sessions || []).length, b = bestStreak(p);
-  return { obj: OBJ.map(o => ({ k: o.id, e: o.e, t: o.titre, s: tonTxt(o.kg), on: T.t >= o.kg, d: T.at[o.id], src: o.src })), sess: T_SESS.map(([v, e, t]) => ({ k: 's' + v, e, t, on: n >= v })), week: T_WEEK.map(([v, e, t]) => ({ k: 'w' + v, e, t, on: b >= v })) };
+let TST_C = {};
+function troStats(p) {
+  const S = [...(p.sessions || [])].sort((a, b) => sessKey(a).localeCompare(sessKey(b))), C = p.cardio || [], key = [p.id, S.length, C.length, (p.wellness || []).length, TOT_C.rev || 0].join('|');
+  if (TST_C.key === key) return TST_C.v;
+  const r = { reps: 0, h: 0, ex: 0, rec: 0, gain: 0, run: 0, bike: 0, swim: 0, up: 0, mob: 0, chk: (p.wellness || []).length, light: 0, prog: 0, full: 0, mix: 0, tri: 0, sup: {} };
+  const ids = new Set(), wk = {}, W = d => { const k = weekStartISO(d); return wk[k] = wk[k] || { m: new Set(), t: new Set() }; };
+  S.forEach((s, i) => {
+    r.reps += sessStats(s, p).reps || 0; r.h += (num(s.min) || 0) / 60; if (s.light) r.light++;
+    const w = W(s.d); w.t.add('muscu'); s.exercises.forEach(e => { const ex = EX[e.ex]; if (!ex || !e.sets.some(x => x.done && x.type !== 'warm')) return; ids.add(e.ex); ex.m.forEach(m => w.m.add(m)); });
+    const t = s.start ? new Date(s.start) : null, md = s.d.slice(5), H = t && localISOof(t) === s.d ? t.getHours() : null;
+    if (H != null && H >= 4 && H < 7) r.sup.tot = 1; if (H != null && H >= 21) r.sup.nuit = 1; if (['12-24', '12-25', '12-26'].includes(md)) r.sup.noel = 1; if (md === '01-01') r.sup.an = 1; if (new Date(s.d + 'T12:00').getDay() === 0) r.sup.dim = 1;
+    if (s.duo) r.sup.duo = 1; if (i && (Date.parse(s.d) - Date.parse(S[i - 1].d)) / 864e5 >= 21) r.sup.retour = 1; if (S[0] && (Date.parse(s.d) - Date.parse(S[0].d)) / 864e5 >= 365) r.sup.unan = 1;
+  });
+  C.forEach(c => { r.h += (num(c.min) || 0) / 60; r.up += num(c.dplus) || 0; const d = num(c.dist) || 0; W(c.d).t.add(c.type); if (c.type === 'course' || c.type === 'hyrox') r.run += d; if (c.type === 'velo') r.bike += d; if (c.type === 'natation') r.swim += d; if (c.type === 'mobilite') r.mob++; if (c.type === 'hyrox') r.sup.hyrox = 1; });
+  r.ex = ids.size;
+  Object.values(p.e1rm || {}).forEach(l => { let top = 0; (l || []).forEach(h => { if (!(h && h.v > 0)) return; if (top && h.v > top + .05 && h.src === 'seance') r.rec++; top = Math.max(top, h.v); }); if (l && l.length > 1 && l[0].v > 0) r.gain = Math.max(r.gain, (top / l[0].v - 1) * 100); });
+  Object.values(wk).forEach(w => { if (Object.keys(MUSCLES).every(m => w.m.has(m))) r.full++; const e = ['course', 'velo', 'natation'].filter(x => w.t.has(x)); if (e.length === 3) r.tri++; if (w.t.has('muscu') && e.length && w.t.has('mobilite')) r.mix++; });
+  const done = x => x && x.progress && x.progress.week > x.weeks; r.prog = (p.archives || []).filter(done).length + (done(p.program) ? 1 : 0);
+  TST_C = { key, v: r }; return r;
 }
-const trophyOn = p => { const L = trophyList(p); return [...L.obj, ...L.sess, ...L.week].filter(x => x.on); };
-function trophiesModal() {
-  const p = P(), L = trophyList(p), T = totals(p), all = [...L.obj, ...L.sess, ...L.week], cell = x => `<div class="tro ${x.on ? 'on' : ''}"><span>${x.on ? x.e : '🔒'}</span><b>${esc(x.t)}</b><small>${x.on && x.d ? fdate(x.d) : x.s || (x.on ? 'gagné' : 'à venir')}</small></div>`;
-  openModal(`<h2>Mes trophées</h2><p class="small muted">${all.filter(x => x.on).length} sur ${all.length} · ${tonTxt(T.t)} soulevés au total</p>
-    <h3>Soulevé au total</h3><div class="tros">${L.obj.map(cell).join('')}</div><h3>Séances</h3><div class="tros">${L.sess.map(cell).join('')}</div><h3>Régularité</h3><p class="tiny dim">Au moins une séance ou une activité par semaine. Les vacances ne cassent pas la série.</p><div class="tros">${L.week.map(cell).join('')}</div>
-    <details class="data" style="margin-top:12px"><summary>D’où viennent les poids ?</summary><ul class="small muted" style="padding-left:18px">${OBJ.map(o => `<li>${esc(o.src)}</li>`).join('')}</ul></details>
-    <p class="tiny dim">Tonnage = charge × répétitions, hors échauffement. Il compare des volumes de travail : ce n’est pas une note, une séance lourde et courte peut afficher moins de tonnes et être excellente.</p><button class="btn block" data-a="closeModal">Fermer</button>`);
+const localISOof = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/* [clé, titre, note, valeur, unité affichée, paliers [but, dessin, titre]] */
+const TRO = [
+  ['sess', 'Séances', '', (p, r) => (p.sessions || []).length, v => `${v} séance${v > 1 ? 's' : ''}`, [[1, '🌱', 'Première séance'], [10, '💪', '10 séances'], [25, '⚡', '25 séances'], [50, '🔥', '50 séances'], [100, '💯', '100 séances'], [200, '👑', '200 séances'], [365, '🌟', '365 séances']]],
+  ['week', 'Régularité', 'Au moins une séance ou une activité par semaine. Les vacances ne cassent pas la série.', p => bestStreak(p), v => `${v} sem.`, [[2, '📅', '2 semaines de suite'], [4, '🗓️', '4 semaines de suite'], [8, '⛓️', '8 semaines de suite'], [12, '🏔️', '12 semaines de suite'], [26, '🧭', '6 mois de suite'], [52, '🌍', 'Un an de suite']]],
+  ['rec', 'Records battus', 'Chaque fois que ton 1RM estimé monte en séance, tous exercices confondus.', (p, r) => r.rec, v => `${v} record${v > 1 ? 's' : ''}`, [[1, '🥉', 'Premier record'], [5, '🥈', '5 records'], [10, '🥇', '10 records'], [25, '🏅', '25 records'], [50, '🎖️', '50 records'], [100, '🏆', '100 records']]],
+  ['gain', 'Progrès sur un exercice', 'Ton meilleur 1RM comparé à ta première mesure, sur l’exercice où tu as le plus avancé.', (p, r) => Math.floor(r.gain), v => `+${v} %`, [[5, '📈', '+5 %'], [10, '🚦', '+10 %'], [20, '🧗', '+20 %'], [35, '🦾', '+35 %'], [50, '☄️', '+50 %']]],
+  ['reps', 'Répétitions', '', (p, r) => r.reps, v => `${v.toLocaleString('fr-FR')} reps`, [[500, '🔁', '500 reps'], [1000, '🧱', '1 000 reps'], [5000, '🏗️', '5 000 reps'], [10000, '🌋', '10 000 reps'], [25000, '🪐', '25 000 reps']]],
+  ['h', 'Temps d’entraînement', 'Muscu et endurance ensemble.', (p, r) => Math.floor(r.h), v => `${v} h`, [[5, '⏱️', '5 heures'], [24, '🌞', 'Un jour entier'], [50, '⌛', '50 heures'], [100, '🕰️', '100 heures'], [168, '📆', 'Une semaine entière']]],
+  ['ex', 'Curiosité', 'Nombre d’exercices différents essayés.', (p, r) => r.ex, v => `${v} exercice${v > 1 ? 's' : ''}`, [[10, '🧩', '10 exercices'], [25, '🎨', '25 exercices'], [50, '🧪', '50 exercices'], [100, '📚', '100 exercices']]],
+  ['bal', 'Équilibre', '', (p, r) => r.full, v => `${v} semaine${v > 1 ? 's' : ''}`, [[1, '🧍', 'Tous les muscles en une semaine'], [5, '⚖️', 'Corps complet, 5 semaines']]],
+  ['mix', 'Touche-à-tout', 'Muscu, endurance et mobilité dans la même semaine.', (p, r) => r.mix, v => `${v} semaine${v > 1 ? 's' : ''}`, [[1, '🎯', 'Une semaine complète'], [4, '🎪', '4 semaines complètes']]],
+  ['care', 'Mobilité', '', (p, r) => r.mob, v => `${v} fois`, [[1, '🧘', 'Première mobilité'], [10, '🌿', '10 mobilités'], [30, '🎋', '30 mobilités']]],
+  ['chk', 'À l’écoute de ton corps', 'Check-ins remplis : sommeil, stress, fatigue, douleurs.', (p, r) => r.chk, v => `${v} check-in${v > 1 ? 's' : ''}`, [[7, '👂', '7 check-ins'], [30, '💚', '30 check-ins'], [100, '🧠', '100 check-ins']]],
+  ['light', 'Savoir lever le pied', 'Séances allégées quand la fatigue est là : ça compte aussi.', (p, r) => r.light, v => `${v} séance${v > 1 ? 's' : ''}`, [[1, '🪶', 'Première séance allégée'], [5, '🍃', '5 séances allégées']]],
+  ['prog', 'Programmes terminés', '', (p, r) => r.prog, v => `${v} programme${v > 1 ? 's' : ''}`, [[1, '🏁', 'Premier programme fini'], [3, '🎓', '3 programmes finis']]],
+  ['run', 'Course à pied', 'Distances cumulées.', (p, r) => r.run, v => `${kmT(v)} km`, [[10, '👟', '10 km'], [42.195, '🏃', 'Un marathon'], [100, '🛣️', '100 km'], [500, '🗾', '500 km'], [1000, '🧭', '1 000 km']]],
+  ['bike', 'Vélo', 'Distances cumulées. Tour de France 2026 : 3 333 km.', (p, r) => r.bike, v => `${kmT(v)} km`, [[50, '🚴', '50 km'], [250, '🌄', '250 km'], [1000, '🗺️', '1 000 km'], [3333, '💛', 'Le Tour de France']]],
+  ['swim', 'Natation', 'Distances cumulées. Traversée de la Manche en ligne droite : environ 33 km.', (p, r) => r.swim, v => `${kmT(v)} km`, [[1, '🏊', '1 km'], [5, '🐟', '5 km'], [10, '🐬', '10 km'], [33, '🌊', 'La Manche']]],
+  ['up', 'Dénivelé', 'D+ cumulé. Tour Eiffel 330 m, mont Blanc 4 807 m, Everest 8 849 m.', (p, r) => r.up, v => `${Math.round(v).toLocaleString('fr-FR')} m`, [[330, '🗼', 'La tour Eiffel'], [4807, '🏔️', 'Le mont Blanc'], [8849, '🗻', 'L’Everest']]],
+  ['tri', 'Semaine triathlon', 'Natation, vélo et course dans la même semaine.', (p, r) => r.tri, v => `${v} semaine${v > 1 ? 's' : ''}`, [[1, '🥇', 'Première semaine'], [5, '🔱', '5 semaines'], [12, '🦈', '12 semaines']]],
+];
+const kmT = v => (Math.round(v * 10) / 10).toLocaleString('fr-FR');
+const SUPR = [['noel', '🎄', 'Séance de Noël'], ['an', '🎆', 'Séance du 1er janvier'], ['dim', '☀️', 'Séance du dimanche'], ['tot', '🌅', 'Lève-tôt : avant 7 h'], ['nuit', '🦉', 'Oiseau de nuit : après 21 h'], ['duo', '🤝', 'WOD à deux'], ['hyrox', '🛷', 'Simulation HYROX'], ['retour', '🔙', 'Le grand retour, après une pause'], ['unan', '🥳', 'Un an avec PAO']];
+function trophyList(p) {
+  const T = totals(p), r = troStats(p);
+  const L = [{ k: 'obj', t: 'Soulevé au total', note: '', v: T.t, f: tonTxt, l: OBJ.map(o => ({ k: o.id, e: o.e, t: o.titre, g: o.kg, on: T.t >= o.kg, d: T.at[o.id] })) }];
+  TRO.forEach(([k, t, note, val, f, st]) => { const v = val(p, r); L.push({ k, t, note, v, f, l: st.map(([g, e, tt]) => ({ k: k + g, e, t: tt, g, on: v >= g })) }); });
+  L.push({ k: 'sup', t: 'Surprises', note: 'Elles se découvrent en s’entraînant.', sup: 1, l: SUPR.map(([k, e, t]) => ({ k: 'z' + k, e, t, on: !!r.sup[k] })) });
+  return L;
+}
+const trophyOn = p => trophyList(p).flatMap(f => f.l.filter(x => x.on).map(x => ({ ...x, fam: f.t })));
+const trophyNear = p => trophyList(p).filter(f => !f.sup && f.v > 0).map(f => { const x = f.l.find(y => !y.on); return x ? { x, f, r: f.v / x.g } : null; }).filter(Boolean).sort((a, b) => b.r - a.r).slice(0, 3);
+function trophiesModal(keep) {
+  const p = P(), L = trophyList(p), all = L.flatMap(f => f.l), near = trophyNear(p), sh = $('#modal .sheet'), y = keep && sh ? sh.scrollTop : 0;
+  const cell = (x, f) => `<div class="tro ${x.on ? 'on' : ''}"><span>${x.on ? x.e : f.sup ? '❔' : '🔒'}</span><b>${f.sup && !x.on ? 'Surprise' : esc(x.t)}</b><small>${x.on ? (x.d ? fdate(x.d) : 'gagné') : f.sup ? 'à découvrir' : f.k === 'obj' ? tonTxt(x.g) : 'à venir'}</small></div>`;
+  const sec = f => { const on = f.l.filter(x => x.on), off = f.l.filter(x => !x.on), full = (UI.troAll || {})[f.k], sh = full || f.sup ? off : off.slice(0, Math.max(1, (3 - on.length % 3) % 3 || (on.length ? 0 : 3))), hid = off.length - sh.length;
+    return `<div class="trosec"><div class="row between"><h3>${f.t}</h3><span class="small muted">${on.length}/${f.l.length}${!f.sup && f.v ? ` · ${f.f(f.v)}` : ''}</span></div>${f.note ? `<p class="tiny dim" style="margin:2px 0 0">${f.note}</p>` : ''}<div class="tros">${[...on, ...sh].map(x => cell(x, f)).join('')}</div>${hid > 0 ? `<button class="btn sm ghost" data-a="troAll" data-v="${f.k}">Voir les ${hid} suivant${hid > 1 ? 's' : ''}</button>` : ''}</div>`; };
+  const act = f => f.k === 'obj' || f.k === 'sess' || f.k === 'week' || f.sup || f.v > 0, A1 = L.filter(act), A2 = L.filter(f => !act(f));
+  openModal(`<h2>Mes trophées</h2><p class="small muted">${all.filter(x => x.on).length} sur ${all.length}</p>
+    ${near.length ? `<div class="card" style="margin-top:4px"><h3>Presque !</h3>${near.map(({ x, f, r }) => `<div class="nxt"><span>${x.e}</span><div style="flex:1"><div class="small"><b>${esc(x.t)}</b> <span class="muted">· ${f.t}</span></div><div class="pbar"><i style="width:${Math.max(3, Math.floor(r * 100))}%"></i></div><div class="tiny dim">${f.f(f.v)} sur ${f.f(x.g)}</div></div></div>`).join('')}</div>` : ''}
+    ${A1.map(sec).join('')}${A2.length ? `<details class="data" ${UI.troOff ? 'open' : ''} data-trooff="1"><summary>Pas encore commencés (${A2.length})</summary>${A2.map(sec).join('')}</details>` : ''}
+    <details class="data" style="margin-top:12px"><summary>D’où viennent les chiffres ?</summary><ul class="small muted" style="padding-left:18px">${OBJ.map(o => `<li>${esc(o.src)}</li>`).join('')}<li>Tour de France 2026, 3 333 km (france.fr)</li><li>Douvres – cap Gris-Nez, environ 33 km en ligne droite (Guinness World Records)</li><li>Mont Blanc, 4 807 m, mesure de septembre 2026 (géomètres-experts de Haute-Savoie)</li><li>Everest, 8 849 m, mesure de 2020 (Chine et Népal)</li><li>Tour Eiffel, 330 m (toureiffel.paris)</li></ul></details>
+    <p class="tiny dim">Tonnage = charge × répétitions, hors échauffement. Il compare des volumes de travail : ce n’est pas une note, une séance lourde et courte peut afficher moins de tonnes et être excellente. Les jours de repos ne font perdre aucun trophée.</p><button class="btn block" data-a="closeModal">Fermer</button>`);
+  if (y) $('#modal .sheet').scrollTop = y;
+}
+/* activités, check-in, WOD… : prévenir quand un trophée tombe hors séance de muscu */
+function trophyWatch(names) {
+  names.forEach(n => { if (!A[n]) return; A[n] = (base => function (el) { const p = P(), had = new Set(trophyOn(p).map(x => x.k)), r = base.call(A, el); const neu = P().id === p.id ? trophyOn(p).filter(x => !had.has(x.k)) : []; if (neu.length) { setTimeout(() => toast(`🏆 Trophée ${neu[neu.length - 1].fam} : ${neu[neu.length - 1].t} ${neu[neu.length - 1].e}${neu.length > 1 ? ` et ${neu.length - 1} autre${neu.length > 2 ? 's' : ''}` : ''}`), 1600); confetti(); } return r; })(A[n]); });
 }
 
 /* ================= Image à partager ================= */
@@ -8778,10 +8846,15 @@ function funShare(id) {
 }
 
 /* ================= Où ça apparaît ================= */
+/* 4 trophées affichés au plus : un seul par famille, le plus haut */
+function newTro(neu) {
+  if (!neu.length) return ''; const best = [...new Map(neu.map(x => [x.fam, x])).values()], l = best.slice(0, 4), rest = neu.length - l.length;
+  return `<div class="newtro ${l.length > 1 ? 'two' : ''}">${l.map(x => `<div><span>${x.e}</span><b>${l.length > 1 ? 'Trophée !' : 'Trophée débloqué'}</b><small>${esc(x.t)}</small></div>`).join('')}</div>${rest > 0 ? `<button class="btn sm ghost block" data-a="trophies">et ${rest} autre${rest > 1 ? 's' : ''} trophée${rest > 1 ? 's' : ''}</button>` : ''}`;
+}
 finSave = (base => function () {
   const p = P(), n0 = p.sessions.length, had = new Set(trophyOn(p).map(x => x.k)); base(); const sh = $('#modal .sheet'), s = p.sessions.find(x => x.id === (UI.lastSaved || '')) || [...p.sessions].sort((a, b) => (b.end || 0) - (a.end || 0))[0]; if (!sh || p.sessions.length === n0 || !s) return;
   const neu = trophyOn(p).filter(x => !had.has(x.k)), h = sh.querySelector('h2'), rec = /class="chip acc">record</.test(sh.innerHTML);
-  if (h) h.insertAdjacentHTML('afterend', `${funCard(p, s)}${neu.length ? `<div class="newtro ${neu.length > 1 ? 'two' : ''}">${neu.map(x => `<div><span>${x.e}</span><b>${neu.length > 1 ? 'Trophée !' : 'Trophée débloqué'}</b><small>${esc(x.t)}</small></div>`).join('')}</div>` : ''}`);
+  if (h) h.insertAdjacentHTML('afterend', `${funCard(p, s)}${newTro(neu)}`);
   countUp($('#scS')); if (neu.length || rec) confetti();
 })(finSave);
 A.viewSession = (base => function (el) { base(el); const p = P(), s = p.sessions.find(x => x.id === el.dataset.v), h = $('#modal .sheet h2'); if (s && h) { (h.nextElementSibling || h).insertAdjacentHTML('afterend', funCard(p, s)); countUp($('#scS')); } })(A.viewSession);
@@ -8843,7 +8916,7 @@ function progApply(id) {
 handleImport = (base => function (text, mode) { if (mode !== 'all' && /"type":\s*"pao-prog"/.test(text.slice(0, 200))) { let d; try { d = JSON.parse(text); } catch (e) { toast('Fichier illisible'); return; } progReceive(d); return; } return base(text, mode); })(handleImport);
 receiveCode = (base => async function (code) { try { const d = await unpackCode(code); if (d && d.type === 'pao-prog') { progReceive(d); return; } } catch (e) { } return base(code); })(receiveCode);
 Object.assign(A, {
-  trophies: () => trophiesModal(), funShare: el => funShare(el.dataset.v),
+  trophies: () => { UI.troAll = {}; UI.troOff = false; trophiesModal(); }, troAll: el => { UI.troAll = { ...(UI.troAll || {}), [el.dataset.v]: 1 }; const d = $('[data-trooff]'); UI.troOff = !!(d && d.open); trophiesModal(true); }, funShare: el => funShare(el.dataset.v),
   funTotal: () => { const h = funCard(P(), null); if (!h) { toast('Enregistre une séance avec des charges d’abord'); return; } openModal(`<h2>Tout ce que tu as soulevé</h2>${h}<button class="btn block" data-a="closeModal">Fermer</button>`); countUp($('#scT')); },
   progSend: () => { const p = P(); openModal(`<h2>Envoyer la mise à jour à ${esc(p.name)}</h2><div class="opts"><button class="opt" data-a="progFile"><b>Il a un Android : envoyer le fichier</b><small>Il l’ouvre avec Partager → PAO</small></button><button class="opt" data-a="progCode"><b>Il a un iPhone : copier le code</b><small>Il le colle dans Profil → Recevoir un code</small></button></div><button class="btn ghost block" style="margin-top:8px" data-a="closeModal">Annuler</button>`); },
   progFile: () => {
@@ -8854,7 +8927,8 @@ Object.assign(A, {
   progCode: async () => { const p = P(); progMark(p); const code = await packCode(progPayload(p)); try { await navigator.clipboard.writeText(code); closeModal(); render(); toast('Code copié : colle-le dans un message'); } catch (e) { openModal(`<h2>Code à envoyer</h2><p class="small muted">Copie tout le texte et envoie-le.</p><textarea readonly style="min-height:140px;font-size:.7rem">${esc(code)}</textarea><button class="btn block" data-a="closeModal">Fermer</button>`); } },
   progApply: el => progApply(el.dataset.v),
 });
-FIND.push({ i: '🏆', t: 'Mes trophées', s: 'Objets soulevés, séances, régularité', go: ['trophies', {}], w: 'badge recompense medaille poids total' }, { i: '⚖️', t: 'Tout ce que j’ai soulevé', s: 'Total en tonnes et en objets', go: ['funTotal', {}], w: 'tonnage voiture fusee elephant cumul' }, { i: '🔁', t: 'Envoyer la mise à jour du programme', s: 'À un coaché qui l’a déjà', go: ['progSend', {}], w: 'coach coache modifier partager' });
+FIND.push({ i: '🏆', t: 'Mes trophées', s: 'Objets, records, régularité, endurance, surprises', go: ['trophies', {}], w: 'badge recompense medaille poids total' }, { i: '⚖️', t: 'Tout ce que j’ai soulevé', s: 'Total en tonnes et en objets', go: ['funTotal', {}], w: 'tonnage voiture fusee elephant cumul' }, { i: '🔁', t: 'Envoyer la mise à jour du programme', s: 'À un coaché qui l’a déjà', go: ['progSend', {}], w: 'coach coache modifier partager' });
+trophyWatch(['saveCardio', 'mobiDone', 'saveCheckin', 'expSave', 'duoSave', 'hyxSave', 'svGo']);
 
 </script>
 </body>

@@ -309,3 +309,4 @@ nav.tabs button{font-size:.76rem}.logo small{display:none}.btn.sm{min-height:38p
 .exline{align-items:center}.figt.sm{width:52px;height:46px}.figb{background:none;border:0;padding:0;margin-right:10px;cursor:pointer;flex:none}.figs{display:block;width:104px;height:92px;background:var(--s2);border-radius:12px}
 @media(max-width:350px){.figs{width:76px;height:68px}.exline .figt{width:50px;height:44px}}
 :root[data-theme=light]{--fg-body:#6f7c8a;--fg-far:#a3adb8;--fg-mat:#c3cbd3;--fg-steel:#8d98a4;--fg-eq:#1f6fc4;--fg-mus:#ff7a3d;--fg-mus2:#e3b799}
+.trosec{margin-top:16px}.trosec h3{margin:0}.trosec .tros{margin:8px 0 6px}

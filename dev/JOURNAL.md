@@ -1,5 +1,6 @@
 # Journal des versions
 
+- v3.3 (25/12/2026) : 26 objets (`OBJ`) et 106 trophées en 20 familles (`TRO`, `SUPR` dans features18.js) : records, progrès, reps, temps, curiosité, équilibre, mobilité, check-ins, séances allégées, course, vélo, natation, D+, semaine triathlon, surprises ; bloc « Presque ! ». Règle : aucun trophée ne récompense l’entraînement quotidien.
 - v3.2 (25/12/2026) : dessins animés propres aux 184 exercices (features17.js : poses `FIG`, planche de contrôle `tests/sheet.py`) ; kilos soulevés comparés à des objets, trophées, image à partager ; mise à jour du programme du coach vers le coaché, par fichier ou code (features18.js).
 - v3.1 (25/12/2026) : envoi des séances au coach (fichier .txt partagé, fusion par identifiant, réception Android par share_target), accord pour santé, poids et notes ; part du poids du corps pour 70 exercices, sauts compris (features16.js).
 - v3.0 (25/12/2026) : lisibilité. Profil et programme en sections, outils rangés par usage, recherche, check-in replié, séance guidée (série active, réglages ± sans clavier, exercices finis repliés), textes plus grands et plus contrastés.
