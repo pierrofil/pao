@@ -23,7 +23,7 @@ function syncPayload(p, opt) {
 const syncTodo = p => { const t = (p.coach && p.coach.sent) || 0, a = [...(p.sessions || []), ...(p.cardio || [])]; return a.filter(x => (x.end || Date.parse(x.d + 'T12:00')) > t).length; };
 function syncAsk() {
   const o = (P().coach || {}).opt || {};
-  openModal(`<h2>Envoyer à mon coach</h2><p class="small">Partent toujours : ton prénom affiché, tes séances et activités des 4 derniers mois, tes 1RM, ton programme et tes vacances.</p>
+  openModal(`<h2>Envoyer à mon coach</h2><p class="small">Partent toujours : ton prénom affiché, tes séances et activités des 4 derniers mois, tes 1RM, ton niveau, ton programme et tes vacances.</p>
     <p class="small"><b>En plus, seulement si tu coches :</b></p>
     <label class="chk"><input type="checkbox" id="syH" ${o.health ? 'checked' : ''}> Forme, douleurs et tests</label>
     <label class="chk"><input type="checkbox" id="syW" ${o.weight ? 'checked' : ''}> Poids de corps (sans lui, ton coach ne voit ni ton tonnage au poids du corps, ni ton 1RM aux tractions, dips et pompes)</label>

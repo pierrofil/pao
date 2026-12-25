@@ -463,7 +463,7 @@ const PHASE_SEQ = {
 };
 const SPORTS = { course: 'Course à pied', velo: 'Vélo', natation: 'Natation' };
 
-const LEVELS = { 1: 'Débutant (< 6 mois)', 2: 'Intermédiaire', 3: 'Avancé' };
+const LEVELS = { 1: 'Débutant', 2: 'Intermédiaire', 3: 'Avancé' };
 const PUBLICS = {
   standard: 'Sportif / adulte en bonne santé',
   sante: 'Sport santé / reprise / pathologie stabilisée',
@@ -495,6 +495,8 @@ const MOBI = [
 
 /* Sources : citées dans l'appli (écran Méthode) */
 const SOURCES = {
+  santos2021: 'Santos Junior ERT et al. (2021). Classification and Determination Model of Resistance Training Status. Strength Cond J 43(5):77-86.',
+  mckay2022: 'McKay AKA et al. (2022). Defining Training and Performance Caliber: A Participant Classification Framework. Int J Sports Physiol Perform 17(2):317-331.',
   mcbride2009: 'McBride JM et al. (2009). Comparison of methods to quantify volume during resistance exercise. J Strength Cond Res 23(1):106-110.',
   deleva1996: 'de Leva P (1996). Adjustments to Zatsiorsky-Seluyanov’s segment inertia parameters. J Biomech 29(9):1223-1230.',
   kotarsky2018: 'Kotarsky CJ, Christensen BK, Miller JS, Hackney KJ (2018). Effect of progressive calisthenic push-up training on muscle strength and thickness. J Strength Cond Res 32(3):651-659.',

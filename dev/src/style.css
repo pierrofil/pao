@@ -310,3 +310,6 @@ nav.tabs button{font-size:.76rem}.logo small{display:none}.btn.sm{min-height:38p
 @media(max-width:350px){.figs{width:76px;height:68px}.exline .figt{width:50px;height:44px}}
 :root[data-theme=light]{--fg-body:#6f7c8a;--fg-far:#a3adb8;--fg-mat:#c3cbd3;--fg-steel:#8d98a4;--fg-eq:#1f6fc4;--fg-mus:#ff7a3d;--fg-mus2:#e3b799}
 .trosec{margin-top:16px}.trosec h3{margin:0}.trosec .tros{margin:8px 0 6px}
+/* v3.4 : test de niveau */
+.nvp{height:6px;background:var(--s3);border-radius:9px;overflow:hidden;margin:2px 0 10px}.nvp i{display:block;height:100%;background:var(--acc);transition:width .25s}
+.nvo .opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px}.nvb{display:flex;gap:6px;justify-content:center;margin:8px 0}.nvb i{width:34px;height:8px;border-radius:9px;background:var(--s3)}.nvb i.on{background:var(--acc)}.nvb.sm{margin:0;gap:4px;flex:none}.nvb.sm i{width:16px;height:7px}
