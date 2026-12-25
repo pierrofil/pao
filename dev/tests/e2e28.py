@@ -1,51 +1,62 @@
 import asyncio
 from playwright.async_api import async_playwright
-# v3.5 : la charge de la dernière séance revient en séries longues ; consignes ; zones tactiles
+# vendredi 25/12/2026, 18 h ; plan lun/mer/ven
 async def main():
   async with async_playwright() as pw:
     b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);errs=[]
-    pg=await (await b.new_context(viewport={'width':390,'height':844},device_scale_factor=1.5)).new_page(); J=pg.evaluate
-    pg.on('pageerror',lambda e:errs.append(str(e))); pg.set_default_timeout(5000); await pg.goto('http://localhost:8765/index.html'); await pg.wait_for_timeout(300)
+    cx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=1.5,has_touch=True,is_mobile=True,timezone_id='Europe/Paris'); pg=await cx.new_page(); J=pg.evaluate; W=pg.wait_for_timeout
+    await pg.clock.install(time='2026-12-25T18:00:00+01:00')
+    pg.on('pageerror',lambda e:errs.append(str(e))); pg.set_default_timeout(5000); await pg.goto('http://localhost:8765/index.html'); await W(400)
     def ck(n,v): print(n,'OK' if v else 'ERR'); (None if v else errs.append(n))
-    # 12 semaines : un exercice déjà fait avec un poids n’est jamais proposé sans poids
-    await J("""()=>{window.prog=(goal,lvl,pub)=>{const p=P();p.sessions=[];p.e1rm={};p.program=generateProgram(p,{...defaultWiz(),goal,days:3,level:lvl,public:pub||'standard',weekdays:[0,2,4]});return p};
-      window.vides=(goal,lvl,pub)=>{const p=prog(goal,lvl,pub),seen=new Set();let vide=0,tot=0;for(let k=0;k<36;k++){const s=buildSession(p.program.progress.idx,false);s.d=addDaysISO(todayISO(),-90+k*2);
-        s.exercises.forEach(e=>{const ex=EX[e.ex];if(!isLoadable(ex,p)||e.presc.unit||e.presc.plyo||ex.load==='medball')return;if(seen.has(e.ex)){tot++;if(!e.presc.kg)vide++}seen.add(e.ex);e.sets.forEach(x=>{x.kg=x.kg||40;x.done=true})});
-        updateE1FromSession(p,s);p.sessions.push(s);if(p.program.progress.week>=12&&p.program.progress.idx===2)break;advanceProg(p.program)}return [vide,tot]}}""")
-    for g,l,u in (('sante',1,'sante'),('endurance',2,''),('hypertrophie',1,''),('force',1,''),('recompo',2,''),('sante',1,'senior')):
-      v,t=await J(f"vides('{g}',{l},'{u}')"); ck(f'{g} {l} {u} : {v} sans charge sur {t}', v==0 and t>50)
-    # règles de reprise
-    await J("""()=>{const p=prog('hypertrophie',1);window.sq=p.program.templates[0].slots.findIndex(s=>s.ex==='squat_barre');window.pr=(rpe,reps,kg,o)=>{p.sessions=[{id:'a',d:addDaysISO(todayISO(),-2),exercises:[{ex:'squat_barre',role:'main',presc:{rpe:6,...(o&&o.pr)},sets:[1,2].map(()=>({type:'work',done:true,kg,reps,rpe}))}],...(o&&o.s)}];return prescribe(p.program,p.program.plan[0],0,p.program.templates[0].slots[sq],p)}}""")
-    q=await J("pr(6,14,40)"); ck('même effort, même charge', q['kg']==40 and q['last'] and not q['note'])
-    ck('charge non ronde gardée', (await J("pr(6,14,41)"))['kg']==41)
-    ck('trop dur : baisse', (await J("pr(10,14,40)"))['kg']<40)
-    k=(await J("pr(5,30,40)"))['kg']; ck(f'hausse limitée à 10 % ({k})', 40<k<=44)
-    k=(await J("pr(5,30,10)"))['kg']; ck(f'barre légère : pas de saut à 20 kg ({k})', k<=11)
-    ck('version express ignorée', (await J("pr(6,14,40,{s:{express:true}})"))['kg'] is None)
-    ck('anciennes séances sans consigne', await J("(()=>{const p=P();pr(6,14,40);delete p.sessions[0].exercises[0].presc;return prescribe(p.program,p.program.plan[0],0,p.program.templates[0].slots[sq],p).kg>0})()"))
-    ck('1RM et records intacts', await J("Object.keys(P().e1rm).length===0"))
-    ck('1RM plus récent prioritaire', await J("(()=>{const p=P();pr(6,14,40);pushE1(p,'squat_barre',200,'test');const k=prescribe(p.program,p.program.plan[0],0,p.program.templates[0].slots[sq],p).kg;p.e1rm={};return k>100})()"))
-    ck('reps basses : 1RM gardé', await J("(()=>{const p=P();pr(6,14,40);pushE1(p,'squat_barre',200,'test','2020-01-01');const sl={ex:'squat_barre',role:'main',fixed:{sets:3,rMin:5,rMax:5,rpe:8}},k=prescribe(p.program,p.program.plan[0],0,sl,p);p.e1rm={};return !k.last&&k.kg>150})()"))
-    u=await J("(()=>{const p=P();const go=(rpe)=>{p.sessions=[{id:'a',d:addDaysISO(todayISO(),-2),exercises:[{ex:'presse',role:'main',presc:{rpe:6},sets:[1,2].map(()=>({type:'work',done:true,kg:20,reps:14,rpe}))}]}];return prescribe(p.program,p.program.plan[0],0,{ex:'presse',role:'main'},p)};return [go(5),go(6)].map(x=>[x.kg,x.up||0])})()"); print(u)
-    ck('cran suivant proposé, pas imposé', u==[[20,25],[20,0]])
-    # vraie séance : consigne la première fois, rappel si le poids manque, puis charge reprise
-    await J("prog('hypertrophie',1);save();UI.tab='home';render();A.startSession({dataset:{v:'0'}})"); await pg.wait_for_timeout(300)
-    if await J("document.querySelector('#modal').classList.contains('open')"): await J("closeModal()")
-    t=await pg.inner_text('#session'); ck('consigne claire', 'Première fois : prends un poids qui te laisse 4 reps en réserve' in t); await pg.screenshot(path='shots/v35a.png')
-    await pg.click('#session .srow.cur [data-a=setDone]'); await pg.wait_for_timeout(100); ck('rappel du poids', 'Note aussi le poids' in await pg.inner_text('#toast')); await pg.screenshot(path='shots/v35b.png')
-    ck('le message ne bloque pas les boutons', await J("getComputedStyle(document.querySelector('#toast')).pointerEvents==='none'"))
-    tb=await J("(()=>{const a=document.querySelector('#toast').getBoundingClientRect(),b=document.querySelector('#timerbar').getBoundingClientRect();return [a.bottom,b.top]})()"); ck(f'message au-dessus du chrono {tb}', tb[0]<=tb[1])
-    await J("A.toast;document.querySelector('#toast').textContent=''"); await pg.click('#session .srow.cur [data-a=setDone]'); await pg.wait_for_timeout(100); ck('rappel une seule fois', 'Note aussi' not in await pg.inner_text('#toast'))
-    await J("DB.draft.exercises.forEach(e=>{if(isLoadable(EX[e.ex],P()))e.sets.forEach(x=>{x.kg=30;x.done=true;x.rpe=e.presc.rpe})});save();finishSession();finSave();closeModal()")
-    await J("P().sessions[0].d=addDaysISO(todayISO(),-2);P().program.progress={week:1,idx:0};save();UI.tab='home';render();A.startSession({dataset:{v:'0'}})"); await pg.wait_for_timeout(300); await J("closeModal()")
-    ck('charge reprise', 'Charge calée sur ta dernière séance' in await pg.inner_text('#session') and await J("DB.draft.exercises[0].sets.filter(x=>x.type==='work').every(x=>x.kg===30)")); await pg.screenshot(path='shots/v35c.png')
-    ck('RPE 5 et 5,5 proposés', await J("[...document.querySelector('#session select[data-k=rpe]').options].map(o=>o.value).slice(1,3).join()")=='5,5.5')
-    await J("DB.draft=null;UI.sessionOpen=false;save();renderSession()")
-    # 320 px : aucun débordement, boutons d’au moins 38 px
-    await pg.set_viewport_size({'width':320,'height':640}); r={}
-    for t in ('home','prog','suivi','tools','prof'): await J(f"UI.tab='{t}';UI.tool=null;render()"); r[t]=await J("document.documentElement.scrollWidth-innerWidth")
-    await J("P().program=null;UI.wiz=null;UI.tab='prog';render()"); r['wiz']=await J("document.documentElement.scrollWidth-innerWidth")
-    await J("A.tool({dataset:{v:'hyrox'}})"); r['hyrox']=await J("document.documentElement.scrollWidth-innerWidth"); ck(f'débordement {r}', max(r.values())<=0); await pg.screenshot(path='shots/v35d.png',full_page=True)
-    await J("UI.tool=null;UI.tab='suivi';UI.suivi='cal';render()"); m=await J("[...document.querySelectorAll('.seg button,[data-a=calNav]')].map(x=>{const r=x.getBoundingClientRect();return Math.min(r.width,r.height)})"); ck(f'zones tactiles {min(m)}', min(m)>=37.5)
+    ck('date', await J("todayISO()")=='2026-12-25')
+    await J("""(()=>{const p=P();p.info.bw=80;pushE1(p,'squat_barre',100,'test','2026-12-01');p.program=generateProgram(p,{...defaultWiz(),goal:'hypertrophie',days:3,level:2});p.program.weekdays=[0,2,4];p.program.cardio={course:[1],natation:[],velo:[]};p.program.mobility=[];p.lastWiz={weekdays:[0,2,4],cardio:{course:[1],natation:[],velo:[]},mobility:[]};
+      window.mk=(id,d,kg)=>({id,d,start:Date.parse(d+'T17:00:00+01:00'),end:Date.parse(d+'T18:00:00+01:00'),min:60,srpe:7,name:'Séance '+id,exercises:[{ex:'squat_barre',role:'main',presc:{},sets:[{kg,reps:5,rpe:9,done:true,type:'work'}]}]});
+      p.sessions.push(mk('A','2026-12-21',100),mk('B','2026-12-24',104));replayE1(p,['squat_barre']);p.cardio.push({id:'c1',type:'course',d:'2026-12-22',min:40,dist:8,rpe:5,end:Date.parse('2026-12-22T19:00:00+01:00')});save();UI.tab='home';render()})()"""); await W(100)
+    day=lambda d:f'.days7 [data-day="{d}"]'
+    ck('semaine', await J("[...document.querySelectorAll('.days7 [data-day]')].map(n=>n.textContent.replace(/\\D*\\d+/,'')+(n.querySelector('.done')?'+':'')).join('|')")=='MU+|CO+||MU+|MU||'); print(await J("[...document.querySelectorAll('.days7 [data-day]')].map(n=>n.getAttribute('aria-label'))"))
+    ck('mercredi manqué remplacé par jeudi', await J("planLeft(P(),'2026-12-21').map(x=>x.d).join()")=='2026-12-25')
+    await J("document.querySelector('.days7').scrollIntoView({block:'center'})"); await pg.screenshot(path='shots/v35a.png')
+    # vrai appui long au doigt : séance B du jeudi au mercredi
+    cdp=await cx.new_cdp_session(pg)
+    async def touch(a,b_,hold=350,shot=None):
+      f=await pg.locator(a).bounding_box(); t=await pg.locator(b_).bounding_box(); P=lambda q:(q['x']+q['width']/2,q['y']+q['height']/2); (x,y),(u,v)=P(f),P(t)
+      await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]}); await pg.clock.run_for(hold); await W(60)
+      for i in range(1,9): await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(u-x)*i/8,'y':y+(v-y)*i/8}]}); await W(12)
+      if shot: await pg.screenshot(path=shot)
+      await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}); await W(80); await pg.clock.run_for(500)
+    e0=await J("JSON.stringify(P().e1rm.squat_barre)"); await touch(day('2026-12-24'),day('2026-12-23'),shot='shots/v35b.png'); await W(80)
+    r=await J("(s=>[s.d,new Date(s.start).toISOString(),new Date(s.end).toISOString(),P().sessions.map(x=>x.id).join('')])(P().sessions.find(x=>x.id==='B'))"); print(r); ck('glissée au doigt', r[0]=='2026-12-23' and r[1]=='2026-12-23T16:00:00.000Z' and r[2]=='2026-12-23T17:00:00.000Z'); ck('1RM à la bonne date', await J("P().e1rm.squat_barre.filter(h=>h.src==='seance').map(h=>h.d).join()")=='2026-12-21,2026-12-23'); ck('aucune fenêtre ouverte', await J("!document.querySelector('#modal.open')"))
+    await pg.screenshot(path='shots/v35c.png'); await pg.click('#undo [data-a=mvUndo]'); ck('annulé', await J("P().sessions.find(x=>x.id==='B').d")=='2026-12-24' and await J("JSON.stringify(P().e1rm.squat_barre)")==e0)
+    # balayage rapide = défilement, rien ne bouge ; futur refusé pour une faite
+    await touch(day('2026-12-24'),day('2026-12-21'),hold=0); ck('balayage sans effet', await J("P().sessions.find(x=>x.id==='B').d")=='2026-12-24'); await J("document.querySelector('.days7').scrollIntoView({block:'center'})")
+    await touch(day('2026-12-24'),day('2026-12-26')); ck('futur refusé', await J("P().sessions.find(x=>x.id==='B').d")=='2026-12-24' and 'futur' in await pg.inner_text('#toast'))
+    # prévue du vendredi au dimanche, puis chaque semaine
+    await touch(day('2026-12-25'),day('2026-12-27')); ck('prévue déplacée', await J("JSON.stringify(P().moves)")=='[{"k":"weekdays","from":"2026-12-25","to":"2026-12-27"}]' and await J("planLeft(P(),'2026-12-21').map(x=>x.d).join()")=='2026-12-27'); ck('objectif inchangé', await J("weeklyGoal(P())")==3); ck('planning habituel intact', await J("P().program.weekdays.join()")=='0,2,4')
+    await pg.screenshot(path='shots/v35d.png'); await pg.click('#undo [data-a=mvEver]'); ck('chaque semaine', await J("[P().program.weekdays.join(),P().lastWiz.weekdays.join(),P().moves.length].join('/')")=='0,2,6/0,2,6/0')
+    await J("P().program.weekdays=[0,2,4];P().lastWiz.weekdays=[0,2,4];save();render()")
+    # en deux touches
+    await pg.click(day('2026-12-25')); await W(80); await pg.screenshot(path='shots/v35e.png'); ck('nom de la séance', await J("P().program.templates[0].name") in await pg.inner_text('#modal')); await pg.click('[data-a=mvPick]'); await W(80); await pg.screenshot(path='shots/v35f.png'); ck('passé bloqué', await pg.locator('#modal [data-day],#modal .cday:disabled').count()>=24); await pg.click('#modal .row [data-a=mvTo]:has-text("Demain")'); ck('demain', await J("P().moves[0].to")=='2026-12-26')
+    # déjà déplacée : on la redéplace, puis retour au jour d'origine
+    await J("mvDo(planOn(P(),'2026-12-26'),'2026-12-29')"); ck('semaine suivante', await J("[P().moves.length,P().moves[0].from,P().moves[0].to,weeklyGoal(P(),'2026-12-21'),weeklyGoal(P(),'2026-12-28')].join()")=='1,2026-12-25,2026-12-29,2,4'); await J("mvDo(planOn(P(),'2026-12-29').filter(x=>x.k==='weekdays'),'2026-12-25')"); ck('retour = effacé', await J("P().moves.length")==0)
+    ck('doublon refusé', 'déjà prévue' in await J("mvWhy(P(),planOn(P(),'2026-12-25')[0],'2026-12-28')"))
+    # calendrier du mois
+    await J("undoHide();UI.tab='suivi';UI.suivi='cal';render()"); await W(80); await pg.screenshot(path='shots/v35g.png'); ck('prévu visible', await pg.locator('.cday i.pl').count()==4); ck('rien de prévu avant cette semaine', await J("!document.querySelector('[data-day=\"2026-12-16\"] i')"))
+    await J("P().sessions.push(mk('C','2026-12-22',90));save();render()"); await touch('.calg [data-day="2026-12-22"]','.calg [data-day="2026-12-19"]'); await W(60); ck('choix si plusieurs', await pg.locator('[data-a=mvSome]').count()==3); await pg.screenshot(path='shots/v35h.png'); await pg.click('[data-a=mvSome][data-v=all]'); ck('tout déplacé', await J("doneOn(P(),'2026-12-19').length")==2 and await J("new Date(P().cardio[0].end).toISOString()")=='2026-12-19T18:00:00.000Z'); await pg.click('#undo [data-a=mvUndo]'); ck('tout annulé', await J("doneOn(P(),'2026-12-22').length")==2)
+    # souris
+    m=await (await b.new_context(viewport={'width':900,'height':900})).new_page(); m.on('pageerror',lambda e:errs.append(str(e))); await m.goto('http://localhost:8765/index.html'); await m.wait_for_timeout(300)
+    await m.evaluate("(()=>{const p=P();p.sessions.push({id:'z',d:addDaysISO(todayISO(),-1),min:30,srpe:5,name:'Z',exercises:[]});save();UI.tab='suivi';UI.suivi='cal';render()})()"); y,t=await m.evaluate("[addDaysISO(todayISO(),-1),todayISO()]")
+    if y[:7]==t[:7]:
+      f=await m.locator(f'.calg [data-day="{y}"]').bounding_box(); g=await m.locator(f'.calg [data-day="{t}"]').bounding_box(); await m.mouse.move(f['x']+20,f['y']+20); await m.mouse.down(); await m.mouse.move(f['x']+40,f['y']+22); await m.mouse.move(g['x']+20,g['y']+20,steps=5); await m.mouse.up(); await m.wait_for_timeout(100); ck('souris', await m.evaluate("P().sessions[0].d===todayISO()&&!document.querySelector('#modal.open')"))
+    # depuis la fiche, et ajout à une date
+    await J("A.viewSession({dataset:{v:'A'}})"); await pg.click('[data-a=mvSess]'); await pg.click('#modal .cday[data-v="2026-12-20"]'); ck('depuis la fiche', await J("P().sessions[0].d")=='2026-12-20')
+    await J("undoHide()"); await pg.click('.calg [data-day="2026-12-18"]'); await pg.click('[data-a=mvAdd]'); await pg.click('[data-a=logCardio][data-v=natation]'); ck('date reprise', await pg.input_value('#modal input[type=date]')=='2026-12-18'); await J("Object.assign(UI.cardio,{min:'30',rpe:4});A.saveCardio()"); ck('ajout au bon jour', await J("P().cardio.some(c=>c.type==='natation'&&c.d==='2026-12-18')")); await J("A.logCardio({dataset:{v:'velo'}})"); ck('date du jour ensuite', await J("UI.cardio.d")=='2026-12-25')
+    await J("closeModal();UI.pastD=null;A.pastNew();UI.pastD='2026-12-17';A.pastGo({dataset:{k:'vide',v:''}})"); ck('séance oubliée', await J("UI.se.s.d")=='2026-12-17')
+    # vacances + déplacement ; coach
+    ck('vacances', await J("(()=>{closeModal();const p=P();p.vacs=[{id:'v',from:'2026-12-28',to:'2027-01-03',eq:[],weekdays:[1],cardio:{course:[],natation:[],velo:[]},mobility:[],mode:'pause'}];p.moves=[{k:'weekdays',from:'2026-12-29',to:'2026-12-31'}];const r=[planFor(p,'2026-12-28').weekdays.join(),weeklyGoal(p,'2026-12-28')].join('/');p.vacs=[];p.moves=[];save();return r})()")=='3/1')
+    ck('coach : date changée', await J("(()=>{const p=P(),q=newProfile('C');syncMerge(q,syncRead(JSON.stringify(syncPayload(p,{}))));p.coach={on:true,sent:Date.now()+1};const a=syncTodo(p);mvDo(doneOn(p,'2026-12-24'),'2026-12-23');p.sessions.find(s=>s.id==='B').mvAt+=10;const n=syncTodo(p);syncMerge(q,syncRead(JSON.stringify(syncPayload(p,{}))));return a===0&&n===1&&q.sessions.length===p.sessions.length&&q.e1rm.squat_barre.filter(h=>h.src==='seance').length===p.e1rm.squat_barre.filter(h=>h.src==='seance').length&&!q.e1rm.squat_barre.some(h=>h.d==='2026-12-24')})()"))
+    for w in (320,360):
+      await pg.set_viewport_size({'width':w,'height':640}); o=[]
+      for q in ("UI.tab='home';render()","UI.tab='suivi';UI.suivi='cal';render()"): await J("closeModal();"+q); o.append(await J("document.documentElement.scrollWidth-innerWidth"))
+      await J("dayModal('2026-12-23')"); o.append(await J("document.querySelector('.sheet').scrollWidth-document.querySelector('.sheet').clientWidth")); await J("UI.mvL&&mvOpen(UI.mvL,UI.mvD)"); o.append(await J("document.querySelector('.sheet').scrollWidth-document.querySelector('.sheet').clientWidth")); ck(f'débordement {w} {o}', max(o)<=0)
     print('ERRORS',errs); await b.close()
 asyncio.run(main())

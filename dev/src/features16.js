@@ -20,7 +20,7 @@ function syncPayload(p, opt) {
   if (o.health) { d.wellness = strip((p.wellness || []).filter(x => x.d >= from), /^-$/); d.tests = p.tests || []; }
   return d;
 }
-const syncTodo = p => { const t = (p.coach && p.coach.sent) || 0, a = [...(p.sessions || []), ...(p.cardio || [])]; return a.filter(x => (x.end || Date.parse(x.d + 'T12:00')) > t).length; };
+const syncTodo = p => { const t = (p.coach && p.coach.sent) || 0, a = [...(p.sessions || []), ...(p.cardio || [])]; return a.filter(x => Math.max(x.end || Date.parse(x.d + 'T12:00'), x.mvAt || 0) > t).length; };
 function syncAsk() {
   const o = (P().coach || {}).opt || {};
   openModal(`<h2>Envoyer à mon coach</h2><p class="small">Partent toujours : ton prénom affiché, tes séances et activités des 4 derniers mois, tes 1RM, ton niveau, ton programme et tes vacances.</p>
