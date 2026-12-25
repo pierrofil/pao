@@ -499,6 +499,8 @@ const SOURCES = {
   mckay2022: 'McKay AKA et al. (2022). Defining Training and Performance Caliber: A Participant Classification Framework. Int J Sports Physiol Perform 17(2):317-331.',
   mcbride2009: 'McBride JM et al. (2009). Comparison of methods to quantify volume during resistance exercise. J Strength Cond Res 23(1):106-110.',
   deleva1996: 'de Leva P (1996). Adjustments to Zatsiorsky-Seluyanov’s segment inertia parameters. J Biomech 29(9):1223-1230.',
+  vigouroux2024: 'Vigouroux L, Devise M (2024). Pull-Up Performance Is Affected Differently by the Muscle Contraction Regimens Practiced during Training among Climbers. Bioengineering 11(1):85.',
+  izquierdo2006: 'Izquierdo M et al. (2006). Differential effects of strength training leading to failure versus not to failure on hormonal responses, strength, and muscle power gains. J Appl Physiol 100(5):1647-1656.',
   kotarsky2018: 'Kotarsky CJ, Christensen BK, Miller JS, Hackney KJ (2018). Effect of progressive calisthenic push-up training on muscle strength and thickness. J Strength Cond Res 32(3):651-659.',
   kikuchi2017: 'Kikuchi N, Nakazato K (2017). Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit 15(1):37-42.',
   brandt2025: 'Brandt T et al. (2025). Acute physiological responses and performance determinants in Hyrox© – a new running-focused high intensity functional fitness trend. Front Physiol 16:1519240.',
