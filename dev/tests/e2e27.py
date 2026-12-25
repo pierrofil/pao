@@ -25,14 +25,18 @@ async def main():
     for v in (2,2,3,4,3,3): await pick(v)
     await W(80); await pg.screenshot(path='shots/v34g.png'); await pg.fill('[data-nk=squat_barre]','100'); await pg.click('[data-a=nvForm]'); await W(60); ck('reps exigées', await pg.locator('[data-nk]').count()==3); await pg.fill('[data-nr=squat_barre]','5'); await pg.click('[data-a=nvForm]'); ck('sexe et poids exigés', await pg.locator('[data-nk]').count()==3)
     await pg.select_option('#nvSex','M'); await pg.fill('#nvBw','80'); await pg.click('[data-a=nvForm]'); await W(60); await pg.click('[data-a=nvBack]'); ck('saisie gardée', await pg.input_value('[data-nk=squat_barre]')=='100'); await pg.click('[data-a=nvForm]')
-    for v in ('pompes','tractions','squat_goblet','box_jump',0): await pick(v)
+    for v in ('pompes','tractions'): await pick(v)
+    await pg.click('[data-a=nvNumNo]')
+    for v in ('squat_goblet','box_jump',0): await pick(v)
     await W(100); await pg.screenshot(path='shots/v34h.png'); await J("document.querySelector('.sheet').scrollTop=9999"); await pg.click('[data-a=nvApply]'); await W(100)
     r=await J("[P().info.level,P().info.bw,currentE1(P(),'squat_barre'),vSub(P(),'pompes'),vSub(P(),'box_jump'),P().lvTest]"); print(r); ck('avancé', r[0]==3 and r[1]==80 and r[2]>110 and r[3]=='pompes' and r[4]=='box_jump')
     # recommencer : le 1RM connu est repris, rien n'est ajouté en double
     n=await J("P().e1rm.squat_barre.length"); await J("A.nvGo()")
     for v in (2,2,3,4,3,3): await pick(v)
     ck('1RM connu', '1RM connu' in await pg.inner_text('#modal')); await pg.click('[data-a=nvForm]')
-    for v in ('pompes','tractions','squat_goblet','box_jump',0): await pick(v)
+    for v in ('pompes','tractions'): await pick(v)
+    await pg.click('[data-a=nvNumNo]')
+    for v in ('squat_goblet','box_jump',0): await pick(v)
     await pg.click('[data-a=nvApply]'); ck('pas de doublon', await J(f"P().e1rm.squat_barre.length==={n}"))
     # profil, coach, écrans étroits
     await J("UI.tab='prof';UI.open={'prof-fiche':true};render()"); await W(100); await pg.screenshot(path='shots/v34i.png'); ck('carte profil', 'Avancé' in await pg.inner_text('[data-fold=prof-fiche]'))
@@ -41,7 +45,7 @@ async def main():
     await J("P().lvTest.d='2026-01-01';render()"); ck('re-test après 3 mois', 'plus de 3 mois' in await pg.inner_text('[data-fold=prof-fiche]'))
     for w in (320,360):
       await pg.set_viewport_size({'width':w,'height':640}); o=[]
-      for i in range(0,12): await J(f"UI.nv={{i:{i},a:{{time:3,tech:3,e1:{{}},pu:'pompes_hautes',tr:'rowing_inverse',ch:'squat_goblet',saut:'box_montee',act:1,sport:1,stop:4,past:3,sante:1}},had:{{}},sex:'F',bw:60}};nvDraw()"); o.append(await J("document.querySelector('.sheet').scrollWidth-document.querySelector('.sheet').clientWidth"))
+      for i in range(0,13): await J(f"UI.nv={{i:{i},a:{{time:3,tech:3,e1:{{}},pu:'pompes_hautes',tr:'tractions',ch:'squat_goblet',saut:'box_montee',act:1,sport:1,stop:4,past:3,sante:1}},had:{{}},sex:'F',bw:60}};nvDraw()"); o.append(await J("document.querySelector('.sheet').scrollWidth-document.querySelector('.sheet').clientWidth"))
       await J("UI.nv.i=99;nvDraw()"); o.append(await J("document.querySelector('.sheet').scrollWidth-document.querySelector('.sheet').clientWidth")); ck(f'débordement {w} {max(o)}', max(o)<=0)
     print('ERRORS',errs); await b.close()
 asyncio.run(main())

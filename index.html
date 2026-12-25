@@ -347,6 +347,9 @@ a[data-a=weekGoals]{display:inline-block;padding:12px 8px;margin:-12px -8px}
 details.data summary{padding:10px 0;margin:-4px 0}
 .exline.hx .rx{white-space:normal}
 #toast{pointer-events:none}#session.open~#toast{bottom:calc(142px + var(--safe-b))}
+/* v3.7 : tableau des coachés */
+.corow{padding:12px 0;border-top:1px solid var(--line)}.corow:first-child{border-top:0}
+.cl{display:flex;gap:10px;font-size:.88rem;margin-top:5px;line-height:1.35}.cl>span{flex:none;width:76px;color:var(--tx2)}.cl b{min-width:0}.cl small{font-size:inherit;font-weight:400;color:var(--tx2)}
 
 </style>
 </head>
@@ -4323,7 +4326,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.6</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.7</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -5727,10 +5730,10 @@ function warmCard() {
 }
 
 /* ================= Tableau de bord des coachés ================= */
-function coachDash() {
+function coachRows() {
   const profs = Object.values(DB.profiles);
   const ws = weekStartISO(todayISO());
-  const rows = profs.map(x => {
+  return profs.map(x => {
     const ss = x.sessions || [];
     const last = ss.length ? ss[ss.length - 1].d : null;
     const days = last ? Math.round((new Date(todayISO() + 'T12:00') - new Date(last + 'T12:00')) / 864e5) : null;
@@ -5744,16 +5747,15 @@ function coachDash() {
     const w = (x.wellness || []).slice(-1)[0];
     const alerts = [];
     if (vacNow(x)) alerts.push(['acc', 'en vacances']); else if (days === null) alerts.push(['warn', 'aucune séance']); else if (days >= 7) alerts.push(['warn', `${days} j sans séance`]);
-    if (w && w.pain > 5 && w.d >= addDaysISO(todayISO(), -7)) alerts.push(['bad', `douleur ${w.pain}/10${w.zone ? ' ' + w.zone : ''}`]);
+    if (w && w.pain > 5 && w.d >= addDaysISO(todayISO(), -7)) alerts.push(['bad', `douleur ${w.pain}/10${w.zone ? ' ' + w.zone : ''}`, 'pain']);
     if (w && w.d >= addDaysISO(todayISO(), -3) && hooperFlag(x.wellness, w).flag) alerts.push(['warn', 'récup moins bonne']);
     if (x.program && x.program.progress.week > x.program.weeks) alerts.push(['acc', 'programme terminé']);
     return { x, last, week, goal, adh, alerts, score: alerts.filter(a => a[0] === 'bad').length * 10 + alerts.length };
   }).sort((a, b) => b.score - a.score);
+}
+function coachDash() {
   return `<div class="card"><div class="row between"><h2>Mes coachés</h2><button class="btn sm primary" data-a="addProfile">+ Ajouter</button></div>
-    <div class="list">${rows.map(r => `<div class="it" style="align-items:flex-start"><div style="flex:1"><b>${esc(r.x.name)}</b>${r.x.id === DB.active ? ' <span class="chip acc">actif</span>' : ''}
-      <div class="tiny dim">${r.x.program ? esc(GOALS[r.x.program.goal].label) + ' · sem. ' + Math.min(r.x.program.progress.week, r.x.program.weeks) + '/' + r.x.program.weeks : 'Pas de programme'} · dernière séance : ${r.last ? fdate(r.last) : '—'}</div>
-      <div class="row" style="margin-top:5px"><span class="chip">${r.week}/${r.goal} cette semaine</span><span class="chip ${r.adh >= 80 ? 'ok' : r.adh >= 50 ? 'warn' : 'bad'}">assiduité ${r.adh} %</span>${r.alerts.map(a => `<span class="chip ${a[0]}">${esc(a[1])}</span>`).join('')}</div></div>
-      ${r.x.id === DB.active ? '' : `<button class="btn sm" data-a="switchProfile" data-v="${r.x.id}">Ouvrir</button>`}</div>`).join('')}</div>
+    ${coachList()}
     <p class="tiny dim">Les coachés qui utilisent PAO sur leur propre téléphone t’envoient leur profil (« Envoyer ce profil ») pour que tu voies leurs séances ici.</p></div>`;
 }
 
@@ -8978,6 +8980,7 @@ const NV_Q = [
   { k: 'kg', t: 'Tes charges, si tu les connais', s: 'Une série récente suffit : le poids et le nombre de reps. Laisse vide ce que tu ne sais pas.', if: a => a.time > 0 && a.tech > 1, form: 1 },
   { k: 'pu', t: 'La pompe la plus dure que tu fais 8 fois proprement ?', s: 'Ne teste que si tu te sens bien.', fig: 1, o: [['pompes', 'Classique, au sol', ''], ['pompes_inclinees', 'Mains sur un banc', ''], ['pompes_genoux', 'Sur les genoux', ''], ['pompes_hautes', 'Mains sur une table', ''], ['pompes_mur', 'Contre un mur', '']] },
   { k: 'tr', t: 'Et les tractions ?', s: '', fig: 1, o: [['tractions', 'Au moins 3 sans aide', ''], ['tractions_assist', 'Avec un élastique ou une machine', ''], ['rowing_inverse', 'Pas encore : rowing sous une barre basse', ''], ['tirage_elast', 'Pas encore : tirage à l’élastique', '']] },
+  { k: 'trn', t: 'Combien de tractions d’affilée, sans aide ?', s: 'Bras tendus en bas, menton au-dessus de la barre. Ton vrai nombre aujourd’hui : PAO part de là pour tes séries.', if: a => a.tr === 'tractions', num: [1, 60] },
   { k: 'ch', t: 'Te lever d’une chaise 10 fois sans les mains ?', s: '', fig: 1, o: [['squat_goblet', 'Facile', 'je peux ajouter du poids'], ['squat_pdc', 'J’y arrive', 'sans poids en plus'], ['squat_chaise', 'C’est dur', ''], ['squat_appui', 'J’ai besoin d’un appui', '']] },
   { k: 'saut', t: 'Sauter te pose problème ?', s: 'Genou, cheville, dos, périnée, appréhension…', o: [['box_jump', 'Non', ''], ['box_bas', 'Un peu', 'je préfère de petits sauts'], ['box_montee', 'Oui', 'pas de saut pour moi']] },
   { k: 'sante', t: 'Dernière question : ta santé', s: 'As-tu un problème de cœur ou de tension, une douleur dans la poitrine, des vertiges ou malaises, une maladie chronique suivie, une blessure que le sport pourrait aggraver, une grossesse en cours, ou un avis médical qui limite le sport ?', o: [[0, 'Non, rien de tout ça', ''], [1, 'Oui, au moins un', '']], note: 'Ta réponse n’est pas enregistrée. Si tu réponds oui et que tu appliques le résultat, seul le mode « Sport santé » reste dans ton profil et ton programme.' },
@@ -9002,10 +9005,12 @@ function nvDraw() {
   const N = UI.nv; if (!N) return; const l = nvList(N.a), q = l[N.i]; if (!q) { nvResult(); return; }
   const v = N.a[q.k];
   openModal(`<div class="nvp"><i style="width:${Math.round(N.i / l.length * 100)}%"></i></div><div class="tiny dim">Question ${N.i + 1} sur ${l.length}</div><h2 style="margin:6px 0">${q.t}</h2>${q.s ? `<p class="small muted">${q.s}</p>` : ''}
-    ${q.form ? nvForm(N) : `<div class="opts nvo">${q.o.map(([x, t, s]) => `<button class="opt ${v === x ? 'on' : ''}" data-a="nvPick" data-v="${x}">${q.fig ? figThumb(EX[x]).replace('class="figt"', 'class="figt sm"') : ''}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`).join('')}</div>`}
+    ${q.form ? nvForm(N) : q.num ? nvNumF(N, q) : `<div class="opts nvo">${q.o.map(([x, t, s]) => `<button class="opt ${v === x ? 'on' : ''}" data-a="nvPick" data-v="${x}">${q.fig ? figThumb(EX[x]).replace('class="figt"', 'class="figt sm"') : ''}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`).join('')}</div>`}
     ${q.note ? `<p class="tiny dim">${q.note}</p>` : ''}
     <div class="row" style="margin-top:12px">${N.i ? '<button class="btn" data-a="nvBack">Retour</button>' : ''}<button class="btn ghost" data-a="nvQuit">Quitter</button></div>`);
 }
+/* un nombre, ou « je ne sais pas » */
+const nvNumF = (N, q) => `<label class="field"><span>Nombre de reps</span><input inputmode="numeric" id="nvNum" value="${esc(N.a[q.k] || (maxRep(P(), 'tractions') || {}).n || '')}"></label><button class="btn primary block" data-a="nvNum">Continuer</button><button class="btn ghost block" style="margin-top:8px" data-a="nvNumNo">Je ne sais pas</button>`;
 function nvForm(N) {
   return `<div class="grid2"><label class="field"><span>Sexe (seuils différents)</span><select id="nvSex"><option value="">—</option><option value="F" ${N.sex === 'F' ? 'selected' : ''}>Femme</option><option value="M" ${N.sex === 'M' ? 'selected' : ''}>Homme</option></select></label><label class="field"><span>Ton poids (kg)</span><input inputmode="decimal" id="nvBw" value="${esc(N.bw)}"></label></div>
     ${Object.keys(NV_REL.M).map(id => `<div class="field"><span>${esc(EX[id].n)}${N.had[id] ? ` · 1RM connu : ${fmt(N.had[id])} kg` : ''}</span><div class="grid2"><input inputmode="decimal" data-nk="${id}" placeholder="kg (barre comprise)" aria-label="${esc(EX[id].n)}, charge" value="${esc((N.raw && N.raw[id] || [])[0] || '')}"><input inputmode="numeric" data-nr="${id}" placeholder="reps" aria-label="${esc(EX[id].n)}, répétitions" value="${esc((N.raw && N.raw[id] || [])[1] || '')}"></div></div>`).join('')}
@@ -9022,7 +9027,7 @@ function nvResult() {
     ${r.noForce && !r.none ? '<p class="tiny dim">Sans tes charges, le critère de force n’est pas compté. Refais le test quand tu les connaîtras.</p>' : ''}
     <div class="card"><div class="row" style="gap:12px;flex-wrap:nowrap"><span style="font-size:1.9rem">${A3[1]}</span><span><b>${A3[0]}</b><span class="small muted" style="display:block">${A3[2]}</span></span></div></div>
     ${a.sante ? '<div class="alert warn"><span class="ic">!</span><div><b>Avant de commencer, parles-en à ton médecin.</b> Montre-lui le programme si tu peux. PAO règlera les séances en mode « Sport santé », plus progressif, mais ça ne remplace pas son avis. Douleur dans la poitrine, malaise ou essoufflement inhabituel : arrête et appelle le 15 ou le 112.</div></div>' : ''}
-    <h3>Ce que PAO va régler</h3><ul class="small" style="padding-left:18px;margin:6px 0"><li>Niveau : <b>${NV_L[r.lv]}</b> (exercices, nombre de séries, difficulté)</li><li>Pompes : <b>${esc(EX[a.pu].n)}</b></li><li>Tractions : <b>${esc(EX[a.tr].n)}</b></li><li>Squat : <b>${esc(EX[a.ch].n)}</b></li><li>Sauts : <b>${esc(EX[a.saut].n)}</b></li>${pub ? `<li>Public : <b>${esc(PUBLICS[pub])}</b></li>` : ''}</ul>
+    <h3>Ce que PAO va régler</h3><ul class="small" style="padding-left:18px;margin:6px 0"><li>Niveau : <b>${NV_L[r.lv]}</b> (exercices, nombre de séries, difficulté)</li><li>Pompes : <b>${esc(EX[a.pu].n)}</b></li><li>Tractions : <b>${esc(EX[a.tr].n)}${a.tr === 'tractions' && a.trn ? ` (${a.trn} d’affilée)` : ''}</b></li><li>Squat : <b>${esc(EX[a.ch].n)}</b></li><li>Sauts : <b>${esc(EX[a.saut].n)}</b></li>${pub ? `<li>Public : <b>${esc(PUBLICS[pub])}</b></li>` : ''}</ul>
     <button class="btn primary block" data-a="nvApply">${p.program ? 'Appliquer à mon profil' : 'Appliquer et créer mon programme'}</button><div class="row" style="margin-top:8px"><button class="btn" data-a="nvBack">Retour</button><button class="btn ghost" data-a="nvQuit">Quitter sans rien changer</button></div>
     <details class="data"><summary>Comment c’est calculé ?</summary><p class="small muted">Le niveau de musculation suit un modèle publié en 2021 : 5 critères notés de 1 à 4, puis la moyenne. Ses auteurs le proposent à partir de la littérature ; il n’a pas encore été validé par une étude. Les paliers de coupure et d’expérience passée sont adaptés par l’appli. Le niveau d’activité suit le repère de l’OMS et les catégories de McKay 2022, simplifiées. C’est un point de départ : l’appli corrige ensuite les charges avec tes RPE.</p>${['santos2021', 'oms2020', 'mckay2022'].map(k => `<div class="src">${esc(SOURCES[k])}</div>`).join('')}</details>`);
 }
@@ -9031,6 +9036,8 @@ Object.assign(A, {
   nvGo: () => nvStart(), nvQuit: () => { UI.nv = null; closeModal(); },
   nvBack: () => { UI.nv.i = Math.max(0, Math.min(UI.nv.i, nvList(UI.nv.a).length) - 1); nvDraw(); },
   nvPick: el => { const N = UI.nv, q = nvList(N.a)[N.i], x = q.o.find(o => String(o[0]) === el.dataset.v); if (!x) return; N.a[q.k] = x[0]; N.i++; nvDraw(); },
+  nvNum: () => { const N = UI.nv, q = nvList(N.a)[N.i], v = num($('#nvNum').value); if (!(v >= q.num[0] && v <= q.num[1])) { toast(`Entre un nombre de ${q.num[0]} à ${q.num[1]}, ou touche « Je ne sais pas »`); return; } N.a[q.k] = Math.round(v); N.i++; nvDraw(); },
+  nvNumNo: () => { const N = UI.nv; delete N.a[nvList(N.a)[N.i].k]; N.i++; nvDraw(); },
   nvSkip: () => { const N = UI.nv; N.sex = $('#nvSex').value; N.bw = $('#nvBw').value; N.i++; nvDraw(); },
   nvForm: () => {
     const N = UI.nv; N.sex = $('#nvSex').value; N.bw = $('#nvBw').value; N.raw = {}; N.a.e1 = { ...N.had }; let bad = 0, any = Object.keys(N.had).length;
@@ -9042,6 +9049,7 @@ Object.assign(A, {
     p.info.level = r.lv; if (N.pub) p.info.public = N.pub; if (N.sex) p.info.sex = N.sex; const bw = num(N.bw); if (bw && bw !== num(p.info.bw)) setBW(bw);
     if (N.raw) Object.keys(N.raw).forEach(id => { if (a.e1[id] && a.e1[id] !== N.had[id]) pushE1(p, id, a.e1[id], 'test'); });
     [['pompes', a.pu], ['tractions', a.tr], ['squat', a.ch], ['sauts', a.saut]].forEach(([k, id]) => { const f = LADDERS.find(x => x.k === k); setLv(p, k, id === f.l[0] ? null : id); });
+    if (a.tr === 'tractions' && a.trn) setMaxRep(p, 'tractions', a.trn);
     if (p.lastWiz) { p.lastWiz.level = r.lv; if (N.pub) p.lastWiz.public = N.pub; }
     /* la réponse santé n’est pas gardée */
     p.lvTest = { d: todayISO(), lv: r.lv, raw: r.raw || r.lv, mean: Math.round(r.mean * 100) / 100, act: r.act }; UI.nv = null; UI.wiz = null; save(); closeModal(); if (!p.program) UI.tab = 'prog'; render(); scrollTo(0, 0); toast(p.program ? 'Niveau enregistré. Il servira au prochain programme.' : 'Niveau enregistré : choisis ton objectif');
@@ -9302,6 +9310,62 @@ setDone = (base => function (ei, si) {
   const k = s.id + ei; if (e.presc.plyo || e.presc.power || !isLoadable(EX[e.ex], P()) || (UI.noKg = UI.noKg || {})[k]) return;
   UI.noKg[k] = 1; toast('Note aussi le poids : PAO le reprendra la prochaine fois');
 })(setDone);
+
+/* PAO v3.7 — tractions : partir du vrai nombre ; « Mes coachés » : dernière séance, prochaine séance et douleur d’un coup d’œil */
+'use strict';
+
+/* ================= Nombre maximal de reps connu ================= */
+/* p.maxR = { tractions: { n, d } }, rempli par le test de niveau */
+function maxRep(p, id) { const m = (p.maxR || {})[id]; if (!m || !(m.n > 0)) return null; const b = (p.best || {})[id]; return { n: Math.max(m.n, b && b.d >= m.d && b.reps || 0), d: m.d }; }
+function setMaxRep(p, id, n) {
+  (p.maxR = p.maxR || {})[id] = { n, d: todayISO() };
+  /* poids connu et 12 reps au plus : même calcul que Outils → Tests de départ */
+  const w = bwCoef(EX[id]) * bwKg(p), v = w && n <= 12 ? Math.round(e1rm(w, n, 10) * 10) / 10 : 0; if (v && v !== currentE1(p, id)) pushE1(p, id, v, 'test');
+}
+/* Choix de l’appli : première fois sans aide = max moins la réserve du RPE visé ; sous la zone prévue, moitié du max au moins (sauf sport santé et seniors) */
+const firstReps = (p, m, ps) => { const r = Math.max(1, m.n - Math.ceil(10 - ps.rpe)); return r < ps.rMin && ![(p.program || {}).public, p.info.public].some(x => x === 'sante' || x === 'senior') ? Math.max(r, Math.ceil(m.n / 2)) : Math.min(r, 30); };
+bwFill = (base => function (e, p) {
+  base(e, p); const ps = e.presc, m = maxRep(p, e.ex); if (!m || e.fixed || !ps.rpe || ps.unit || !isBW(EX[e.ex]) || e.bwMode !== 'pdc' || lastBW(p, e.ex, 'pdc', DB.draft && DB.draft.id)) return;
+  const n = firstReps(p, m, ps); e.sets.forEach(x => { if (x.type === 'work' && !x.done) x.reps = x.trep = n; }); e.bwOver = n > ps.rMax + 1;
+  ps.note = `Tu en fais ${m.n} d’affilée : séries de ${n} pour garder de la marge.${n < ps.rMin ? ' Ajoute une rep quand c’est facile.' : ''}`;
+})(bwFill);
+/* il reste moins de la moitié des reps prévues : on propose l’aide, si le matériel est là et si la personne n’a pas déjà choisi son mode */
+makeSessionEx = (base => function (pr, wk, ti, sl, p, light) {
+  const e = base(pr, wk, ti, sl, p, light), ps = e.presc, m = maxRep(p, e.ex);
+  if (!m || e.fixed || !ps.rpe || ps.unit || !isBW(EX[e.ex])) return e;
+  const last = lastBW(p, e.ex, 'pdc'), r = last ? (e.sets.find(x => x.type === 'work') || {}).reps || 1 : Math.max(1, m.n - Math.ceil(10 - ps.rpe));
+  if (canAssist(EX[e.ex]) && !(p.bwMode || {})[e.ex] && r < ps.rMin / 2 && eqOK(EX.tractions_assist, equipSet(p))) { e.bwMode = 'assist'; ps.note = `Tu en fais ${m.n} d’affilée : commence avec un élastique ou une machine. Sans aide : touche « Poids du corps ».`; bwFill(e, p); }
+  else if (!last && e.bwMode === 'pdc') bwFill(e, p); // remet la consigne du vrai nombre
+  return e;
+})(makeSessionEx);
+
+/* ================= Mes coachés ================= */
+const relDay = d => { const n = dayDiff(todayISO(), d); return n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n === -1 ? 'hier' : new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); };
+/* prochaine séance de muscu : jour prévu et nom, ou seulement le nom si aucun jour n’est fixé */
+function nextOf(p) {
+  const pr = p.program; if (!pr || pr.progress.week > pr.weeks) return null;
+  const n = upNames(p), d = Object.keys(n).filter(x => x >= todayISO()).sort()[0]; if (d) return { d, n: n[d] };
+  const t = pr.templates[pr.progress.idx]; return t ? { d: null, n: t.name } : null;
+}
+function coachRow(r) {
+  const x = r.x, w = (x.wellness || []).slice(-1)[0], ls = (x.sessions || []).slice(-1)[0], nx = nextOf(x), old = x.syncAt ? dayDiff(new Date(x.syncAt - new Date(x.syncAt).getTimezoneOffset() * 6e4).toISOString().slice(0, 10), todayISO()) : 0;
+  const pain = w && w.pain > 0 && w.d >= addDaysISO(todayISO(), -7) ? `<div class="cl"><span>Douleur</span><b style="color:var(--${w.pain > 5 ? 'bad' : w.pain > 2 ? 'warn' : 'tx2'})">${fmt(num(w.pain))}/10${w.zone ? ' ' + esc(w.zone) : ''}<small> · ${relDay(w.d)}</small></b></div>` : '';
+  const chips = [r.goal ? `<span class="chip ${r.week >= r.goal ? 'ok' : ''}">${r.week}/${r.goal} cette semaine</span>` : '', x.program ? `<span class="chip ${r.adh >= 80 ? 'ok' : r.adh >= 50 ? 'warn' : 'bad'}">assiduité ${r.adh} %</span>` : '', ...r.alerts.filter(a => a[2] !== 'pain' && !['aucune séance', 'programme terminé'].includes(a[1])).map(a => `<span class="chip ${a[0]}">${esc(a[1])}</span>`), old >= 7 ? `<span class="chip warn">dernier envoi il y a ${old} j</span>` : ''];
+  return `<div class="corow"><div class="row between" style="flex-wrap:nowrap"><span style="min-width:0"><b>${esc(x.name)}</b>${x.program ? `<span class="tiny dim" style="display:block">${esc(GOALS[x.program.goal].label)} · sem. ${Math.min(x.program.progress.week, x.program.weeks)}/${x.program.weeks}</span>` : ''}</span>${x.id === DB.active ? '<span class="chip acc">actif</span>' : `<button class="btn sm" data-a="switchProfile" data-v="${x.id}" aria-label="Ouvrir ${esc(x.name)}">Ouvrir</button>`}</div>
+    <div class="cl"><span>Dernière</span><b>${ls ? `${relDay(ls.d)}<small> · ${esc(ls.name || 'Séance')}${ls.srpe ? ` · RPE ${fmt(num(ls.srpe))}` : ''}</small>` : 'aucune'}</b></div>
+    <div class="cl"><span>Prochaine</span><b>${nx ? `${nx.d ? relDay(nx.d) : 'jour libre'}<small> · ${esc(nx.n)}</small>` : x.program ? 'programme terminé' : 'pas de programme'}</b></div>${pain}
+    <div class="row" style="gap:6px;margin-top:8px">${chips.join('')}</div></div>`;
+}
+const coachList = () => `<div class="colist">${coachRows().map(coachRow).join('')}</div>`;
+/* bouton du haut : le tableau dès qu’il y a plusieurs profils, sans passer par l’onglet Profil */
+A.pchip = (base => function (el) {
+  if (Object.keys(DB.profiles).length < 2) return base.call(A, el);
+  openModal(`<h2>Mes coachés</h2><p class="tiny dim">Ceux à regarder en premier sont en haut.</p>${coachList()}<button class="btn block" style="margin-top:12px" data-a="addProfile">+ Nouveau profil / coaché</button><button class="btn ghost block" style="margin-top:8px" data-a="closeModal">Fermer</button>`);
+})(A.pchip);
+/* séances prévues déplacées par le coaché : sans elles, le jour affiché chez le coach serait faux */
+syncPayload = (base => function (p, o) { const d = base(p, o); d.moves = (p.moves || []).filter(m => m.to >= addDaysISO(todayISO(), -7)); return d; })(syncPayload);
+syncMerge = (base => function (p, d) { if (Array.isArray(d.moves)) p.moves = d.moves.filter(m => m && isDay(m.from) && isDay(m.to) && WK_ROWS.some(([k]) => k === m.k)).slice(-200).map(m => ({ k: m.k, from: m.from, to: m.to })); return base(p, d); })(syncMerge);
+FIND.push({ i: '👥', t: 'Mes coachés', s: 'Dernière séance, prochaine, douleur', go: ['pchip', {}], w: 'coach profil changer suivi assiduite' });
 
 </script>
 </body>

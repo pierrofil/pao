@@ -330,3 +330,6 @@ a[data-a=weekGoals]{display:inline-block;padding:12px 8px;margin:-12px -8px}
 details.data summary{padding:10px 0;margin:-4px 0}
 .exline.hx .rx{white-space:normal}
 #toast{pointer-events:none}#session.open~#toast{bottom:calc(142px + var(--safe-b))}
+/* v3.7 : tableau des coachés */
+.corow{padding:12px 0;border-top:1px solid var(--line)}.corow:first-child{border-top:0}
+.cl{display:flex;gap:10px;font-size:.88rem;margin-top:5px;line-height:1.35}.cl>span{flex:none;width:76px;color:var(--tx2)}.cl b{min-width:0}.cl small{font-size:inherit;font-weight:400;color:var(--tx2)}

@@ -312,10 +312,10 @@ function warmCard() {
 }
 
 /* ================= Tableau de bord des coachés ================= */
-function coachDash() {
+function coachRows() {
   const profs = Object.values(DB.profiles);
   const ws = weekStartISO(todayISO());
-  const rows = profs.map(x => {
+  return profs.map(x => {
     const ss = x.sessions || [];
     const last = ss.length ? ss[ss.length - 1].d : null;
     const days = last ? Math.round((new Date(todayISO() + 'T12:00') - new Date(last + 'T12:00')) / 864e5) : null;
@@ -329,16 +329,15 @@ function coachDash() {
     const w = (x.wellness || []).slice(-1)[0];
     const alerts = [];
     if (vacNow(x)) alerts.push(['acc', 'en vacances']); else if (days === null) alerts.push(['warn', 'aucune séance']); else if (days >= 7) alerts.push(['warn', `${days} j sans séance`]);
-    if (w && w.pain > 5 && w.d >= addDaysISO(todayISO(), -7)) alerts.push(['bad', `douleur ${w.pain}/10${w.zone ? ' ' + w.zone : ''}`]);
+    if (w && w.pain > 5 && w.d >= addDaysISO(todayISO(), -7)) alerts.push(['bad', `douleur ${w.pain}/10${w.zone ? ' ' + w.zone : ''}`, 'pain']);
     if (w && w.d >= addDaysISO(todayISO(), -3) && hooperFlag(x.wellness, w).flag) alerts.push(['warn', 'récup moins bonne']);
     if (x.program && x.program.progress.week > x.program.weeks) alerts.push(['acc', 'programme terminé']);
     return { x, last, week, goal, adh, alerts, score: alerts.filter(a => a[0] === 'bad').length * 10 + alerts.length };
   }).sort((a, b) => b.score - a.score);
+}
+function coachDash() {
   return `<div class="card"><div class="row between"><h2>Mes coachés</h2><button class="btn sm primary" data-a="addProfile">+ Ajouter</button></div>
-    <div class="list">${rows.map(r => `<div class="it" style="align-items:flex-start"><div style="flex:1"><b>${esc(r.x.name)}</b>${r.x.id === DB.active ? ' <span class="chip acc">actif</span>' : ''}
-      <div class="tiny dim">${r.x.program ? esc(GOALS[r.x.program.goal].label) + ' · sem. ' + Math.min(r.x.program.progress.week, r.x.program.weeks) + '/' + r.x.program.weeks : 'Pas de programme'} · dernière séance : ${r.last ? fdate(r.last) : '—'}</div>
-      <div class="row" style="margin-top:5px"><span class="chip">${r.week}/${r.goal} cette semaine</span><span class="chip ${r.adh >= 80 ? 'ok' : r.adh >= 50 ? 'warn' : 'bad'}">assiduité ${r.adh} %</span>${r.alerts.map(a => `<span class="chip ${a[0]}">${esc(a[1])}</span>`).join('')}</div></div>
-      ${r.x.id === DB.active ? '' : `<button class="btn sm" data-a="switchProfile" data-v="${r.x.id}">Ouvrir</button>`}</div>`).join('')}</div>
+    ${coachList()}
     <p class="tiny dim">Les coachés qui utilisent PAO sur leur propre téléphone t’envoient leur profil (« Envoyer ce profil ») pour que tu voies leurs séances ici.</p></div>`;
 }
 

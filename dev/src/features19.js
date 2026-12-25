@@ -23,6 +23,7 @@ const NV_Q = [
   { k: 'kg', t: 'Tes charges, si tu les connais', s: 'Une série récente suffit : le poids et le nombre de reps. Laisse vide ce que tu ne sais pas.', if: a => a.time > 0 && a.tech > 1, form: 1 },
   { k: 'pu', t: 'La pompe la plus dure que tu fais 8 fois proprement ?', s: 'Ne teste que si tu te sens bien.', fig: 1, o: [['pompes', 'Classique, au sol', ''], ['pompes_inclinees', 'Mains sur un banc', ''], ['pompes_genoux', 'Sur les genoux', ''], ['pompes_hautes', 'Mains sur une table', ''], ['pompes_mur', 'Contre un mur', '']] },
   { k: 'tr', t: 'Et les tractions ?', s: '', fig: 1, o: [['tractions', 'Au moins 3 sans aide', ''], ['tractions_assist', 'Avec un élastique ou une machine', ''], ['rowing_inverse', 'Pas encore : rowing sous une barre basse', ''], ['tirage_elast', 'Pas encore : tirage à l’élastique', '']] },
+  { k: 'trn', t: 'Combien de tractions d’affilée, sans aide ?', s: 'Bras tendus en bas, menton au-dessus de la barre. Ton vrai nombre aujourd’hui : PAO part de là pour tes séries.', if: a => a.tr === 'tractions', num: [1, 60] },
   { k: 'ch', t: 'Te lever d’une chaise 10 fois sans les mains ?', s: '', fig: 1, o: [['squat_goblet', 'Facile', 'je peux ajouter du poids'], ['squat_pdc', 'J’y arrive', 'sans poids en plus'], ['squat_chaise', 'C’est dur', ''], ['squat_appui', 'J’ai besoin d’un appui', '']] },
   { k: 'saut', t: 'Sauter te pose problème ?', s: 'Genou, cheville, dos, périnée, appréhension…', o: [['box_jump', 'Non', ''], ['box_bas', 'Un peu', 'je préfère de petits sauts'], ['box_montee', 'Oui', 'pas de saut pour moi']] },
   { k: 'sante', t: 'Dernière question : ta santé', s: 'As-tu un problème de cœur ou de tension, une douleur dans la poitrine, des vertiges ou malaises, une maladie chronique suivie, une blessure que le sport pourrait aggraver, une grossesse en cours, ou un avis médical qui limite le sport ?', o: [[0, 'Non, rien de tout ça', ''], [1, 'Oui, au moins un', '']], note: 'Ta réponse n’est pas enregistrée. Si tu réponds oui et que tu appliques le résultat, seul le mode « Sport santé » reste dans ton profil et ton programme.' },
@@ -47,10 +48,12 @@ function nvDraw() {
   const N = UI.nv; if (!N) return; const l = nvList(N.a), q = l[N.i]; if (!q) { nvResult(); return; }
   const v = N.a[q.k];
   openModal(`<div class="nvp"><i style="width:${Math.round(N.i / l.length * 100)}%"></i></div><div class="tiny dim">Question ${N.i + 1} sur ${l.length}</div><h2 style="margin:6px 0">${q.t}</h2>${q.s ? `<p class="small muted">${q.s}</p>` : ''}
-    ${q.form ? nvForm(N) : `<div class="opts nvo">${q.o.map(([x, t, s]) => `<button class="opt ${v === x ? 'on' : ''}" data-a="nvPick" data-v="${x}">${q.fig ? figThumb(EX[x]).replace('class="figt"', 'class="figt sm"') : ''}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`).join('')}</div>`}
+    ${q.form ? nvForm(N) : q.num ? nvNumF(N, q) : `<div class="opts nvo">${q.o.map(([x, t, s]) => `<button class="opt ${v === x ? 'on' : ''}" data-a="nvPick" data-v="${x}">${q.fig ? figThumb(EX[x]).replace('class="figt"', 'class="figt sm"') : ''}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></button>`).join('')}</div>`}
     ${q.note ? `<p class="tiny dim">${q.note}</p>` : ''}
     <div class="row" style="margin-top:12px">${N.i ? '<button class="btn" data-a="nvBack">Retour</button>' : ''}<button class="btn ghost" data-a="nvQuit">Quitter</button></div>`);
 }
+/* un nombre, ou « je ne sais pas » */
+const nvNumF = (N, q) => `<label class="field"><span>Nombre de reps</span><input inputmode="numeric" id="nvNum" value="${esc(N.a[q.k] || (maxRep(P(), 'tractions') || {}).n || '')}"></label><button class="btn primary block" data-a="nvNum">Continuer</button><button class="btn ghost block" style="margin-top:8px" data-a="nvNumNo">Je ne sais pas</button>`;
 function nvForm(N) {
   return `<div class="grid2"><label class="field"><span>Sexe (seuils différents)</span><select id="nvSex"><option value="">—</option><option value="F" ${N.sex === 'F' ? 'selected' : ''}>Femme</option><option value="M" ${N.sex === 'M' ? 'selected' : ''}>Homme</option></select></label><label class="field"><span>Ton poids (kg)</span><input inputmode="decimal" id="nvBw" value="${esc(N.bw)}"></label></div>
     ${Object.keys(NV_REL.M).map(id => `<div class="field"><span>${esc(EX[id].n)}${N.had[id] ? ` · 1RM connu : ${fmt(N.had[id])} kg` : ''}</span><div class="grid2"><input inputmode="decimal" data-nk="${id}" placeholder="kg (barre comprise)" aria-label="${esc(EX[id].n)}, charge" value="${esc((N.raw && N.raw[id] || [])[0] || '')}"><input inputmode="numeric" data-nr="${id}" placeholder="reps" aria-label="${esc(EX[id].n)}, répétitions" value="${esc((N.raw && N.raw[id] || [])[1] || '')}"></div></div>`).join('')}
@@ -67,7 +70,7 @@ function nvResult() {
     ${r.noForce && !r.none ? '<p class="tiny dim">Sans tes charges, le critère de force n’est pas compté. Refais le test quand tu les connaîtras.</p>' : ''}
     <div class="card"><div class="row" style="gap:12px;flex-wrap:nowrap"><span style="font-size:1.9rem">${A3[1]}</span><span><b>${A3[0]}</b><span class="small muted" style="display:block">${A3[2]}</span></span></div></div>
     ${a.sante ? '<div class="alert warn"><span class="ic">!</span><div><b>Avant de commencer, parles-en à ton médecin.</b> Montre-lui le programme si tu peux. PAO règlera les séances en mode « Sport santé », plus progressif, mais ça ne remplace pas son avis. Douleur dans la poitrine, malaise ou essoufflement inhabituel : arrête et appelle le 15 ou le 112.</div></div>' : ''}
-    <h3>Ce que PAO va régler</h3><ul class="small" style="padding-left:18px;margin:6px 0"><li>Niveau : <b>${NV_L[r.lv]}</b> (exercices, nombre de séries, difficulté)</li><li>Pompes : <b>${esc(EX[a.pu].n)}</b></li><li>Tractions : <b>${esc(EX[a.tr].n)}</b></li><li>Squat : <b>${esc(EX[a.ch].n)}</b></li><li>Sauts : <b>${esc(EX[a.saut].n)}</b></li>${pub ? `<li>Public : <b>${esc(PUBLICS[pub])}</b></li>` : ''}</ul>
+    <h3>Ce que PAO va régler</h3><ul class="small" style="padding-left:18px;margin:6px 0"><li>Niveau : <b>${NV_L[r.lv]}</b> (exercices, nombre de séries, difficulté)</li><li>Pompes : <b>${esc(EX[a.pu].n)}</b></li><li>Tractions : <b>${esc(EX[a.tr].n)}${a.tr === 'tractions' && a.trn ? ` (${a.trn} d’affilée)` : ''}</b></li><li>Squat : <b>${esc(EX[a.ch].n)}</b></li><li>Sauts : <b>${esc(EX[a.saut].n)}</b></li>${pub ? `<li>Public : <b>${esc(PUBLICS[pub])}</b></li>` : ''}</ul>
     <button class="btn primary block" data-a="nvApply">${p.program ? 'Appliquer à mon profil' : 'Appliquer et créer mon programme'}</button><div class="row" style="margin-top:8px"><button class="btn" data-a="nvBack">Retour</button><button class="btn ghost" data-a="nvQuit">Quitter sans rien changer</button></div>
     <details class="data"><summary>Comment c’est calculé ?</summary><p class="small muted">Le niveau de musculation suit un modèle publié en 2021 : 5 critères notés de 1 à 4, puis la moyenne. Ses auteurs le proposent à partir de la littérature ; il n’a pas encore été validé par une étude. Les paliers de coupure et d’expérience passée sont adaptés par l’appli. Le niveau d’activité suit le repère de l’OMS et les catégories de McKay 2022, simplifiées. C’est un point de départ : l’appli corrige ensuite les charges avec tes RPE.</p>${['santos2021', 'oms2020', 'mckay2022'].map(k => `<div class="src">${esc(SOURCES[k])}</div>`).join('')}</details>`);
 }
@@ -76,6 +79,8 @@ Object.assign(A, {
   nvGo: () => nvStart(), nvQuit: () => { UI.nv = null; closeModal(); },
   nvBack: () => { UI.nv.i = Math.max(0, Math.min(UI.nv.i, nvList(UI.nv.a).length) - 1); nvDraw(); },
   nvPick: el => { const N = UI.nv, q = nvList(N.a)[N.i], x = q.o.find(o => String(o[0]) === el.dataset.v); if (!x) return; N.a[q.k] = x[0]; N.i++; nvDraw(); },
+  nvNum: () => { const N = UI.nv, q = nvList(N.a)[N.i], v = num($('#nvNum').value); if (!(v >= q.num[0] && v <= q.num[1])) { toast(`Entre un nombre de ${q.num[0]} à ${q.num[1]}, ou touche « Je ne sais pas »`); return; } N.a[q.k] = Math.round(v); N.i++; nvDraw(); },
+  nvNumNo: () => { const N = UI.nv; delete N.a[nvList(N.a)[N.i].k]; N.i++; nvDraw(); },
   nvSkip: () => { const N = UI.nv; N.sex = $('#nvSex').value; N.bw = $('#nvBw').value; N.i++; nvDraw(); },
   nvForm: () => {
     const N = UI.nv; N.sex = $('#nvSex').value; N.bw = $('#nvBw').value; N.raw = {}; N.a.e1 = { ...N.had }; let bad = 0, any = Object.keys(N.had).length;
@@ -87,6 +92,7 @@ Object.assign(A, {
     p.info.level = r.lv; if (N.pub) p.info.public = N.pub; if (N.sex) p.info.sex = N.sex; const bw = num(N.bw); if (bw && bw !== num(p.info.bw)) setBW(bw);
     if (N.raw) Object.keys(N.raw).forEach(id => { if (a.e1[id] && a.e1[id] !== N.had[id]) pushE1(p, id, a.e1[id], 'test'); });
     [['pompes', a.pu], ['tractions', a.tr], ['squat', a.ch], ['sauts', a.saut]].forEach(([k, id]) => { const f = LADDERS.find(x => x.k === k); setLv(p, k, id === f.l[0] ? null : id); });
+    if (a.tr === 'tractions' && a.trn) setMaxRep(p, 'tractions', a.trn);
     if (p.lastWiz) { p.lastWiz.level = r.lv; if (N.pub) p.lastWiz.public = N.pub; }
     /* la réponse santé n’est pas gardée */
     p.lvTest = { d: todayISO(), lv: r.lv, raw: r.raw || r.lv, mean: Math.round(r.mean * 100) / 100, act: r.act }; UI.nv = null; UI.wiz = null; save(); closeModal(); if (!p.program) UI.tab = 'prog'; render(); scrollTo(0, 0); toast(p.program ? 'Niveau enregistré. Il servira au prochain programme.' : 'Niveau enregistré : choisis ton objectif');
