@@ -1,0 +1,78 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+        ctx = await b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, accept_downloads=True)
+        await ctx.grant_permissions(['clipboard-read','clipboard-write'])
+        pg = await ctx.new_page(); errs=[]
+        await pg.add_init_script('window.PAO_FLAT=1'); pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto('http://localhost:8765/index.html'); await pg.wait_for_timeout(300)
+        # profil: sexe/naissance/taille
+        await pg.click('[data-tab="prof"]')
+        await pg.fill('[data-pf="info.birth"]','1955'); await pg.dispatch_event('[data-pf="info.birth"]','change')
+        await pg.select_option('[data-pf="info.sex"]','F'); await pg.wait_for_timeout(100)
+        await pg.fill('[data-pf="info.height"]','162'); await pg.dispatch_event('[data-pf="info.height"]','change')
+        await pg.fill('[data-pf="info.bw"]','64'); await pg.dispatch_event('[data-pf="info.bw"]','change')
+        # programme avec superséries
+        await pg.click('[data-tab="prog"]'); await pg.click('[data-a="wiz"][data-k="goal"][data-v="hypertrophie"]')
+        await pg.check('[data-f="wizChk"][data-k="supersets"]'); await pg.click('[data-a="wizGo"]'); await pg.wait_for_timeout(200)
+        print('sslink in prog', len(await pg.query_selector_all('.exline.sslink')))
+        await pg.screenshot(path='shots/40_prog_ss.png', full_page=True)
+        # séance: superset flow
+        await pg.click('[data-tab="home"]'); await pg.click('[data-a="startSession"]'); await pg.wait_for_timeout(300)
+        print('ss cards', len(await pg.query_selector_all('#session .exc.ssg')))
+        # WOD
+        await pg.click('[data-a="sessionHide"]')
+        await pg.click('[data-tab="tools"]'); await pg.click('[data-a="tool"][data-v="wod"]')
+        await pg.click('[data-a="wodMode"][data-v="tabata"]')
+        await pg.fill('[data-wod="work"]','2'); await pg.dispatch_event('[data-wod="work"]','input')
+        await pg.fill('[data-wod="rest"]','1'); await pg.dispatch_event('[data-wod="rest"]','input')
+        await pg.fill('[data-wod="trounds"]','2'); await pg.dispatch_event('[data-wod="trounds"]','input')
+        await pg.click('[data-a="wodStart"]'); await pg.wait_for_timeout(11200)
+        await pg.screenshot(path='shots/41_wod.png'); print('wod:', (await pg.inner_text('#wod'))[:60].replace('\n',' | '))
+        await pg.wait_for_timeout(5000); print('wod end:', (await pg.inner_text('#wod'))[:80].replace('\n',' | '))
+        await pg.click('[data-a="wodSave"]'); await pg.click('[data-a="cdRPE"][data-v="8"]'); await pg.click('[data-a="saveCardio"]')
+        # custom exercise
+        await pg.click('[data-a="tool"][data-v=""]'); await pg.click('[data-a="tool"][data-v="exos"]'); await pg.click('[data-a="cxNew"]')
+        await pg.fill('[data-cx="n"]','Aqua-jogging'); await pg.dispatch_event('[data-cx="n"]','input')
+        await pg.check('[data-cx="m"][data-k="quad"]'); await pg.check('[data-cx="timed"]')
+        await pg.click('[data-a="cxSave"]'); print('custom ex count', await pg.evaluate("Object.keys(JSON.parse(localStorage.pao_db_v1).customEx).length"))
+        # custom session
+        await pg.click('[data-a="tool"][data-v=""]'); await pg.click('[data-a="tool"][data-v="seances"]'); await pg.click('[data-a="csNew"]')
+        await pg.fill('[data-csf="name"]','Renfo tri'); await pg.dispatch_event('[data-csf="name"]','input')
+        await pg.click('[data-a="csPick"]'); await pg.fill('[data-q=pick]', 'e'); await pg.click('#pkList [data-a="pkGo"][data-v="squat_goblet"]')
+        await pg.click('[data-a="csPick"]'); await pg.fill('[data-q=pick]', 'e'); await pg.click('#pkList [data-a="pkGo"][data-v="pallof"]')
+        await pg.check('[data-csi="0"][data-k="ss"]'); await pg.wait_for_timeout(100)
+        await pg.click('[data-a="csSave"]'); await pg.screenshot(path='shots/42_cs.png', full_page=True)
+        await pg.click('[data-a="csToProg"]')
+        # sport santé test chair (fast forward)
+        await pg.click('[data-a="tool"][data-v=""]'); await pg.click('[data-a="tool"][data-v="sante"]'); await pg.click('[data-a="htStart"][data-v="tug"]')
+        await pg.click('[data-a="htGo"]'); await pg.wait_for_timeout(1300); await pg.click('[data-a="htStop"]')
+        await pg.fill('[data-htf="val"]','13.8'); await pg.dispatch_event('[data-htf="val"]','input'); await pg.click('[data-a="htSave"]')
+        await pg.click('[data-a="htStart"][data-v="chair"]'); await pg.click('[data-a="htGo"]')
+        for i in range(10): await pg.click('[data-a="htCount"]')
+        await pg.evaluate("UI.ht.t0 -= 29500"); await pg.wait_for_timeout(800)
+        await pg.click('[data-a="htSave"]'); await pg.wait_for_timeout(200)
+        await pg.screenshot(path='shots/43_sante.png', full_page=True)
+        # QR share + receive in another context
+        await pg.click('[data-tab="prof"]'); await pg.click('[data-a="shareQR"]'); await pg.wait_for_timeout(500)
+        await pg.screenshot(path='shots/44_qr.png'); url = await pg.evaluate("UI.shareUrl"); print('url len', len(url))
+        await pg.click('#modal [data-a="closeModal"]')
+        # report (print stubbed)
+        await pg.evaluate("window.print=()=>{window.__printed=document.getElementById('print').innerText.length}")
+        await pg.click('[data-a="reportBox"]'); await pg.click('[data-a="reportGo"]'); print('report chars', await pg.evaluate("window.__printed"))
+        async with pg.expect_download() as d: await pg.click('[data-a="csvSets"]')
+        dl=await d.value; print('csv', dl.suggested_filename, open(await dl.path(),encoding='utf-8-sig').read().splitlines()[:2])
+        async with pg.expect_download() as d: 
+            await pg.click('[data-a="icsBox"]'); await pg.click('[data-a="icsGo"]')
+        dl=await d.value; txt=open(await dl.path()).read(); print('ics events', txt.count('BEGIN:VEVENT'))
+        pg2 = await (await b.new_context(viewport={'width':390,'height':844})).new_page(); pg2.on('pageerror', lambda e: errs.append('P2 '+str(e)))
+        await pg2.goto(url); await pg2.wait_for_timeout(900); print('incoming modal:', (await pg2.inner_text('#modal'))[:60].replace('\n',' | '))
+        await pg2.click('[data-a="incomingGo"][data-v="new"]'); await pg2.wait_for_timeout(200)
+        print('imported templates', await pg2.evaluate("P().program.templates.map(t=>t.name).join(',')"))
+        # custom session start
+        await pg.click('[data-tab="home"]'); await pg.click('[data-a="resumeSession"]'); await pg.click('[data-a="sessionMenu"]'); await pg.click('[data-a="abandon"]'); await pg.click('[data-a="confirmOk"]')
+        await pg.click('[data-a="csStart"]'); await pg.wait_for_timeout(300); await pg.screenshot(path='shots/45_cs_session.png')
+        print('ERR', errs); await b.close()
+asyncio.run(main())

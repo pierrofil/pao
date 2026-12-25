@@ -1,0 +1,13 @@
+# Journal des versions
+
+- v3.0 (25/12/2026) : lisibilité. Profil et programme en sections, outils rangés par usage, recherche, check-in replié, séance guidée (série active, réglages ± sans clavier, exercices finis repliés), textes plus grands et plus contrastés.
+- v2.9 : niveaux par mouvement et remplacements permanents.
+- v2.8 : WOD à deux. v2.7 et v2.6 : ballons. v2.5 : HYROX, traîneau, ergomètres, cordes, Swiss ball. v2.4 : vacances.
+
+## Idées à étudier
+- Séance par muscles qui remplace la séance du jour et fait avancer le programme (proposé, pas encore de réponse).
+- Mètres et temps notés ensemble sur les ergomètres.
+- Essai sur de vrais téléphones, iPhone et Android.
+
+## Refusé ou écarté
+- Lien Strava payant : import de fichiers à la place.
