@@ -83,9 +83,13 @@ function syncMerge(p, d) {
   if (Array.isArray(d.vacs)) p.vacs = d.vacs;
   /* programme : le sien remplace le tien, sauf si tu as modifié le tien depuis */
   if (d.program) {
-    const mine = p.program;
-    if (!mine || mine.id === d.program.id && (!p.syncSig || p.syncSig === progSig(mine)) || p.syncSig && p.syncSig === progSig(mine)) { p.program = d.program; p.syncSig = progSig(d.program); r.prog = ''; }
-    else { if (mine.weeks === d.program.weeks && mine.templates.length === d.program.templates.length) mine.progress = d.program.progress; r.prog = 'Tu as modifié son programme ici : ta version est gardée.'; }
+    const mine = p.program, his = d.program, sigT = x => JSON.stringify([x.goal, x.weeks, x.templates.map(t => t.slots.map(s => s.ex))]), clean = !!mine && p.syncSig === progSig(mine);
+    const keep = msg => { if (mine.weeks === his.weeks && mine.templates.length === his.templates.length) mine.progress = his.progress; r.prog = msg; };
+    const take = () => { p.program = his; p.syncSig = progSig(his); };
+    if (!mine) take();
+    else if (mine.id === his.id) { if ((his.rev || 0) < (mine.rev || 0)) keep('Il n’a pas encore ouvert ta dernière mise à jour du programme.'); else if (clean || !p.syncSig) take(); else keep('Tu as modifié son programme ici : ta version est gardée. Pense à lui envoyer la mise à jour.'); }
+    else if (sigT(mine) === sigT(his) || (clean && !mine.rev) || (p.progSent && Date.parse(his.createdAt + 'T23:59') > p.progSent && clean)) take();
+    else keep('Son programme est différent du tien : ta version est gardée.');
   }
   if (p.id !== d.from) p.syncFrom = [...new Set([...(p.syncFrom || []), d.from])];
   p.syncAt = d.at; save(); return r;
