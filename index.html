@@ -5331,7 +5331,7 @@ Object.assign(A, {
   /* bilan, CSV, agenda */
   reportBox: () => openModal(`<h2>Bilan PDF de ${esc(P().name)}</h2><div class="field"><span>Période</span><div class="seg">${[[4, '4 sem.'], [8, '8 sem.'], [12, '12 sem.'], [0, 'Tout']].map(([v, l]) => `<button class="${(UI.repW ?? 8) === v ? 'on' : ''}" data-a="repW" data-v="${v}">${l}</button>`).join('')}</div></div>
       <label class="chk"><input type="checkbox" id="repNotes"> Inclure les notes du profil</label>
-      <label class="field"><span>Nom du coach (en-tête)</span><input id="repCoach" value="${esc(DB.settings.coach || '')}" placeholder="Pierre Berbin"></label>
+      <label class="field"><span>Nom du coach (en-tête)</span><input id="repCoach" value="${esc(DB.settings.coach || '')}" placeholder="Ton nom"></label>
       <button class="btn primary block" data-a="reportGo">Générer et imprimer / PDF</button><p class="tiny dim">Dans la fenêtre d’impression, choisis « Enregistrer en PDF ».</p>`),
   repW: el => { UI.repW = +el.dataset.v; document.querySelectorAll('[data-a="repW"]').forEach(b => b.classList.toggle('on', b === el)); },
   reportGo: () => {
