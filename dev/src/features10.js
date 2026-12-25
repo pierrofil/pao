@@ -2,13 +2,32 @@
 'use strict';
 
 /* Part du poids du corps soulevée.
-   BW_RM : utilisée pour le 1RM. Tractions et dips : tout le corps est suspendu ; pompes 64 %, mains surélevées de 30 cm 55 % (Ebben 2011, Wurm 2010).
-   BW_TON : approximations de l’appli, pour le tonnage seulement. */
+   BW_RM : utilisée aussi pour le 1RM. Tractions et dips : tout le corps ; pompes : mesures sur plateforme de force (Ebben 2011, Wurm 2010).
+   BW_TON : pour le tonnage seulement. Origine dans BW_SRC : mesuré (m), calculé d’après la masse des segments du corps (c : de Leva 1996), choix de l’appli (a).
+   0,88 = corps moins jambes sous le genou et pieds, comme McBride 2009 pour squats et sauts sans charge. */
 const BW_RM = { tractions: 1, tractions_assist: 1, dips: 1, pompes: 0.64, pompes_inclinees: 0.55, pompes_genoux: 0.49, pompes_hautes: 0.41 };
-const BW_TON = { pompes_neg: 0.64, pompes_mur: 0.2, tractions_neg: 1, dips_banc_genoux: 0.4, fente_appui: 0.7, squat_chaise: 0.85, squat_appui: 0.7, releves_genoux: 0.25, genoux_assis: 0.25, crunch_sol: 0.25, burpee_simple: 0.85, burpee_haut: 0.6, box_montee: 0.85, leg_curl_glisse: 0.4, burpee_barre: 1.5, burpee_box: 1.5, t2b: 0.35, sit_up: 0.3, pompes_declinees: 0.7, pompes_swiss: 0.55, pont_swiss: 0.5, squat_swiss: 0.85, leg_curl_swiss: 0.4, leg_curl_swiss_uni: 0.4, ext_dos_swiss: 0.4, rollout_swiss: 0.4, pike_swiss: 0.5, genoux_swiss: 0.4, crunch_swiss: 0.3, squat_pdc: 0.85, squat_uni_box: 0.85, pistol: 0.85, pont_fessier: 0.5, pont_uni: 0.5, hyperext: 0.5, nordic: 0.6, mollets: 0.95, tibial: 0.1, pike: 0.6, rowing_inverse: 0.6, rowing_table: 0.6, dips_banc: 0.5, ytw: 0.1, abd_couche: 0.15, releves: 0.35, ab_rollout: 0.4 };
+const BW_GROUPS = [
+  ['c', 0.88, 'Corps moins le bas des jambes', ['squat_pdc', 'squat_uni_box', 'pistol', 'squat_swiss', 'squat_chaise', 'fente_appui', 'nordic', 'assis_debout_rapide', 'step_over_box', 'box_montee', 'burpee_simple', 'box_jump', 'box_bas', 'box_jump_assis', 'squat_jump', 'cmj', 'broad_jump', 'drop_jump', 'recep_uni', 'skater', 'saut_uni', 'bounds']],
+  ['c', 0.97, 'Corps moins les pieds', ['mollets', 'pogo']],
+  ['c', 0.6, 'Tête, buste et bras', ['sit_up', 'hyperext', 'ext_dos_swiss']],
+  ['c', 0.33, 'Tête, bras et haut du buste', ['crunch_sol', 'crunch_swiss']],
+  ['c', 0.4, 'Les deux jambes', ['releves', 't2b', 'releves_genoux', 'genoux_assis']],
+  ['c', 0.2, 'Une jambe', ['abd_couche']], ['c', 0.25, 'Une jambe et un bras', ['dead_bug', 'bird_dog']], ['c', 0.1, 'Les deux bras', ['ytw']], ['c', 0.03, 'Les pieds', ['tibial']],
+  ['m', 0.7, 'Mesuré pieds sur un support de 30 cm', ['pompes_declinees']], ['m', 0.64, 'Comme une pompe', ['pompes_neg', 'pompes_expl']],
+  ['a', 1.52, 'Une pompe (64 %) + un relevé avec saut (88 %)', ['burpee_barre', 'burpee_box']],
+  ['a', 1, 'Tout le corps suspendu', ['tractions_neg']], ['a', 0.7, 'Varie beaucoup avec l’inclinaison du corps', ['rowing_inverse', 'rowing_table']],
+  ['a', 0.88, 'Relevé complet, mains surélevées', ['burpee_haut']], ['a', 0.7, 'Les bras aident', ['squat_appui']], ['a', 0.6, 'Estimé', ['pike']], ['a', 0.55, 'Estimé', ['pompes_swiss']], ['a', 0.5, 'Estimé', ['pont_fessier', 'pont_uni', 'pont_swiss', 'dips_banc', 'pike_swiss']],
+  ['a', 0.4, 'Estimé', ['dips_banc_genoux', 'leg_curl_swiss', 'leg_curl_swiss_uni', 'leg_curl_glisse', 'ab_rollout', 'rollout_swiss', 'genoux_swiss']], ['a', 0.2, 'Estimé', ['pompes_mur']],
+];
+const BW_TON = {}, BW_SRC = {}; BW_GROUPS.forEach(([src, v, why, l]) => l.forEach(id => { BW_TON[id] = v; BW_SRC[id] = [src, why]; }));
+Object.keys(BW_RM).forEach(id => { BW_SRC[id] = /^pompes/.test(id) ? ['m', 'Mesuré sur plateforme de force'] : ['a', 'Tout le corps suspendu']; });
+/* part comptée dans le tonnage, sauts compris */
+const tonCoef = ex => ex && ex.load === 'poids' && !ex.timed ? BW_RM[ex.id] || BW_TON[ex.id] || 0 : 0;
+/* option : ajouter le corps aux exercices déjà chargés où il monte avec la charge (McBride 2009) */
+const bwAdd = ex => DB.settings && DB.settings.bwAdd && ['barre', 'halteres', 'kb', 'disque', 'sac', 'medball'].includes(ex.load) && (['squat', 'uni_jambe'].includes(ex.p) || ['wall_ball', 'thruster', 'db_snatch'].includes(ex.id)) ? 0.88 : 0;
 const isBW = ex => !!ex && ex.load === 'poids' && !ex.timed && !ex.contacts && !['plyo', 'power', 'bal'].includes(ex.t);
 const bwCoef = ex => (isBW(ex) && BW_RM[ex.id]) || 0;
-const bwTon = ex => bwCoef(ex) || (isBW(ex) && BW_TON[ex.id]) || 0;
+const bwTon = ex => tonCoef(ex);
 const canAssist = ex => ['tractions', 'tractions_assist', 'dips'].includes(ex.id);
 const bwKg = (p, e) => num(e && e.bwkg) || num(p.info && p.info.bw) || 0;
 const bwModeOf = (p, ex) => (p.bwMode || {})[ex.id] || (ex.id === 'tractions_assist' ? 'assist' : 'pdc');

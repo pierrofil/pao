@@ -1,5 +1,6 @@
 # Journal des versions
 
+- v3.1 (25/12/2026) : envoi des séances au coach (fichier .txt partagé, fusion par identifiant, réception Android par share_target), accord pour santé, poids et notes ; part du poids du corps pour 70 exercices, sauts compris (features16.js).
 - v3.0 (25/12/2026) : lisibilité. Profil et programme en sections, outils rangés par usage, recherche, check-in replié, séance guidée (série active, réglages ± sans clavier, exercices finis repliés), textes plus grands et plus contrastés.
 - v2.9 : niveaux par mouvement et remplacements permanents.
 - v2.8 : WOD à deux. v2.7 et v2.6 : ballons. v2.5 : HYROX, traîneau, ergomètres, cordes, Swiss ball. v2.4 : vacances.

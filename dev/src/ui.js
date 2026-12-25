@@ -531,11 +531,11 @@ function viewProf() {
       <div class="row" style="margin-top:8px"><button class="btn sm ghost" data-a="pasteImport" data-v="all">Coller une sauvegarde</button><button class="btn sm ghost" data-a="pasteImport" data-v="profile">Coller un profil</button></div>
       <p class="tiny dim">« Envoyer ce profil » crée un fichier avec le programme et l’historique de ${esc(p.name)} : ton coaché l’ouvre dans sa propre appli PAO avec « Recevoir un profil », et il peut te renvoyer ses séances de la même façon.</p>
       <button class="btn block" style="margin-top:6px" data-a="printProgram" ${p.program ? '' : 'disabled'}>Imprimer / PDF du programme</button>
-      <input type="file" id="fileIn" accept=".json,application/json" style="display:none"></div>
+      <input type="file" id="fileIn" accept=".json,.txt,application/json,text/plain" style="display:none"></div>
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.0</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.1</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -643,7 +643,7 @@ function setDone(ei, si) {
   }
   if (st.done) {
     if (st.type === 'work') {
-      const r0 = st.rpe; if (isBW(ex)) e.bwkg = bwKg(p) || e.bwkg;
+      const r0 = st.rpe; if (tonCoef(ex) || isBW(ex)) e.bwkg = bwKg(p) || e.bwkg;
       shortfall(e, st); adaptNext(e, si);
       if (st.rpe !== r0) toast(`RPE passé à ${fmt(st.rpe)} : tu visais ${st.trep} reps. Corrige-le si tu t’es arrêté avant.`);
       if (!isLoadable(ex, p) && !(st.kg) && e.bwMode !== 'assist' && st.reps > 0 && !e.presc.unit) {

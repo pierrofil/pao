@@ -495,6 +495,8 @@ const MOBI = [
 
 /* Sources : citées dans l'appli (écran Méthode) */
 const SOURCES = {
+  mcbride2009: 'McBride JM et al. (2009). Comparison of methods to quantify volume during resistance exercise. J Strength Cond Res 23(1):106-110.',
+  deleva1996: 'de Leva P (1996). Adjustments to Zatsiorsky-Seluyanov’s segment inertia parameters. J Biomech 29(9):1223-1230.',
   kotarsky2018: 'Kotarsky CJ, Christensen BK, Miller JS, Hackney KJ (2018). Effect of progressive calisthenic push-up training on muscle strength and thickness. J Strength Cond Res 32(3):651-659.',
   kikuchi2017: 'Kikuchi N, Nakazato K (2017). Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit 15(1):37-42.',
   brandt2025: 'Brandt T et al. (2025). Acute physiological responses and performance determinants in Hyrox© – a new running-focused high intensity functional fitness trend. Front Physiol 16:1519240.',

@@ -9,6 +9,26 @@
  "background_color": "#0b0d10",
  "theme_color": "#0b0d10",
  "lang": "fr",
+ "share_target": {
+  "action": "./recevoir",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "files": [
+    {
+     "name": "f",
+     "accept": [
+      "text/plain",
+      ".txt",
+      "application/json",
+      ".json"
+     ]
+    }
+   ]
+  }
+ },
  "icons": [
   {
    "src": "icon-192.png",

@@ -23,13 +23,13 @@ const duoEq = (it, tot) => tot / (it.u === 's' ? 30 : it.u === 'm' ? (it.ex === 
 function duoExercises(w, done, second, p) {
   return w.items.map((it, i) => {
     const n = done.filter(r => r.includes(i)).length, me = duoMine(it), id = vSub(p, it.ex), ex = EX[id]; if (!n) return null; it = { ...it, ex: id };
-    return { ex: id, role: ['core', 'cond', 'plyo', 'power', 'bal'].includes(ex.t) ? ex.t : 'acc', presc: it.u === 'reps' ? {} : { unit: it.u }, eq: Math.round(duoEq(it, n * me) * 10) / 10, bwkg: isBW(ex) ? bwKg(p) || null : undefined, sets: Array.from({ length: n }, () => ({ type: 'work', kg: duoKg(w, it, second), reps: me, rpe: null, done: true })) };
+    return { ex: id, role: ['core', 'cond', 'plyo', 'power', 'bal'].includes(ex.t) ? ex.t : 'acc', presc: it.u === 'reps' ? {} : { unit: it.u }, eq: Math.round(duoEq(it, n * me) * 10) / 10, bwkg: tonCoef(ex) ? bwKg(p) || null : undefined, sets: Array.from({ length: n }, () => ({ type: 'work', kg: duoKg(w, it, second), reps: me, rpe: null, done: true })) };
   }).filter(Boolean);
 }
 function duoStats(w, done, second, p) {
   const e = duoExercises(w, done, second, p), s = { exercises: e, name: w.n, d: todayISO(), end: Date.now() }, load = {};
   e.forEach(x => { const ex = EX[x.ex]; ex.m.forEach(m => load[m] = (load[m] || 0) + x.eq); ex.s.forEach(m => load[m] = (load[m] || 0) + x.eq / 2); });
-  const ton = x => exTonnage(x, p), bar = e.filter(x => !isBW(EX[x.ex])).reduce((a, x) => a + ton(x), 0), bw = e.filter(x => isBW(EX[x.ex])).reduce((a, x) => a + ton(x), 0);
+  const ton = x => exTonnage(x, p), bar = e.filter(x => EX[x.ex].load !== 'poids').reduce((a, x) => a + ton(x), 0), bw = e.filter(x => EX[x.ex].load === 'poids').reduce((a, x) => a + ton(x), 0);
   return { s, load, bar, bw, reps: e.filter(x => !x.presc.unit).reduce((a, x) => a + x.sets.reduce((b, y) => b + y.reps, 0), 0), fat: recoveryState({ sessions: [s], cardio: [] }) };
 }
 const duoN = n => fmtN(Math.round(n * 10) / 10).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -49,7 +49,7 @@ function toolDuo() {
       ${others.length ? `<label class="field"><span>Enregistrer aussi pour</span><select data-duo="partner"><option value="">Personne d’autre</option>${others.map(x => `<option value="${x.id}" ${w.partner === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}
       ${DB.duo ? '<button class="btn primary block" data-a="duoResume">Reprendre le WOD en cours</button>' : '<button class="btn primary block" data-a="duoGo">Lancer (décompte 10 s)</button>'}</div>
     <div class="card"><h3>Ma part</h3><div class="grid3" style="text-align:center"><div><div class="hero-n" style="font-size:1.5rem">${duoN(st.reps)}</div><div class="tiny dim">reps</div></div><div><div class="hero-n" style="font-size:1.5rem">${duoN(Math.round(st.bar + st.bw))}</div><div class="tiny dim">kg au total</div></div><div><div class="hero-n" style="font-size:1.5rem">${R.length}</div><div class="tiny dim">tours</div></div></div>
-      <p class="tiny dim" style="margin-top:8px">Haltères : ${st.bar ? duoN(Math.round(st.bar)) + ' kg' : 'indique ton poids d’haltère'} · poids du corps : ${bwKg(p) ? duoN(Math.round(st.bw)) + ' kg' : 'indique ton poids'}. Burpee compté comme une pompe + un squat. Box jumps, course, ergomètre et tenues ne comptent pas dans le tonnage.</p>
+      <p class="tiny dim" style="margin-top:8px">Haltères : ${st.bar ? duoN(Math.round(st.bar)) + ' kg' : 'indique ton poids d’haltère'} · poids du corps : ${bwKg(p) ? duoN(Math.round(st.bw)) + ' kg' : 'indique ton poids'}. Burpee compté comme une pompe + un squat. Course, ergomètre et tenues ne comptent pas dans le tonnage.</p>
       <table class="t"><tr><th>Mouvement</th><th>Tours</th><th>Moi</th></tr>${w.items.map((it, i) => { const n = R.filter(r => r.includes(i)).length; return `<tr data-a="exInfo" data-v="${vSub(p, it.ex)}"><td>${esc(EX[it.ex].n)}${duoLv(p, it.ex)}<div class="tiny" style="color:${it.sync ? 'var(--ok)' : 'var(--c4)'}">${it.sync ? 'Synchro' : 'À se partager'} · ${it.q}${duoU(it)} par tour</div></td><td>${n}</td><td><b>${duoN(n * duoMine(it))}${duoU(it)}</b></td></tr>`; }).join('')}</table></div>
     <div class="card"><h3>Fatigue des muscles juste après</h3><div style="max-width:360px;margin:10px auto 0">${muscleMap(Object.fromEntries(Object.keys(MUSCLES).map(m => [m, lvlOf(REC_L, after[m])[2]]))).replace(/data-a="mpt"/g, 'data-a="duoMus"')}</div><div class="small" id="cap-duo" style="text-align:center;min-height:22px">Touche un muscle pour le détail</div>
       ${ks.map(m => `<div style="margin:8px 0"><div class="row between small"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${lvlOf(REC_L, after[m])[2]};margin-right:8px"></i>${MUSCLES[m]}</span><span class="dim">≈ ${duoN(st.load[m])} séries</span></div><div class="pline"><i style="width:${Math.round(st.load[m] / mx * 100)}%"></i></div></div>`).join('')}

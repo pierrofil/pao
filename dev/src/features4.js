@@ -53,10 +53,12 @@ function exTonnage(e, p) {
   p = fullP(p);
   const ex = EX[e.ex]; if (!ex) return 0;
   const ps = e.presc || {};
-  if (ex.timed || ps.unit || ex.t === 'plyo') return 0; // secondes ou contacts : pas de tonnage
+  if (ex.timed || (ps.unit && ps.unit !== 'contacts')) return 0; // secondes, mètres : pas de tonnage
+  if (tonCoef(ex) && !isBW(ex)) { const w = tonCoef(ex) * bwKg(p, e); return e.sets.reduce((a, x) => a + (x.done && x.type !== 'warm' && x.reps > 0 ? w * x.reps : 0), 0); } // sauts : chaque contact compte une fois
+  if (ex.t === 'plyo') return 0;
   const n = Math.max(1, loadInfo(ex, p).n) * (ex.uni ? 2 : 1);
   if (isBW(ex)) { const w = bwTon(ex) * bwKg(p, e), side = ex.uni ? 2 : 1; return e.sets.reduce((a, x) => a + (x.done && x.type !== 'warm' && x.reps > 0 ? Math.max(0, w + (x.kg || 0)) * x.reps * side : 0), 0); }
-  return e.sets.reduce((a, x) => a + (x.done && x.type !== 'warm' && x.kg > 0 && x.reps > 0 ? x.kg * x.reps * n : 0), 0);
+  return e.sets.reduce((a, x) => a + (x.done && x.type !== 'warm' && x.kg > 0 && x.reps > 0 ? x.kg * x.reps * n + bwAdd(ex) * bwKg(p, e) * x.reps * (ex.uni ? 2 : 1) : 0), 0);
 }
 function sessStats(s, p) {
   const r = { ton: 0, sets: 0, reps: 0 };
