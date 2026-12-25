@@ -1,5 +1,6 @@
 # Journal des versions
 
+- v3.5 (25/12/2026) : déplacer une séance sur le calendrier (features20.js) : appui long et glisser, ou jour → « Déplacer » ; faites (date, heure gardée, 1RM recalculés) et prévues (`p.moves`, une fois ou chaque semaine) ; annulation ; le calendrier du mois montre le prévu.
 - v3.4 (25/12/2026) : test « Trouver mon niveau » (features19.js) : modèle Santos Junior 2021 en 5 critères, activité (OMS, McKay 2022), variantes de mouvements ; la réponse santé n’est pas enregistrée ; nouveau test proposé après 3 mois.
 - v3.3 (25/12/2026) : 26 objets (`OBJ`) et 106 trophées en 20 familles (`TRO`, `SUPR` dans features18.js) : records, progrès, reps, temps, curiosité, équilibre, mobilité, check-ins, séances allégées, course, vélo, natation, D+, semaine triathlon, surprises ; bloc « Presque ! ». Règle : aucun trophée ne récompense l’entraînement quotidien.
 - v3.2 (25/12/2026) : dessins animés propres aux 184 exercices (features17.js : poses `FIG`, planche de contrôle `tests/sheet.py`) ; kilos soulevés comparés à des objets, trophées, image à partager ; mise à jour du programme du coach vers le coaché, par fichier ou code (features18.js).

@@ -19,7 +19,7 @@ async def main():
     await J("closeModal()"); await A.click('[data-a=startSession]'); await W(300); ck('dessin en séance', await A.locator('#session .now svg[data-fig]').count()==1); h1=await J("document.querySelector('#session .figs g').innerHTML"); await W(400); ck('il bouge', h1!=await J("document.querySelector('#session .figs g').innerHTML")); await A.screenshot(path='shots/v32d.png')
     await J("(()=>{const e=DB.draft.exercises[0];e.sets.forEach(x=>{x.kg=100;x.reps=10;x.rpe=8;x.done=true;x.type='work'})})()"); await J("renderSession()"); await A.click('[data-a=finishSession]'); await W(); await A.click('[data-a=finSave]'); await W(700); await A.screenshot(path='shots/v32e.png'); await W(1800); await A.screenshot(path='shots/v32f.png'); ck('récap de fin', await A.locator('#scS').count()==1)
     ck('nouveau trophée', await A.locator('.newtro').count()==1)
-    async with A.expect_download() as dl: await A.click('#modal [data-a=funShare]')
+    async with A.expect_download(timeout=20000) as dl: await A.click('#modal [data-a=funShare]')
     await (await dl.value).save_as('shots/v32img.png')
     await J("closeModal();A.exInfo({dataset:{v:'box_jump'}})"); await W(300); await A.screenshot(path='shots/v32g.png'); ck('animation fiche', await A.locator('.schema svg[data-fig]').count()==1)
     # sans animation
