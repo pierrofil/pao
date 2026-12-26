@@ -338,3 +338,5 @@ details.data summary{padding:10px 0;margin:-4px 0}
 details.data{overflow-x:auto}
 .scale.s11{grid-template-columns:repeat(6,1fr);gap:6px}.scale button,.scale.s11 button{min-height:40px}.wkd{min-height:38px}
 @media(max-width:350px){table.t .chip{padding:3px 6px}table.t td,table.t th{font-size:.76rem;padding:6px 2px}}
+/* v3.10 */
+.ioss{margin:8px 0 10px;padding-left:20px;font-size:.92rem;line-height:1.5}.ioss li{margin:8px 0}

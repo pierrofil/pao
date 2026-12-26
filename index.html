@@ -355,6 +355,8 @@ details.data summary{padding:10px 0;margin:-4px 0}
 details.data{overflow-x:auto}
 .scale.s11{grid-template-columns:repeat(6,1fr);gap:6px}.scale button,.scale.s11 button{min-height:40px}.wkd{min-height:38px}
 @media(max-width:350px){table.t .chip{padding:3px 6px}table.t td,table.t th{font-size:.76rem;padding:6px 2px}}
+/* v3.10 */
+.ioss{margin:8px 0 10px;padding-left:20px;font-size:.92rem;line-height:1.5}.ioss li{margin:8px 0}
 
 </style>
 </head>
@@ -4335,7 +4337,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.9</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.10</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -6316,23 +6318,32 @@ function periodStats(p, a, b) {
 }
 function suiviComp() {
   const p = P(), c = UI.cmp = UI.cmp || {};
-  if (!c.b2) cmpPreset(c, 28);
+  if (!c.b2 || c.p) cmpPreset(c, c.p || 28);
+  /* une période commencée avant les premières séances est presque vide : ses % ne veulent rien dire */
+  const f0 = firstDay(p), f1 = firstDay(p, 1), short = c.p && c.len < c.p, part = !!f0 && f0 > c.a1, partM = !part && !!f1 && f1 > c.a1;
   const A1 = periodStats(p, c.a1, c.a2), B1 = periodStats(p, c.b1, c.b2);
   const days = (x, y) => Math.round((new Date(y + 'T12:00') - new Date(x + 'T12:00')) / 864e5) + 1, da = days(c.a1, c.a2), db = days(c.b1, c.b2), bad = da < 1 || db < 1;
-  const row = (l, x, y, f) => x || y ? `<tr><td>${l}</td><td>${f(x)}</td><td>${f(y)}</td><td>${pctChip(x ? pct(y, x) : null)}</td></tr>` : '';
+  const row = (l, x, y, f, k) => x || y ? `<tr><td>${l}</td><td>${f(x)}</td><td>${f(y)}</td><td>${pctChip(x && !part && !(partM && !k) ? pct(y, x) : null)}</td></tr>` : '';
   const n = v => fmt(Math.round(v * 10) / 10), h = v => `${Math.floor(v / 60)} h ${String(Math.round(v % 60)).padStart(2, '0')}`;
   const ids = Object.keys(A1.e1).filter(id => B1.e1[id]).sort((x, y) => EX[x].n.localeCompare(EX[y].n, 'fr'));
   const th = '<tr><th></th><th>Avant</th><th>Maintenant</th><th></th></tr>';
   const dt = (k, l) => `<label class="field"><span>${l}</span><input type="date" data-cmp="${k}" value="${c[k]}"></label>`;
   return `<div class="card"><h3>Comparer deux périodes</h3><div class="seg">${[[28, '4 sem.'], [56, '8 sem.'], [84, '12 sem.'], [182, '6 mois']].map(([v, l]) => `<button class="${c.p === v ? 'on' : ''}" data-a="cmpP" data-v="${v}">${l}</button>`).join('')}</div>
       <details class="data" ${c.p ? '' : 'open'}><summary>Choisir les dates</summary><div class="grid2">${dt('a1', 'Avant : du')}${dt('a2', 'au')}${dt('b1', 'Maintenant : du')}${dt('b2', 'au')}</div></details>
-      <p class="tiny dim">${fdate(c.a1)} – ${fdate(c.a2)} contre ${fdate(c.b1)} – ${fdate(c.b2)}${!bad && da !== db ? ' · attention, les deux périodes n’ont pas la même durée' : ''}</p></div>
+      <p class="tiny dim">${fdate(c.a1)} – ${fdate(c.a2)} contre ${fdate(c.b1)} – ${fdate(c.b2)}${!bad && da !== db ? ' · attention, les deux périodes n’ont pas la même durée' : ''}</p>
+      ${bad ? '' : short ? `<div class="alert info"><span class="ic">i</span><div>Ta première séance date du ${fdate(f0)} : PAO compare ${c.len} jours à ${c.len} jours.</div></div>` : part || partM ? `<div class="alert info"><span class="ic">i</span><div>${part ? 'Ta première séance' : 'Ta première séance de muscu'} date du ${fdate(part ? f0 : f1)}, après le début de la période « Avant ». ${part ? 'Pas' : 'Pour la muscu, pas'} de pourcentage : il serait trompeur.</div></div>` : ''}</div>
     ${bad ? '<div class="card empty">La date de fin est avant la date de début.</div>' : !(A1.n + A1.nc + B1.n + B1.nc) ? '<div class="card empty">Aucune séance sur ces périodes.</div>' : `
-    <div class="card"><h3>Entraînement</h3><table class="t">${th}${row('Séances muscu', A1.n, B1.n, n)}${row('Tonnage', A1.ton, B1.ton, kgTxt)}${row('Séries', A1.sets, B1.sets, n)}${row('Temps sous tension', A1.tut, B1.tut, mmss)}${row('Temps muscu', A1.min, B1.min, h)}${row('Autres sports', A1.nc, B1.nc, n)}${row('Temps autres sports', A1.cmin, B1.cmin, h)}${['course', 'velo', 'natation'].map(k => row(CARDIO[k].l + ' (km)', A1.km[k], B1.km[k], n)).join('')}${row('Dénivelé D+', A1.up, B1.up, v => Math.round(v) + ' m')}</table></div>
-    <div class="card"><h3>1RM estimés (meilleur de la période)</h3>${ids.length ? `<table class="t">${th}${ids.map(id => row(esc(EX[id].n), A1.e1[id], B1.e1[id], v => fmt(v) + ' kg')).join('')}</table>` : '<p class="small muted">Aucun mouvement mesuré sur les deux périodes à la fois.</p>'}</div>
+    <div class="card"><h3>Entraînement</h3><table class="t">${th}${row('Séances muscu', A1.n, B1.n, n)}${row('Tonnage', A1.ton, B1.ton, kgTxt)}${row('Séries', A1.sets, B1.sets, n)}${row('Temps sous tension', A1.tut, B1.tut, mmss)}${row('Temps muscu', A1.min, B1.min, h)}${row('Autres sports', A1.nc, B1.nc, n, 1)}${row('Temps autres sports', A1.cmin, B1.cmin, h, 1)}${['course', 'velo', 'natation'].map(k => row(CARDIO[k].l + ' (km)', A1.km[k], B1.km[k], n, 1)).join('')}${row('Dénivelé D+', A1.up, B1.up, v => Math.round(v) + ' m', 1)}</table></div>
+    <div class="card"><h3>1RM estimés (meilleur de la période)</h3>${ids.length ? `<table class="t">${th}${ids.map(id => row(esc(EX[id].n), A1.e1[id], B1.e1[id], v => fmt(v) + ' kg', 1)).join('')}</table>` : '<p class="small muted">Aucun mouvement mesuré sur les deux périodes à la fois.</p>'}</div>
     <div class="card"><h3>Séries par muscle, moyenne par semaine</h3><table class="t">${th}${Object.keys(MUSCLES).map(m => row(MUSCLES[m], A1.vol[m] / da * 7, B1.vol[m] / db * 7, n)).join('')}</table></div>`}`;
 }
-function cmpPreset(c, n) { const t = todayISO(); c.p = n; c.b2 = t; c.b1 = addDaysISO(t, 1 - n); c.a2 = addDaysISO(t, -n); c.a1 = addDaysISO(t, 1 - 2 * n); }
+/* première activité notée (m : muscu seulement) */
+const firstDay = (p, m) => [...p.sessions, ...(m ? [] : p.cardio || [])].reduce((a, x) => !a || x.d < a ? x.d : a, '');
+/* moins de deux périodes complètes d’historique : on compare deux moitiés égales, 7 jours au moins chacune (choix de l’appli) */
+function cmpPreset(c, n) {
+  const t = todayISO(), f = firstDay(P()), half = f ? Math.floor((Math.round((new Date(t + 'T12:00') - new Date(f + 'T12:00')) / 864e5) + 1) / 2) : n; c.p = n; c.len = half >= 7 ? Math.min(n, half) : n; n = c.len;
+  c.b2 = t; c.b1 = addDaysISO(t, 1 - n); c.a2 = addDaysISO(t, -n); c.a1 = addDaysISO(t, 1 - 2 * n);
+}
 
 /* ================= Apparence et affichage ================= */
 const ACCENTS = { lime: ['Lime', '#c8f04a', '#4a6800'], bleu: ['Bleu', '#5db4ff', '#1260b5'], orange: ['Orange', '#ff9d4d', '#a84500'], rose: ['Rose', '#ff8fc0', '#b0205f'], violet: ['Violet', '#b9a2ff', '#6141c4'] };
@@ -9462,6 +9473,55 @@ finSave = (base => function () {
   h.textContent = 'Séance pas encore enregistrée'; h.insertAdjacentHTML('afterend', memAlert());
 })(finSave);
 setTimeout(() => { memCheck(); if (UI.memLow && UI.tab === 'home' && !UI.sessionOpen) render(); }, 1500);
+
+/* PAO v3.10 — iPhone : protéger les séances ; séances enregistrées plus légères */
+'use strict';
+
+/* ================= iPhone et iPad ================= */
+/* WebKit (blog, 24/03/2020) : Safari efface ce qu’un site a enregistré après 7 jours d’utilisation sans visite ; une appli de l’écran d’accueil n’est pas concernée.
+   Elle a sa propre mémoire et démarre vide : il faut donc sauvegarder avant, restaurer après. */
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const hasData = () => Object.values(DB.profiles).some(p => p.program || (p.sessions || []).length || (p.cardio || []).length || (p.body || []).length || Object.keys(p.e1rm || {}).length);
+const IOS_ADD = 'Dans Safari, touche <b>⋯</b> à droite de l’adresse, <b>Partager</b>, puis <b>Sur l’écran d’accueil</b>. Garde l’option « app web » activée. (iPhone plus ancien : Partager est visible tout de suite.)';
+function iosCard() {
+  if (!isIOS()) return ''; const data = hasData(), li = l => `<ol class="ioss">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  if (isApp()) return data || DB.settings.iosNew ? '' : `<div class="card"><h3>Tu utilisais déjà PAO dans Safari ?</h3><p class="small muted">Ici, l’appli démarre vide. Récupère tes séances avec ta sauvegarde.</p><div class="row"><button class="btn primary" data-a="iosRestore">Restaurer ma sauvegarde</button><button class="btn" data-a="iosNew">Je débute</button></div></div>`;
+  if ((DB.settings.iosSnooze || 0) > Date.now()) return '';
+  const why = 'Safari peut effacer les données d’un site que tu n’as pas ouvert pendant 7 jours d’utilisation.', saved = DB.lastBackup && Date.now() - DB.lastBackup < 864e5;
+  return `<div class="card hl"><h3>${data ? 'Protège tes séances' : 'D’abord, installe PAO'}</h3><p class="small muted">${why} D’après Apple, une appli installée sur l’écran d’accueil n’est pas concernée.</p>${data ?
+    li([`<button class="btn sm ${saved ? '' : 'primary'}" data-a="exportAll">${saved ? '✓ Sauvegardé' : 'Sauvegarder'}</button> puis « Enregistrer dans Fichiers ».`, IOS_ADD, 'Ouvre PAO avec la nouvelle icône : elle démarre vide. Touche « Restaurer ma sauvegarde ».']) :
+    li([IOS_ADD, 'Ouvre PAO avec la nouvelle icône et commence là-bas.'])}<button class="btn sm ghost" data-a="iosLater">Plus tard</button></div>`;
+}
+/* une seule carte à la fois : celle-ci propose déjà la sauvegarde */
+backupCard = (base => p => iosCard() || base(p))(backupCard);
+Object.assign(A, {
+  iosLater: () => { DB.settings.iosSnooze = Date.now() + 7 * 864e5; save(); render(); },
+  iosNew: () => { DB.settings.iosNew = 1; save(); render(); },
+  iosRestore: () => {
+    const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,.txt,application/json,text/plain'; f.id = 'iosFile'; f.style.display = 'none'; const old = $('#iosFile'); if (old) old.remove();
+    f.onchange = () => { const x = f.files[0]; f.remove(); if (!x) return; const r = new FileReader(); r.onload = () => handleImport(r.result, 'all'); r.readAsText(x); }; document.body.append(f); f.click();
+  },
+});
+installHelp = (base => () => base().replace('Elle s’ouvre ensuite en plein écran, comme une appli.', 'Elle s’ouvre ensuite en plein écran, comme une appli. <b>Elle démarre vide</b> : exporte d’abord une sauvegarde ici, puis importe-la dans l’appli installée.<br>Pourquoi l’installer : Safari peut effacer les données d’un site pas ouvert pendant 7 jours d’utilisation, mais pas celles d’une appli de l’écran d’accueil (WebKit, « Full Third-Party Cookie Blocking and More », 2020).'))(installHelp);
+/* demande au navigateur de garder les données si le téléphone manque de place ; pas sur Firefox, qui ouvrirait une question (MDN) */
+function askPersist() { try { if (hasData() && !/Firefox|FxiOS/.test(navigator.userAgent) && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { } }
+
+/* ================= Séances plus légères ================= */
+/* Une fois la séance finie, on enlève ce qui ne sert qu’à l’écran de séance (consigne automatique, étiquette de phase, copie de la charge prévue) et les champs vides.
+   Tout ce que tu as saisi reste, et les calculs donnent le même résultat. L’appli lit aussi bien les séances d’avant que les allégées. */
+function thin(s) {
+  let n = 0; const rm = (o, k) => { if (k in o) { delete o[k]; n++; } };
+  (s.exercises || []).forEach(e => {
+    ['open', 'bwLow', 'bwOver'].forEach(k => rm(e, k)); ['ss', 'fixed', 'tempo'].forEach(k => { if (!e[k]) rm(e, k); });
+    if (e.presc) { ['note', 'tag', 'last', 'up', 'rest0'].forEach(k => rm(e.presc, k)); if (!e.presc.tempo) rm(e.presc, 'tempo'); }
+    (e.sets || []).forEach(x => { rm(x, 'tkg'); if (x.type === 'warm') { rm(x, 'trep'); if (x.rpe == null) rm(x, 'rpe'); } if (!x.tempo && !e.tempo) rm(x, 'tempo'); }); // « tempo libre » sur une série d’un exercice à tempo imposé : à garder
+  });
+  return n;
+}
+const thinAll = () => Object.values(DB.profiles).reduce((a, p) => a + (p.sessions || []).reduce((b, s) => b + thin(s), 0), 0);
+finSave = (base => function () { const n = P().sessions.length; base(); if (P().sessions.length === n) return; if (thinAll()) save(); askPersist(); })(finSave);
+memCheck = (base => function () { if (thinAll()) save(); base(); askPersist(); })(memCheck);
 
 </script>
 </body>

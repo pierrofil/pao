@@ -209,23 +209,32 @@ function periodStats(p, a, b) {
 }
 function suiviComp() {
   const p = P(), c = UI.cmp = UI.cmp || {};
-  if (!c.b2) cmpPreset(c, 28);
+  if (!c.b2 || c.p) cmpPreset(c, c.p || 28);
+  /* une période commencée avant les premières séances est presque vide : ses % ne veulent rien dire */
+  const f0 = firstDay(p), f1 = firstDay(p, 1), short = c.p && c.len < c.p, part = !!f0 && f0 > c.a1, partM = !part && !!f1 && f1 > c.a1;
   const A1 = periodStats(p, c.a1, c.a2), B1 = periodStats(p, c.b1, c.b2);
   const days = (x, y) => Math.round((new Date(y + 'T12:00') - new Date(x + 'T12:00')) / 864e5) + 1, da = days(c.a1, c.a2), db = days(c.b1, c.b2), bad = da < 1 || db < 1;
-  const row = (l, x, y, f) => x || y ? `<tr><td>${l}</td><td>${f(x)}</td><td>${f(y)}</td><td>${pctChip(x ? pct(y, x) : null)}</td></tr>` : '';
+  const row = (l, x, y, f, k) => x || y ? `<tr><td>${l}</td><td>${f(x)}</td><td>${f(y)}</td><td>${pctChip(x && !part && !(partM && !k) ? pct(y, x) : null)}</td></tr>` : '';
   const n = v => fmt(Math.round(v * 10) / 10), h = v => `${Math.floor(v / 60)} h ${String(Math.round(v % 60)).padStart(2, '0')}`;
   const ids = Object.keys(A1.e1).filter(id => B1.e1[id]).sort((x, y) => EX[x].n.localeCompare(EX[y].n, 'fr'));
   const th = '<tr><th></th><th>Avant</th><th>Maintenant</th><th></th></tr>';
   const dt = (k, l) => `<label class="field"><span>${l}</span><input type="date" data-cmp="${k}" value="${c[k]}"></label>`;
   return `<div class="card"><h3>Comparer deux périodes</h3><div class="seg">${[[28, '4 sem.'], [56, '8 sem.'], [84, '12 sem.'], [182, '6 mois']].map(([v, l]) => `<button class="${c.p === v ? 'on' : ''}" data-a="cmpP" data-v="${v}">${l}</button>`).join('')}</div>
       <details class="data" ${c.p ? '' : 'open'}><summary>Choisir les dates</summary><div class="grid2">${dt('a1', 'Avant : du')}${dt('a2', 'au')}${dt('b1', 'Maintenant : du')}${dt('b2', 'au')}</div></details>
-      <p class="tiny dim">${fdate(c.a1)} – ${fdate(c.a2)} contre ${fdate(c.b1)} – ${fdate(c.b2)}${!bad && da !== db ? ' · attention, les deux périodes n’ont pas la même durée' : ''}</p></div>
+      <p class="tiny dim">${fdate(c.a1)} – ${fdate(c.a2)} contre ${fdate(c.b1)} – ${fdate(c.b2)}${!bad && da !== db ? ' · attention, les deux périodes n’ont pas la même durée' : ''}</p>
+      ${bad ? '' : short ? `<div class="alert info"><span class="ic">i</span><div>Ta première séance date du ${fdate(f0)} : PAO compare ${c.len} jours à ${c.len} jours.</div></div>` : part || partM ? `<div class="alert info"><span class="ic">i</span><div>${part ? 'Ta première séance' : 'Ta première séance de muscu'} date du ${fdate(part ? f0 : f1)}, après le début de la période « Avant ». ${part ? 'Pas' : 'Pour la muscu, pas'} de pourcentage : il serait trompeur.</div></div>` : ''}</div>
     ${bad ? '<div class="card empty">La date de fin est avant la date de début.</div>' : !(A1.n + A1.nc + B1.n + B1.nc) ? '<div class="card empty">Aucune séance sur ces périodes.</div>' : `
-    <div class="card"><h3>Entraînement</h3><table class="t">${th}${row('Séances muscu', A1.n, B1.n, n)}${row('Tonnage', A1.ton, B1.ton, kgTxt)}${row('Séries', A1.sets, B1.sets, n)}${row('Temps sous tension', A1.tut, B1.tut, mmss)}${row('Temps muscu', A1.min, B1.min, h)}${row('Autres sports', A1.nc, B1.nc, n)}${row('Temps autres sports', A1.cmin, B1.cmin, h)}${['course', 'velo', 'natation'].map(k => row(CARDIO[k].l + ' (km)', A1.km[k], B1.km[k], n)).join('')}${row('Dénivelé D+', A1.up, B1.up, v => Math.round(v) + ' m')}</table></div>
-    <div class="card"><h3>1RM estimés (meilleur de la période)</h3>${ids.length ? `<table class="t">${th}${ids.map(id => row(esc(EX[id].n), A1.e1[id], B1.e1[id], v => fmt(v) + ' kg')).join('')}</table>` : '<p class="small muted">Aucun mouvement mesuré sur les deux périodes à la fois.</p>'}</div>
+    <div class="card"><h3>Entraînement</h3><table class="t">${th}${row('Séances muscu', A1.n, B1.n, n)}${row('Tonnage', A1.ton, B1.ton, kgTxt)}${row('Séries', A1.sets, B1.sets, n)}${row('Temps sous tension', A1.tut, B1.tut, mmss)}${row('Temps muscu', A1.min, B1.min, h)}${row('Autres sports', A1.nc, B1.nc, n, 1)}${row('Temps autres sports', A1.cmin, B1.cmin, h, 1)}${['course', 'velo', 'natation'].map(k => row(CARDIO[k].l + ' (km)', A1.km[k], B1.km[k], n, 1)).join('')}${row('Dénivelé D+', A1.up, B1.up, v => Math.round(v) + ' m', 1)}</table></div>
+    <div class="card"><h3>1RM estimés (meilleur de la période)</h3>${ids.length ? `<table class="t">${th}${ids.map(id => row(esc(EX[id].n), A1.e1[id], B1.e1[id], v => fmt(v) + ' kg', 1)).join('')}</table>` : '<p class="small muted">Aucun mouvement mesuré sur les deux périodes à la fois.</p>'}</div>
     <div class="card"><h3>Séries par muscle, moyenne par semaine</h3><table class="t">${th}${Object.keys(MUSCLES).map(m => row(MUSCLES[m], A1.vol[m] / da * 7, B1.vol[m] / db * 7, n)).join('')}</table></div>`}`;
 }
-function cmpPreset(c, n) { const t = todayISO(); c.p = n; c.b2 = t; c.b1 = addDaysISO(t, 1 - n); c.a2 = addDaysISO(t, -n); c.a1 = addDaysISO(t, 1 - 2 * n); }
+/* première activité notée (m : muscu seulement) */
+const firstDay = (p, m) => [...p.sessions, ...(m ? [] : p.cardio || [])].reduce((a, x) => !a || x.d < a ? x.d : a, '');
+/* moins de deux périodes complètes d’historique : on compare deux moitiés égales, 7 jours au moins chacune (choix de l’appli) */
+function cmpPreset(c, n) {
+  const t = todayISO(), f = firstDay(P()), half = f ? Math.floor((Math.round((new Date(t + 'T12:00') - new Date(f + 'T12:00')) / 864e5) + 1) / 2) : n; c.p = n; c.len = half >= 7 ? Math.min(n, half) : n; n = c.len;
+  c.b2 = t; c.b1 = addDaysISO(t, 1 - n); c.a2 = addDaysISO(t, -n); c.a1 = addDaysISO(t, 1 - 2 * n);
+}
 
 /* ================= Apparence et affichage ================= */
 const ACCENTS = { lime: ['Lime', '#c8f04a', '#4a6800'], bleu: ['Bleu', '#5db4ff', '#1260b5'], orange: ['Orange', '#ff9d4d', '#a84500'], rose: ['Rose', '#ff8fc0', '#b0205f'], violet: ['Violet', '#b9a2ff', '#6141c4'] };
