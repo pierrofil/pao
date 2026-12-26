@@ -333,3 +333,8 @@ details.data summary{padding:10px 0;margin:-4px 0}
 /* v3.7 : tableau des coachés */
 .corow{padding:12px 0;border-top:1px solid var(--line)}.corow:first-child{border-top:0}
 .cl{display:flex;gap:10px;font-size:.88rem;margin-top:5px;line-height:1.35}.cl>span{flex:none;width:76px;color:var(--tx2)}.cl b{min-width:0}.cl small{font-size:inherit;font-weight:400;color:var(--tx2)}
+/* v3.9 : rien ne dépasse à 320 px, boutons de RPE et de jours assez larges pour le pouce */
+.grid2>*,.grid3>*{min-width:0}.grid2 input[type=date]{min-width:0;padding-left:8px;padding-right:6px}
+details.data{overflow-x:auto}
+.scale.s11{grid-template-columns:repeat(6,1fr);gap:6px}.scale button,.scale.s11 button{min-height:40px}.wkd{min-height:38px}
+@media(max-width:350px){table.t .chip{padding:3px 6px}table.t td{overflow-wrap:anywhere}table.t th{font-size:.74rem;padding:6px 2px}details.data table.t{overflow-wrap:normal}}

@@ -15,7 +15,7 @@ function tickSession() {
   if (!s) { if (fl) fl.classList.remove('on'); return; }
   const txt = hms(sessElapsed(s));
   document.querySelectorAll('[data-chrono]').forEach(el => el.textContent = txt);
-  if (fl) { fl.classList.toggle('on', !UI.sessionOpen); fl.classList.toggle('paused', !!s.pausedAt); }
+  if (fl) { fl.classList.toggle('on', !UI.sessionOpen && !(UI.tab === 'home' && sessForgot(s))); fl.classList.toggle('paused', !!s.pausedAt); }
 }
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,9 +56,10 @@ function load() {
   setTimeout(() => { Object.values(DB.profiles).forEach(bwBackfill); }, 0);
   Object.values(DB.profiles).forEach(pf => { const pr = pf.program; if (pr && pr.plan && pr.plan.length && pr.plan[0].plyo == null) { try { pr.plan = buildPlan(pr); } catch (e) { } } });
 }
+/* on réessaie à chaque fois : un échec (mémoire pleine) ne doit pas couper l’enregistrement jusqu’à la fermeture */
 function save() {
-  if (!STORAGE_OK) return;
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) { STORAGE_OK = false; toast('Stockage local indisponible : exporte une sauvegarde'); }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); STORAGE_OK = true; }
+  catch (e) { if (STORAGE_OK) toast(memFull() ? 'Mémoire pleine : tes derniers changements ne sont pas enregistrés' : 'Stockage local indisponible : exporte une sauvegarde'); STORAGE_OK = false; }
 }
 const P = () => DB.profiles[DB.active];
 
@@ -93,9 +94,10 @@ function render() {
 function viewHome() {
   const p = P(), pr = p.program;
   let h = '';
-  if (!STORAGE_OK) h += `<div class="alert bad"><span class="ic">!</span><div>Ce navigateur bloque le stockage : tes données seront perdues à la fermeture. Héberge l’appli (onglet Profil → Installer) ou exporte régulièrement.</div></div>`;
+  h += memAlert();
   h += backupCard(p);
-  if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
+  if (DB.draft && sessForgot(DB.draft)) h += forgotCard(DB.draft);
+  else if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
   h += vacBanner(p);
   if (!pr) {
     h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis l’ajuste à chaque série grâce au RPE.</p>
@@ -535,7 +537,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.8</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.9</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -663,9 +665,9 @@ function setDone(ei, si) {
 }
 function finishSession() {
   const s = DB.draft;
-  const mins = Math.max(1, Math.round(sessElapsed(s) / 60000));
-  UI.fin = { min: mins, srpe: null };
-  openModal(`<h2>Fin de séance</h2><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="finMin" value="${mins}"></label>
+  const fg = sessForgot(s), mins = Math.max(1, Math.round((fg ? s.lastEl : sessElapsed(s)) / 60000));
+  UI.fin = { min: mins, srpe: null, end: fg ? s.lastAt : s.pausedAt || Date.now(), forgot: fg };
+  openModal(`<h2>Fin de séance</h2><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="finMin" value="${mins}"></label>${fg ? `<div class="alert info"><span class="ic">i</span><div>Dernière série validée ${lastTxt(s)}. La durée s’arrête là. Corrige-la si besoin.</div></div>` : ''}
     <div class="field"><span>Difficulté globale de la séance (RPE séance, échelle CR-10 de Foster) — à noter ~30 min après</span>
     <div class="list">${FOSTER.map((l, i) => `<label class="chk" style="margin:4px 0"><input type="radio" name="srpe" value="${i}" data-f="finRPE"> <b>${i}</b>&nbsp;${l}</label>`).join('')}</div></div>
     <button class="btn primary block" data-a="finSave">Enregistrer la séance</button><button class="btn ghost block" data-a="closeModal">Continuer la séance</button>`);
@@ -674,7 +676,8 @@ function finSave() {
   const p = P(), s = DB.draft;
   const done = s.exercises.some(e => e.sets.some(x => x.done));
   if (!done) { toast('Aucune série validée'); return; }
-  s.min = UI.fin.min; s.srpe = UI.fin.srpe; s.end = Date.now();
+  s.min = UI.fin.min; s.srpe = UI.fin.srpe; s.end = UI.fin.end; if (UI.fin.forgot) s.mvAt = Date.now(); // mvAt : la séance reste à envoyer au coach
+  delete s.lastAt; delete s.lastEl;
   const changes = updateE1FromSession(p, s);
   p.sessions.push(s); sortSessions(p);
   const pr = p.program;

@@ -350,6 +350,11 @@ details.data summary{padding:10px 0;margin:-4px 0}
 /* v3.7 : tableau des coachés */
 .corow{padding:12px 0;border-top:1px solid var(--line)}.corow:first-child{border-top:0}
 .cl{display:flex;gap:10px;font-size:.88rem;margin-top:5px;line-height:1.35}.cl>span{flex:none;width:76px;color:var(--tx2)}.cl b{min-width:0}.cl small{font-size:inherit;font-weight:400;color:var(--tx2)}
+/* v3.9 : rien ne dépasse à 320 px, boutons de RPE et de jours assez larges pour le pouce */
+.grid2>*,.grid3>*{min-width:0}.grid2 input[type=date]{min-width:0;padding-left:8px;padding-right:6px}
+details.data{overflow-x:auto}
+.scale.s11{grid-template-columns:repeat(6,1fr);gap:6px}.scale button,.scale.s11 button{min-height:40px}.wkd{min-height:38px}
+@media(max-width:350px){table.t .chip{padding:3px 6px}table.t td{overflow-wrap:anywhere}table.t th{font-size:.74rem;padding:6px 2px}details.data table.t{overflow-wrap:normal}}
 
 </style>
 </head>
@@ -3808,7 +3813,7 @@ function tickSession() {
   if (!s) { if (fl) fl.classList.remove('on'); return; }
   const txt = hms(sessElapsed(s));
   document.querySelectorAll('[data-chrono]').forEach(el => el.textContent = txt);
-  if (fl) { fl.classList.toggle('on', !UI.sessionOpen); fl.classList.toggle('paused', !!s.pausedAt); }
+  if (fl) { fl.classList.toggle('on', !UI.sessionOpen && !(UI.tab === 'home' && sessForgot(s))); fl.classList.toggle('paused', !!s.pausedAt); }
 }
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3849,9 +3854,10 @@ function load() {
   setTimeout(() => { Object.values(DB.profiles).forEach(bwBackfill); }, 0);
   Object.values(DB.profiles).forEach(pf => { const pr = pf.program; if (pr && pr.plan && pr.plan.length && pr.plan[0].plyo == null) { try { pr.plan = buildPlan(pr); } catch (e) { } } });
 }
+/* on réessaie à chaque fois : un échec (mémoire pleine) ne doit pas couper l’enregistrement jusqu’à la fermeture */
 function save() {
-  if (!STORAGE_OK) return;
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) { STORAGE_OK = false; toast('Stockage local indisponible : exporte une sauvegarde'); }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); STORAGE_OK = true; }
+  catch (e) { if (STORAGE_OK) toast(memFull() ? 'Mémoire pleine : tes derniers changements ne sont pas enregistrés' : 'Stockage local indisponible : exporte une sauvegarde'); STORAGE_OK = false; }
 }
 const P = () => DB.profiles[DB.active];
 
@@ -3886,9 +3892,10 @@ function render() {
 function viewHome() {
   const p = P(), pr = p.program;
   let h = '';
-  if (!STORAGE_OK) h += `<div class="alert bad"><span class="ic">!</span><div>Ce navigateur bloque le stockage : tes données seront perdues à la fermeture. Héberge l’appli (onglet Profil → Installer) ou exporte régulièrement.</div></div>`;
+  h += memAlert();
   h += backupCard(p);
-  if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
+  if (DB.draft && sessForgot(DB.draft)) h += forgotCard(DB.draft);
+  else if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
   h += vacBanner(p);
   if (!pr) {
     h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis l’ajuste à chaque série grâce au RPE.</p>
@@ -4328,7 +4335,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.8</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.9</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4456,9 +4463,9 @@ function setDone(ei, si) {
 }
 function finishSession() {
   const s = DB.draft;
-  const mins = Math.max(1, Math.round(sessElapsed(s) / 60000));
-  UI.fin = { min: mins, srpe: null };
-  openModal(`<h2>Fin de séance</h2><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="finMin" value="${mins}"></label>
+  const fg = sessForgot(s), mins = Math.max(1, Math.round((fg ? s.lastEl : sessElapsed(s)) / 60000));
+  UI.fin = { min: mins, srpe: null, end: fg ? s.lastAt : s.pausedAt || Date.now(), forgot: fg };
+  openModal(`<h2>Fin de séance</h2><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="finMin" value="${mins}"></label>${fg ? `<div class="alert info"><span class="ic">i</span><div>Dernière série validée ${lastTxt(s)}. La durée s’arrête là. Corrige-la si besoin.</div></div>` : ''}
     <div class="field"><span>Difficulté globale de la séance (RPE séance, échelle CR-10 de Foster) — à noter ~30 min après</span>
     <div class="list">${FOSTER.map((l, i) => `<label class="chk" style="margin:4px 0"><input type="radio" name="srpe" value="${i}" data-f="finRPE"> <b>${i}</b>&nbsp;${l}</label>`).join('')}</div></div>
     <button class="btn primary block" data-a="finSave">Enregistrer la séance</button><button class="btn ghost block" data-a="closeModal">Continuer la séance</button>`);
@@ -4467,7 +4474,8 @@ function finSave() {
   const p = P(), s = DB.draft;
   const done = s.exercises.some(e => e.sets.some(x => x.done));
   if (!done) { toast('Aucune série validée'); return; }
-  s.min = UI.fin.min; s.srpe = UI.fin.srpe; s.end = Date.now();
+  s.min = UI.fin.min; s.srpe = UI.fin.srpe; s.end = UI.fin.end; if (UI.fin.forgot) s.mvAt = Date.now(); // mvAt : la séance reste à envoyer au coach
+  delete s.lastAt; delete s.lastEl;
   const changes = updateE1FromSession(p, s);
   p.sessions.push(s); sortSessions(p);
   const pr = p.program;
@@ -9409,6 +9417,51 @@ A.pchip = (base => function (el) {
 syncPayload = (base => function (p, o) { const d = base(p, o); d.moves = (p.moves || []).filter(m => m.to >= addDaysISO(todayISO(), -7)); return d; })(syncPayload);
 syncMerge = (base => function (p, d) { if (Array.isArray(d.moves)) p.moves = d.moves.filter(m => m && isDay(m.from) && isDay(m.to) && WK_ROWS.some(([k]) => k === m.k)).slice(-200).map(m => ({ k: m.k, from: m.from, to: m.to })); return base(p, d); })(syncMerge);
 FIND.push({ i: '👥', t: 'Mes coachés', s: 'Dernière séance, prochaine, douleur', go: ['pchip', {}], w: 'coach profil changer suivi assiduite' });
+
+/* PAO v3.9 — séance oubliée ouverte, mémoire du téléphone pleine */
+'use strict';
+
+/* ================= Séance oubliée ouverte ================= */
+/* Sans ça, une séance finie à 18 h et fermée le lendemain comptait 14 h : durée, charge de Foster et récupération fausses. Les deux seuils sont des choix de l’appli. */
+const FORGOT_MS = 30 * 6e4, CUT_MS = 2 * 36e5;
+/* temps écoulé, hors pauses, depuis la dernière série validée (0 si inconnue : séance commencée avant la v3.9) */
+const sessIdle = s => s.lastAt ? Math.max(0, sessElapsed(s) - s.lastEl) : 0;
+function sessForgot(s) { return sessIdle(s) > FORGOT_MS; }
+function lastTxt(s) {
+  const t = new Date(s.lastAt), iso = new Date(s.lastAt - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  return `${iso === todayISO() ? '' : relDay(iso) + ' '}à ${t.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
+}
+function forgotCard(s) {
+  return `<div class="card hl"><h2>Séance pas terminée</h2><p class="muted small">${esc(s.name)} · dernière série validée ${lastTxt(s)}.</p><div class="row"><button class="btn primary" style="flex:1" data-a="finishSession">Terminer</button><button class="btn" style="flex:1" data-a="resumeSession">Reprendre</button></div></div>`;
+}
+/* reprise après une très longue coupure : elle compte comme une pause */
+setDone = (base => function (ei, si) {
+  const s = DB.draft, idle = sessIdle(s), st = s.exercises[ei].sets[si], cut = !st.done && idle > CUT_MS;
+  if (!st.done) { if (cut) s.pausedTotal = (s.pausedTotal || 0) + idle; s.lastAt = Date.now(); s.lastEl = sessElapsed(s); }
+  base(ei, si);
+  if (cut) toast(`Coupure de ${Math.round(idle / 36e5)} h : pas comptée dans la durée`);
+})(setDone);
+
+/* ================= Mémoire du téléphone ================= */
+/* La limite dépend du navigateur (5 Mio par site d’après MDN, sans dire comment c’est compté) : on la mesure en écrivant un bloc d’essai, effacé aussitôt. */
+const PROBE = 'pao_probe', MEM_FROM = 1e6, MEM_ROOM = 5e5;
+const memFull = () => { try { return !!localStorage.getItem(STORE_KEY); } catch (e) { return false; } }; // des données sont là : le stockage marche, il est plein
+function memCheck() {
+  UI.memLow = false; const n = JSON.stringify(DB).length; if (n < MEM_FROM) return;
+  try { localStorage.setItem(PROBE, '’'.repeat(MEM_ROOM)); } catch (e) { UI.memLow = memFull(); }
+  try { localStorage.removeItem(PROBE); } catch (e) { }
+}
+const memTip = 'Fais une sauvegarde, puis supprime les profils dont tu n’as plus besoin (Profil → Installer, sources et suppression).';
+const memBtn = '<div class="row" style="margin-top:8px"><button class="btn sm primary" data-a="exportAll">Sauvegarder</button></div>';
+function memAlert() {
+  if (!STORAGE_OK) return `<div class="alert bad"><span class="ic">!</span><div>${memFull() ? `<b>Mémoire pleine : tes derniers changements ne sont pas enregistrés.</b> Ne ferme pas l’appli. ${memTip}${memBtn}` : 'Ce navigateur bloque le stockage : tes données seront perdues à la fermeture. Héberge l’appli (onglet Profil → Installer) ou exporte régulièrement.'}</div></div>`;
+  return UI.memLow ? `<div class="alert warn"><span class="ic">!</span><div><b>La mémoire de PAO est presque pleine.</b> ${memTip}${memBtn}</div></div>` : '';
+}
+finSave = (base => function () {
+  const n = P().sessions.length; base(); const h = $('#modal .sheet h2'); if (STORAGE_OK || !h || P().sessions.length === n) return;
+  h.textContent = 'Séance pas encore enregistrée'; h.insertAdjacentHTML('afterend', memAlert());
+})(finSave);
+setTimeout(() => { memCheck(); if (UI.memLow && UI.tab === 'home' && !UI.sessionOpen) render(); }, 1500);
 
 </script>
 </body>
