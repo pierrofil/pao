@@ -361,3 +361,10 @@ details.data{overflow-x:auto}
 .rpt tr.on td{background:var(--acc-dim)}
 #modal .btn.primary.block+.btn.ghost.block{margin-top:8px}#modal .src+.btn{margin-top:12px}
 @media(max-width:350px){.srow input::placeholder{font-size:.78rem}}
+/* v3.14 : record en direct, mes séries */
+.recl{background:var(--acc-dim);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.9rem;line-height:1.4}.rect{color:var(--acc);font-weight:700}
+@media(prefers-reduced-motion:no-preference){.recl.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}}
+.exm{border:1px solid var(--line);border-radius:var(--r);background:var(--s2);padding:12px;margin:12px 0}.exm h3{margin:0 0 6px}.exm table+h3{margin-top:14px}.exm td.dim{text-align:right;white-space:nowrap}
+.exh{display:flex;gap:10px;font-size:.88rem;line-height:1.4;padding:6px 0;border-top:1px solid var(--line)}.exh b{flex:none;width:86px}.exh span{min-width:0;color:var(--tx2)}
+.recb{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.recb .tiny{white-space:nowrap}
