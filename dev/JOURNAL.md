@@ -1,5 +1,6 @@
 # Journal des versions
 
+- v3.15 (27/12/2026, branche de la semaine, en attente de la réponse de Pierre) : grand format en séance, maquette B choisie par Pierre, seulement pour ceux qui l’activent (features28.js, `DB.settings.big`). Une série à la fois, gros chiffres, reps en réserve en un appui, repos en plein écran avec la série suivante, « Corriger » la série d’avant. Proposé une seule fois en séance (pas à la toute première), puis menu ⋯ de la séance et Profil → Apparence. Ce n’est qu’un affichage : la liste reste dessous, masquée, avec les mêmes champs, `setDone` et le même chrono ; test e2e37 : la même séance faite des deux façons donne les mêmes données. « Tous les réglages » ouvre la carte complète de l’exercice, « La liste » rend l’écran d’avant pour la séance. RPE visé entre deux cases (7,5) : les deux sont marquées ; les demi-points se notent dans la carte complète. Petits écrans : le gros bouton reste visible à 320 × 568.
 - v3.14 (27/12/2026, branche de la semaine, en attente de la réponse de Pierre) : idées 2 et 3 choisies par Pierre, features27.js. Record en direct : ligne sous la série qui bat le record et message, une annonce par exercice ; même règle que le bilan (`bestE1`, `sessRecords`), vérifiée sur 300 séries au hasard ; rien la première fois qu’on fait un exercice. L’ancien record est calculé une fois par séance (`UI.recOld`). Fiche d’un exercice : meilleures séries (la plus lourde pour 1, 3, 5, 8, 10, 12, 15 et 20 reps et plus, sans doublon), 3 dernières séances et les plus anciennes repliées ; aussi en touchant un record dans Suivi → Progrès. Test e2e36.
 - v3.13 (27/12/2026, publiée le même jour avec l’accord de Pierre) : features26.js. Difficulté de la séance : 11 boutons au lieu d’une liste de 11 lignes, et si on l’oublie l’accueil la demande jusqu’au lendemain (`rpeCard`, `DB.settings.rpeSkip`, bloc masquable). Sans note, la charge de Foster restait vide. Noter à 24 h reste proche de la note à 30 min (Scantlebury 2018, r = 0,98 ; Christen 2016), pas à 72 h (erreur de 35 %) ; « le lendemain » en jour de calendrier est un choix de l’appli. Pas demandé sur la fiche d’un coaché reçue par fichier (`p.syncAt`) ; `mvAt` renvoie la séance notée au coach. Créer un programme : pour un nouveau, « Autres sports et mobilité » et « Réglages fins » repliés (1 963 px au lieu de 2 955), résumé avant le bouton ; ouverts pour ceux qui ont déjà un programme, une archive ou une séance. RPE : « ? » dans le titre de la colonne, équivalence en reps de réserve écrite sur l’exercice en cours pendant les 6 premières séances (choix de l’appli). Test e2e35.
 - v3.12 (27/12/2026) : demandé par Pierre, suite de la v3.11. Stage : étapes détaillées jour par jour ; T24 : part de chacun dans le relais ; deux épreuves proches (5 semaines au plus) : besoins cumulés, semaine allégée avant l’épreuve d’étape, pas de VMA autour ; dénivelé des sorties longues augmenté dès l’hiver si un stage de montagne suit (choix de l’appli) ; km réels des séances fixes. Corrigé : la règle des +10 % ne couvrait que la sortie longue, elle couvre toutes les courses. Fichier de réglages `pao-endu` (.txt) : envoyer ses objectifs à son binôme, ouvrir des réglages reçus (nettoyés, rien d’enregistré avant la dernière étape). Test e2e34.
@@ -19,13 +20,14 @@
 - v2.8 : WOD à deux. v2.7 et v2.6 : ballons. v2.5 : HYROX, traîneau, ergomètres, cordes, Swiss ball. v2.4 : vacances.
 
 ## Idées à étudier
-- Séance avec un seul exercice à l’écran : Pierre a dit oui le 27/12/2026. Maquette envoyée, à lui de choisir : A (la carte actuelle, seule) ou B (grand format : gros chiffres, reps en réserve en un appui, repos plein écran). À garder dans tous les cas : la liste complète, les superséries, l’échauffement, le tempo.
-- Un nouveau a « Intermédiaire » déjà coché dans la création du programme : à revoir avec Pierre (Débutant par défaut, ou aucun choix).
+- Grand format : le montrer aux nouveaux dès la première séance, si les retours sont bons.
 - Séance par muscles qui remplace la séance du jour et fait avancer le programme (proposé, pas encore de réponse).
 - Installation sur iPhone : à essayer sur un vrai appareil (libellés des menus, partage du fichier, restauration).
 - Mètres et temps notés ensemble sur les ergomètres.
 - Essai sur de vrais téléphones, iPhone et Android.
 
 ## Refusé ou écarté
+- Changer le niveau coché d’avance pour un nouveau : Pierre garde « Intermédiaire » (27/12/2026).
+- Grand format pour tout le monde d’office : Pierre le veut seulement pour ceux qui l’activent (27/12/2026).
 - Élastique ou machine d’abord pour les petits nombres de tractions : le coach préfère petites séries et négatives.
 - Lien Strava payant : import de fichiers à la place.

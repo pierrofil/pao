@@ -104,7 +104,7 @@ renderSession = (base => function () {
 })(renderSession);
 setDone = (base => function (ei, si) {
   const s = DB.draft; base(ei, si); if (!DB.draft || DB.draft !== s) return;
-  setTimeout(() => { const r = $('#session .srow.cur'); if (!r) return;
+  setTimeout(() => { const r = $('#session .srow.cur'); if (!r || $('#session').classList.contains('bigm')) return;
     const b = r.getBoundingClientRect(), c = r.closest('.exc').getBoundingClientRect(), top = $('#session .shead').getBoundingClientRect().bottom + 8, low = innerHeight - 210;
     if (c.top >= top - 9 && b.bottom <= low) return; // déjà bien visible
     const d = b.bottom - (c.top - top) <= low ? c.top - top : b.top - innerHeight / 2; // nom de l’exercice en haut si possible
