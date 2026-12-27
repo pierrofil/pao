@@ -350,3 +350,14 @@ details.data{overflow-x:auto}
 .endays{margin-top:6px}.end{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:4px 0}.end .endd{width:38px;flex:none;padding-top:9px;line-height:1.15}.end .endd b,.end .endd span{display:block}.end .it{border:0;background:none;padding:6px 0;min-height:0}.end .enr{min-height:46px}.end.td .endd b{color:var(--acc)}.end>.small{padding:9px 0}
 .ent{width:100%;border-collapse:collapse;font-size:.9rem}.ent th,.ent td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}.ent td:first-child,.ent th:first-child{text-align:left}
 .enst td{padding:4px 3px}.enst input{min-height:40px;padding:6px 8px;text-align:right}.enst td:first-child{white-space:nowrap}
+
+/* v3.13 : note de séance en un appui, programme plus court à créer, RPE expliqué */
+.rb{position:relative;display:block;min-height:44px}.rb input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.rb span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);background:var(--s2);border-radius:9px;font-weight:700}
+.rb input:checked+span{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}.rb input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.rpl{margin-top:8px;min-height:1.4em;color:var(--tx2)}.rpl b{color:var(--tx)}#rpeCard .scale{margin-top:10px}#rpeCard .scale button{min-height:44px}
+.fold.in{margin:12px 0 4px;background:var(--s2)}.fold.in .foldin{padding-bottom:12px}
+.wzs{text-align:center;margin:14px 8px 10px;line-height:1.5;color:var(--tx2)}.wzs b{color:var(--tx)}
+.rph{background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:12px 8px;margin:-12px -8px;white-space:nowrap}.rph i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:.7rem;font-weight:700}
+.rpt tr.on td{background:var(--acc-dim)}
+#modal .btn.primary.block+.btn.ghost.block{margin-top:8px}#modal .src+.btn{margin-top:12px}
+@media(max-width:350px){.srow input::placeholder{font-size:.78rem}}

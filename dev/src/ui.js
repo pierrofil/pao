@@ -98,10 +98,11 @@ function viewHome() {
   h += backupCard(p);
   if (DB.draft && sessForgot(DB.draft)) h += forgotCard(DB.draft);
   else if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
+  h += rpeCard(p);
   h += vacBanner(p);
   const enF = enFirst(p); if (enF) h += enHome(p);
   if (!pr) {
-    h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis l’ajuste à chaque série grâce au RPE.</p>
+    h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis ajuste les charges à chaque série selon l’effort que tu ressens.</p>
       <div class="list small">
       <div class="it"><span>1. Vérifie ton profil et ton matériel</span><button class="btn sm" data-a="tab" data-v="prof">Profil</button></div>
       <div class="it"><span>2. Entre tes charges connues (facultatif)</span><button class="btn sm" data-a="tool" data-v="tests">Tests</button></div>
@@ -539,7 +540,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.12</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.13</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -559,7 +560,7 @@ function methodHelp() {
     <details class="data"><summary>Variantes plus faciles des mouvements</summary><p class="small muted">Part du poids du corps à pousser : pompe classique 64 %, mains à 30 cm 55 %, sur les genoux 49 %, mains à 60 cm 41 %. Des pompes adaptées à une charge légère (à genoux par exemple) ont donné des gains de muscle et de force proches du développé couché à 40 % du max en 8 semaines, et progresser de variante en variante a augmenté la force en 4 semaines. Petites études, sur des hommes. Pour les autres mouvements, l’ordre des variantes est un choix de l’appli.</p>${S('ebben2011')}${S('kikuchi2017')}${S('kotarsky2018')}</details>
     <details class="data"><summary>Tractions : petites séries et négatives</summary><p class="small muted">Si ton max est trop loin des reps prévues, PAO donne plus de séries, chacune à la moitié de ton max environ, puis des négatives. S’arrêter avant l’échec a donné les mêmes gains de force qu’aller à l’échec en 11 semaines (42 hommes, développé couché et squat), mais moins de gains de reps au développé couché. Pour les négatives, 3 descentes de 5 s par série, 2 fois par semaine, faisaient partie d’un entraînement qui a augmenté la force en tractions en 5 semaines ; c’étaient des grimpeurs confirmés, avec du poids en plus et 6 séries. PAO en met 2, sans poids. Le nombre de séries et de reps est un choix de l’appli.</p>${S('izquierdo2006')}${S('vigouroux2024')}</details>
     <details class="data"><summary>HYROX, traîneau, cordes et Swiss ball</summary><p class="small muted">HYROX : sur une course simulée (11 amateurs), la course à pied a pris environ 51 min sur 86, et les plus rapides avaient surtout une meilleure VO2max et plus d’entraînement d’endurance. Les auteurs conseillent de garder beaucoup d’endurance, de courir aussi entre les stations et de limiter la musculation à ce qu’il faut pour les charges. Avant la course : volume réduit d’environ moitié pendant 2 semaines, intensité gardée. Le contenu semaine par semaine est un choix de l’appli.</p>${S('brandt2025')}${S('bosquet2007')}<p class="small muted">Pousser un traîneau lourd sollicite les quadriceps et ischios comme un squat, avec plus de mollets et moins de bas du dos. Au Swiss ball, le rollout et le pike sont les plus intenses pour les abdos. Aux cordes, les slams à deux bras activent le plus de muscles.</p>${S('maddigan2014')}${S('escamilla2010')}${S('salzgeber2019')}</details>
-    <details class="data"><summary>Santé, seniors, bien-être, douleur</summary><p class="small muted">Seniors : 2-3 séries de 8-12 reps, départ léger, progression jusqu’à ~80 % du 1RM, puissance à 30-60 %, l’échec n’apporte rien de plus ; équilibre ajouté. Au moins 2 jours de renforcement par semaine pour tous (OMS). Bien-être : indice de Hooper. Douleur : modèle de Silbernagel (jusqu’à 5/10 toléré si elle redescend le lendemain), utilisé ici comme repère prudent. Charge globale : session-RPE de Foster.</p>${S('fragala2019')}${S('oms2020')}${S('hooper1995')}${S('silbernagel2007')}${S('foster2001')}${S('acsmflex')}</details>
+    <details class="data"><summary>Santé, seniors, bien-être, douleur</summary><p class="small muted">Seniors : 2-3 séries de 8-12 reps, départ léger, progression jusqu’à ~80 % du 1RM, puissance à 30-60 %, l’échec n’apporte rien de plus ; équilibre ajouté. Au moins 2 jours de renforcement par semaine pour tous (OMS). Bien-être : indice de Hooper. Douleur : modèle de Silbernagel (jusqu’à 5/10 toléré si elle redescend le lendemain), utilisé ici comme repère prudent. Charge globale : session-RPE de Foster (note de la séance × minutes). L’idéal est de noter environ 30 min après ; le lendemain reste fiable, 3 jours après non (jeunes sportifs, Scantlebury 2018).</p>${S('fragala2019')}${S('oms2020')}${S('hooper1995')}${S('silbernagel2007')}${S('foster2001')}${S('christen2016')}${S('scantlebury2018')}${S('acsmflex')}</details>
     <p class="tiny dim">Ce qui relève de la pratique de terrain et non d’une étude est signalé comme tel : échauffement spécifique par paliers, lissage du 1RM, comptage 0,5 pour un muscle secondaire, seuils du bien-être relatifs à ta moyenne.</p>`;
 }
 
@@ -670,8 +671,7 @@ function finishSession() {
   const fg = sessForgot(s), mins = Math.max(1, Math.round((fg ? s.lastEl : sessElapsed(s)) / 60000));
   UI.fin = { min: mins, srpe: null, end: fg ? s.lastAt : s.pausedAt || Date.now(), forgot: fg };
   openModal(`<h2>Fin de séance</h2><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="finMin" value="${mins}"></label>${fg ? `<div class="alert info"><span class="ic">i</span><div>Dernière série validée ${lastTxt(s)}. La durée s’arrête là. Corrige-la si besoin.</div></div>` : ''}
-    <div class="field"><span>Difficulté globale de la séance (RPE séance, échelle CR-10 de Foster) — à noter ~30 min après</span>
-    <div class="list">${FOSTER.map((l, i) => `<label class="chk" style="margin:4px 0"><input type="radio" name="srpe" value="${i}" data-f="finRPE"> <b>${i}</b>&nbsp;${l}</label>`).join('')}</div></div>
+    ${finRPE()}
     <button class="btn primary block" data-a="finSave">Enregistrer la séance</button><button class="btn ghost block" data-a="closeModal">Continuer la séance</button>`);
 }
 function finSave() {

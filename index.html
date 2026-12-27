@@ -368,6 +368,17 @@ details.data{overflow-x:auto}
 .ent{width:100%;border-collapse:collapse;font-size:.9rem}.ent th,.ent td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}.ent td:first-child,.ent th:first-child{text-align:left}
 .enst td{padding:4px 3px}.enst input{min-height:40px;padding:6px 8px;text-align:right}.enst td:first-child{white-space:nowrap}
 
+/* v3.13 : note de séance en un appui, programme plus court à créer, RPE expliqué */
+.rb{position:relative;display:block;min-height:44px}.rb input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.rb span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);background:var(--s2);border-radius:9px;font-weight:700}
+.rb input:checked+span{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}.rb input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.rpl{margin-top:8px;min-height:1.4em;color:var(--tx2)}.rpl b{color:var(--tx)}#rpeCard .scale{margin-top:10px}#rpeCard .scale button{min-height:44px}
+.fold.in{margin:12px 0 4px;background:var(--s2)}.fold.in .foldin{padding-bottom:12px}
+.wzs{text-align:center;margin:14px 8px 10px;line-height:1.5;color:var(--tx2)}.wzs b{color:var(--tx)}
+.rph{background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:12px 8px;margin:-12px -8px;white-space:nowrap}.rph i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:.7rem;font-weight:700}
+.rpt tr.on td{background:var(--acc-dim)}
+#modal .btn.primary.block+.btn.ghost.block{margin-top:8px}#modal .src+.btn{margin-top:12px}
+@media(max-width:350px){.srow input::placeholder{font-size:.78rem}}
+
 </style>
 </head>
 <body>
@@ -3216,6 +3227,8 @@ const SOURCES = {
   ronnestad2014: 'Rønnestad BR, Mujika I (2014). Optimizing strength training for running and cycling endurance performance: a review. Scand J Med Sci Sports 24(4):603-612.',
   fragala2019: 'Fragala MS et al. (2019). Resistance training for older adults: position statement from the National Strength and Conditioning Association. J Strength Cond Res 33(8):2019-2052.',
   oms2020: 'OMS (2020). Lignes directrices de l’OMS sur l’activité physique et la sédentarité.',
+  christen2016: 'Christen J et al. (2016). Temporal Robustness of the Session Rating of Perceived Exertion. Int J Sports Physiol Perform 11:1088-1093.',
+  scantlebury2018: 'Scantlebury S et al. (2018). Validity of Retrospective Session Rating of Perceived Exertion to Quantify Training Load in Youth Athletes. J Strength Cond Res 32(7):1975-1980.',
   foster2001: 'Foster C et al. (2001). A new approach to monitoring exercise training. J Strength Cond Res 15(1):109-115. — Haddad M et al. (2017). Session-RPE method for training load monitoring. Front Neurosci 11:612.',
   hooper1995: 'Hooper SL, Mackinnon LT (1995). Monitoring overtraining in athletes. Sports Med 20(5):321-327.',
   silbernagel2007: 'Silbernagel KG et al. (2007). Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy. Am J Sports Med 35(6):897-906.',
@@ -3908,10 +3921,11 @@ function viewHome() {
   h += backupCard(p);
   if (DB.draft && sessForgot(DB.draft)) h += forgotCard(DB.draft);
   else if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
+  h += rpeCard(p);
   h += vacBanner(p);
   const enF = enFirst(p); if (enF) h += enHome(p);
   if (!pr) {
-    h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis l’ajuste à chaque série grâce au RPE.</p>
+    h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis ajuste les charges à chaque série selon l’effort que tu ressens.</p>
       <div class="list small">
       <div class="it"><span>1. Vérifie ton profil et ton matériel</span><button class="btn sm" data-a="tab" data-v="prof">Profil</button></div>
       <div class="it"><span>2. Entre tes charges connues (facultatif)</span><button class="btn sm" data-a="tool" data-v="tests">Tests</button></div>
@@ -4349,7 +4363,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.12</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.13</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4369,7 +4383,7 @@ function methodHelp() {
     <details class="data"><summary>Variantes plus faciles des mouvements</summary><p class="small muted">Part du poids du corps à pousser : pompe classique 64 %, mains à 30 cm 55 %, sur les genoux 49 %, mains à 60 cm 41 %. Des pompes adaptées à une charge légère (à genoux par exemple) ont donné des gains de muscle et de force proches du développé couché à 40 % du max en 8 semaines, et progresser de variante en variante a augmenté la force en 4 semaines. Petites études, sur des hommes. Pour les autres mouvements, l’ordre des variantes est un choix de l’appli.</p>${S('ebben2011')}${S('kikuchi2017')}${S('kotarsky2018')}</details>
     <details class="data"><summary>Tractions : petites séries et négatives</summary><p class="small muted">Si ton max est trop loin des reps prévues, PAO donne plus de séries, chacune à la moitié de ton max environ, puis des négatives. S’arrêter avant l’échec a donné les mêmes gains de force qu’aller à l’échec en 11 semaines (42 hommes, développé couché et squat), mais moins de gains de reps au développé couché. Pour les négatives, 3 descentes de 5 s par série, 2 fois par semaine, faisaient partie d’un entraînement qui a augmenté la force en tractions en 5 semaines ; c’étaient des grimpeurs confirmés, avec du poids en plus et 6 séries. PAO en met 2, sans poids. Le nombre de séries et de reps est un choix de l’appli.</p>${S('izquierdo2006')}${S('vigouroux2024')}</details>
     <details class="data"><summary>HYROX, traîneau, cordes et Swiss ball</summary><p class="small muted">HYROX : sur une course simulée (11 amateurs), la course à pied a pris environ 51 min sur 86, et les plus rapides avaient surtout une meilleure VO2max et plus d’entraînement d’endurance. Les auteurs conseillent de garder beaucoup d’endurance, de courir aussi entre les stations et de limiter la musculation à ce qu’il faut pour les charges. Avant la course : volume réduit d’environ moitié pendant 2 semaines, intensité gardée. Le contenu semaine par semaine est un choix de l’appli.</p>${S('brandt2025')}${S('bosquet2007')}<p class="small muted">Pousser un traîneau lourd sollicite les quadriceps et ischios comme un squat, avec plus de mollets et moins de bas du dos. Au Swiss ball, le rollout et le pike sont les plus intenses pour les abdos. Aux cordes, les slams à deux bras activent le plus de muscles.</p>${S('maddigan2014')}${S('escamilla2010')}${S('salzgeber2019')}</details>
-    <details class="data"><summary>Santé, seniors, bien-être, douleur</summary><p class="small muted">Seniors : 2-3 séries de 8-12 reps, départ léger, progression jusqu’à ~80 % du 1RM, puissance à 30-60 %, l’échec n’apporte rien de plus ; équilibre ajouté. Au moins 2 jours de renforcement par semaine pour tous (OMS). Bien-être : indice de Hooper. Douleur : modèle de Silbernagel (jusqu’à 5/10 toléré si elle redescend le lendemain), utilisé ici comme repère prudent. Charge globale : session-RPE de Foster.</p>${S('fragala2019')}${S('oms2020')}${S('hooper1995')}${S('silbernagel2007')}${S('foster2001')}${S('acsmflex')}</details>
+    <details class="data"><summary>Santé, seniors, bien-être, douleur</summary><p class="small muted">Seniors : 2-3 séries de 8-12 reps, départ léger, progression jusqu’à ~80 % du 1RM, puissance à 30-60 %, l’échec n’apporte rien de plus ; équilibre ajouté. Au moins 2 jours de renforcement par semaine pour tous (OMS). Bien-être : indice de Hooper. Douleur : modèle de Silbernagel (jusqu’à 5/10 toléré si elle redescend le lendemain), utilisé ici comme repère prudent. Charge globale : session-RPE de Foster (note de la séance × minutes). L’idéal est de noter environ 30 min après ; le lendemain reste fiable, 3 jours après non (jeunes sportifs, Scantlebury 2018).</p>${S('fragala2019')}${S('oms2020')}${S('hooper1995')}${S('silbernagel2007')}${S('foster2001')}${S('christen2016')}${S('scantlebury2018')}${S('acsmflex')}</details>
     <p class="tiny dim">Ce qui relève de la pratique de terrain et non d’une étude est signalé comme tel : échauffement spécifique par paliers, lissage du 1RM, comptage 0,5 pour un muscle secondaire, seuils du bien-être relatifs à ta moyenne.</p>`;
 }
 
@@ -4480,8 +4494,7 @@ function finishSession() {
   const fg = sessForgot(s), mins = Math.max(1, Math.round((fg ? s.lastEl : sessElapsed(s)) / 60000));
   UI.fin = { min: mins, srpe: null, end: fg ? s.lastAt : s.pausedAt || Date.now(), forgot: fg };
   openModal(`<h2>Fin de séance</h2><label class="field"><span>Durée (min)</span><input inputmode="numeric" data-f="finMin" value="${mins}"></label>${fg ? `<div class="alert info"><span class="ic">i</span><div>Dernière série validée ${lastTxt(s)}. La durée s’arrête là. Corrige-la si besoin.</div></div>` : ''}
-    <div class="field"><span>Difficulté globale de la séance (RPE séance, échelle CR-10 de Foster) — à noter ~30 min après</span>
-    <div class="list">${FOSTER.map((l, i) => `<label class="chk" style="margin:4px 0"><input type="radio" name="srpe" value="${i}" data-f="finRPE"> <b>${i}</b>&nbsp;${l}</label>`).join('')}</div></div>
+    ${finRPE()}
     <button class="btn primary block" data-a="finSave">Enregistrer la séance</button><button class="btn ghost block" data-a="closeModal">Continuer la séance</button>`);
 }
 function finSave() {
@@ -10029,6 +10042,87 @@ render = (base => function () {
 })(render);
 const enKept = p => { const e = p.endu; if (!e || !e.hist) return 0; const cw = weekStartISO(todayISO()); return Object.keys(e.hist).filter(ws => { const h = e.hist[ws]; return ws < cw && h.n >= 2 && enSum(p, e, ws, addDaysISO(ws, 6)).n >= Math.ceil(h.n * .8); }).length; };
 TRO.push(['endu', 'Prépa tenue', 'Semaines du mode vélo et course où tu as fait au moins 4 séances prévues sur 5. Les semaines légères comptent autant que les grosses.', p => enKept(p), v => `${v} semaine${v > 1 ? 's' : ''}`, [[1, '🧭', 'Première semaine tenue'], [4, '🚲', '4 semaines tenues'], [12, '🌙', '12 semaines tenues']]]);
+
+/* PAO v3.13 — difficulté de la séance notée en un appui (ou le lendemain), programme plus court à créer, RPE expliqué en séance */
+'use strict';
+
+/* ================= Difficulté de la séance ================= */
+/* Sans cette note, la charge de Foster (note × minutes) reste vide. Notée environ 24 h après, elle reste très proche de celle notée à 30 min (Scantlebury 2018 : r = 0,98 ;
+   Christen 2016 : pas de différence entre 5 min et 24 h). À 72 h, l’erreur devient trop grande (35 %) : on ne demande donc plus après le lendemain.
+   « Le lendemain » en jour de calendrier : choix de l’appli. */
+const rpeScale = (cur, input) => `<div class="scale s11">${FOSTER.map((l, i) => input ? `<label class="rb"><input type="radio" name="srpe" value="${i}" data-f="finRPE" aria-label="${i}, ${l}"><span>${i}</span></label>` : `<button class="${cur === i ? 'on' : ''}" data-a="lateRPE" data-v="${i}" aria-label="${i}, ${l}">${i}</button>`).join('')}</div>`;
+const RPE_KEYS = '2 facile · 3 modéré · 5 dur · 7 très dur · 10 maximal';
+const finRPE = () => `<div class="field"><span>Difficulté de toute la séance (0 à 10)</span>${rpeScale(null, 1)}<div class="small rpl" id="finRPEl" aria-live="polite">${RPE_KEYS}</div>
+  <p class="tiny dim" style="margin:6px 0 0">L’idéal : environ 30 min après la fin.${hideHome('rpe') ? '' : ' Tu peux enregistrer maintenant et la noter plus tard : l’accueil te la demande jusqu’à demain.'}</p></div>`;
+document.addEventListener('change', e => { if (e.target.dataset.f === 'finRPE') { const l = $('#finRPEl'); if (l) l.innerHTML = `<b>${e.target.value} : ${FOSTER[+e.target.value].toLowerCase()}</b>`; } });
+
+HOME_B.rpe = 'Difficulté de la dernière séance';
+/* dernière séance de muscu, faite aujourd’hui ou hier, sans note. Pas pour la fiche d’un coaché reçue par fichier : c’est à lui de répondre. */
+function lateRpe(p) {
+  const s = (p.sessions || [])[(p.sessions || []).length - 1]; if (!s || hideHome('rpe') || p.syncAt || DB.draft) return null;
+  if (UI.rpeOk === s.id) return s;
+  return s.srpe == null && !s.express && num(s.min) > 0 && s.d >= addDaysISO(todayISO(), -1) && s.d <= todayISO() && DB.settings.rpeSkip !== s.id ? s : null;
+}
+function rpeCard(p) {
+  const s = lateRpe(p); if (!s) return ''; const ok = s.srpe != null, when = s.d === todayISO() ? 'aujourd’hui' : 'hier';
+  return `<div class="card" id="rpeCard"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div><h3>${ok ? '✓ C’est noté' : 'Ta séance, c’était dur ?'}</h3><div class="small muted">${esc(s.name)} · ${when} · ${num(s.min)} min</div></div><button class="btn sm ghost" data-a="rpeSkip">${ok ? 'OK' : 'Passer'}</button></div>
+    ${rpeScale(ok ? s.srpe : null)}<div class="small rpl">${ok ? `<b>${s.srpe} : ${FOSTER[s.srpe].toLowerCase()}</b><span class="muted"> · charge ${s.srpe * num(s.min)}, visible dans Suivi → Charge</span>` : RPE_KEYS}</div></div>`;
+}
+Object.assign(A, {
+  lateRPE: el => { const p = P(), s = lateRpe(p), v = +el.dataset.v; if (!s || !FOSTER[v]) return; s.srpe = v; s.mvAt = Date.now(); UI.rpeOk = s.id; save(); const y = scrollY; render(); scrollTo(0, y); }, // mvAt : la séance corrigée repart chez le coach
+  rpeSkip: () => { const s = lateRpe(P()); if (s && s.srpe == null) { DB.settings.rpeSkip = s.id; save(); } UI.rpeOk = null; const y = scrollY; render(); scrollTo(0, y); },
+});
+
+/* ================= Créer un programme : l’essentiel d’abord ================= */
+/* Les réglages fins sont déjà bien réglés : repliés pour un premier programme, ouverts pour ceux qui les connaissent. Rien n’est retiré. */
+const wizOld = p => !!(p.program || (p.archives || []).length || (p.sessions || []).length);
+const isRunG = w => !!(GOALS[w.goal].run || GOALS[w.goal].hyrox);
+function wizSports(w) {
+  const l = [['course', 'Course'], ['hyrox', 'HYROX'], ['natation', 'Natation'], ['velo', 'Vélo']].map(([k, t]) => [t, (w.cardio[k] || []).length]).concat([['Mobilité', (w.mobility || []).length]]).filter(x => x[1]);
+  return l.length ? l.map(([t, n]) => `${t} ${n} j`).join(' · ') : 'Facultatif : course, natation, vélo, mobilité';
+}
+const wizFine = w => `${PERIODS[w.periodization].label.replace(' (recommandé)', '')} · ${w.weeks} semaines · ${w.deloadEvery ? `décharge toutes les ${w.deloadEvery} semaines` : 'sans décharge'}`;
+const wizSum = w => `<b>${esc(GOALS[w.goal].label)}</b> · ${LEVELS[w.level]}<br>${w.weekdays.length} séance${w.weekdays.length > 1 ? 's' : ''} de ${w.duration} min : ${w.weekdays.map(i => DAYS[i].toLowerCase()).join(', ')} · ${w.weeks} semaines`;
+function tidyWiz(w) {
+  const p = P(), z = UI.wiz, old = wizOld(p), go = w.querySelector('[data-a=wizGo]'), cards = [...w.querySelectorAll('.card')], is = (k, d) => k in UI.open ? UI.open[k] : d;
+  if (!z || !go) return;
+  if (z.weekdays.length) (w.querySelector('[data-a=archives]') || go).insertAdjacentHTML('beforebegin', `<p class="small wzs" id="wizSum">${wizSum(z)}</p>`);
+  if (FLAT()) return;
+  const plan = cards.find(c => /^3\. Planning/.test(titleOf(c))), fine = cards.find(c => /^4\. Périodisation/.test(titleOf(c)));
+  const sp = plan ? [...plan.querySelectorAll('.field')].filter(f => f.querySelector('[data-a=wizDay]:not([data-k=weekdays])')) : [];
+  const f1 = fold(sp, 'wiz-sport', 'Autres sports et mobilité', wizSports(z), is('wiz-sport', old || isRunG(z) || /\d j/.test(wizSports(z)))); if (f1) f1.classList.add('in');
+  if (fine) { const t = fine.querySelector('h3'); if (t) t.remove(); fold([fine], 'wiz-fine', '4. Réglages fins', wizFine(z) + (old ? '' : '. Déjà réglé pour toi : tu peux laisser comme ça.'), is('wiz-fine', old)); }
+}
+
+/* ================= Le RPE expliqué là où on le note ================= */
+const RPE_ROWS = [['10', 'aucune'], ['9', '1'], ['8', '2'], ['7', '3'], ['5 et 6', '4 à 6']];
+const RPE_NEW = 6; // premières séances où le rappel est écrit en toutes lettres : choix de l’appli
+function rpeHelp(ei) {
+  const e = DB.draft && DB.draft.exercises[ei], r = e && !e.presc.unit && e.presc.rpe, on = l => r && l.split(' et ').some(x => +x === Math.floor(r));
+  openModal(`<h2>Le RPE, c’est quoi ?</h2><p>Une note d’effort sur 10. À la fin de ta série, demande-toi : <b>combien de reps propres j’aurais encore pu faire ?</b></p>
+    <table class="t rpt"><tr><th>RPE</th><th>Reps encore possibles</th></tr>${RPE_ROWS.map(([a, b]) => `<tr class="${on(a) ? 'on' : ''}"><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</table>
+    ${r ? `<p class="small"><b>${esc(EX[e.ex].n)}</b> : vise RPE ${fmt(r)}, soit environ ${rirTxt(r)} en réserve.</p>` : ''}
+    <p class="small muted">Un demi-point (7,5) : tu hésites entre deux. Se tromper au début est normal, ça s’améliore avec la pratique. PAO se sert de ta note pour régler les charges suivantes.</p>
+    <p class="src">${esc(SOURCES.zourdos2016)}</p><button class="btn primary block" data-a="closeModal">Compris</button>`);
+}
+A.rpeHelp = el => rpeHelp(+el.dataset.v);
+renderSession = (base => function () {
+  const r = base.apply(this, arguments), s = DB.draft; if (!s || !UI.sessionOpen) return r;
+  const seen = (P().sessions || []).length < RPE_NEW;
+  document.querySelectorAll('#session .exc').forEach((c, ei) => {
+    const e = s.exercises[ei]; if (!e || c.classList.contains('mini')) return;
+    const h = [...c.querySelectorAll('.srow.hdr>span')].find(x => x.textContent.trim() === 'RPE'); if (!h) return;
+    h.innerHTML = `<button class="rph" data-a="rpeHelp" data-v="${ei}" aria-label="RPE : explication">RPE <i>?</i></button>`;
+    if (seen && c.classList.contains('now') && e.presc.rpe) { const row = c.querySelector('.rtc'); if (row) row.insertAdjacentHTML('beforeend', `<button class="btn sm" data-a="rpeHelp" data-v="${ei}">RPE ${fmt(e.presc.rpe)} = ${rirTxt(e.presc.rpe)} en réserve</button>`); }
+  });
+  return r;
+})(renderSession);
+
+render = (base => function () {
+  if (UI.tab !== 'home') UI.rpeOk = null;
+  base(); const w = $('#view .wrap'), p = P(); if (w && UI.tab === 'prog' && (UI.wiz || !p.program)) tidyWiz(w);
+})(render);
+FIND.push({ i: '📏', t: 'C’est quoi, le RPE ?', s: 'La note d’effort d’une série', go: ['rpeHelp', { v: -1 }], w: 'effort reserve rir debutant aide mot' });
 
 </script>
 </body>
