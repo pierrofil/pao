@@ -6,7 +6,7 @@
 const kOfType = t => t === 'mobilite' ? 'mobility' : t, typeOfK = k => k === 'mobility' ? 'mobilite' : k;
 const capF = t => t.charAt(0).toUpperCase() + t.slice(1);
 const dowI = iso => (new Date(iso + 'T12:00').getDay() + 6) % 7;
-const planBase = planFor;
+let planBase = planFor; // features25.js y ajoute le mode vélo et course
 const planned0 = (p, k, d) => wkRow(planBase(p, weekStartISO(d)), k).includes(dowI(d));
 /* un déplacement ne compte que si le jour d’origine est toujours prévu ; pour les semaines passées, on le garde tel quel */
 const mvValid = (p, m) => m.from < weekStartISO(todayISO()) || planned0(p, m.k, m.from);
@@ -31,7 +31,7 @@ weeklyGoal = (base => (p, start) => {
 })(weeklyGoal);
 
 /* ================= Contenu d’un jour ================= */
-const planEnd = p => { const pr = p.program, ws = weekStartISO(todayISO()), n = pr ? Math.max(0, pr.weeks - pr.progress.week) : p.week ? 4 : 0; return addDaysISO(ws, 7 * n + 6); };
+let planEnd = p => { const pr = p.program, ws = weekStartISO(todayISO()), n = pr ? Math.max(0, pr.weeks - pr.progress.week) : p.week ? 4 : 0; return addDaysISO(ws, 7 * n + 6); };
 const doneOn = (p, d) => [...(p.sessions || []).filter(s => s.d === d).map(s => ({ t: 's', id: s.id, k: 'weekdays', n: s.name, sub: `${s.min || '?'} min`, col: s.express ? 'var(--c6)' : 'var(--c1)' })), ...(p.cardio || []).filter(c => c.d === d).map(c => ({ t: 'c', id: c.id, k: kOfType(c.type), n: (CARDIO[c.type] || CARDIO.autre).l, sub: `${c.min} min${c.dist ? ` · ${fmt(c.dist)} km` : ''}`, col: (CARDIO[c.type] || CARDIO.autre).col }))];
 /* prévu et pas fait. Une séance faite un autre jour de la semaine remplace d’abord la prévue manquée la plus proche. */
 function planLeft(p, ws) {
@@ -52,7 +52,7 @@ function upNames(p) {
   return r;
 }
 /* prévu : de cette semaine à la fin du programme ; rien n’est « manqué » avant la création du programme */
-const planOn = (p, d, names) => d > planEnd(p) || d < weekStartISO(todayISO()) || (d < todayISO() && p.program && d < (p.program.createdAt || '')) ? [] : planLeft(p, weekStartISO(d)).filter(x => x.d === d).map(x => ({ t: 'p', k: x.k, d: x.d, from: x.from, n: x.k === 'weekdays' ? (names || {})[d] || 'Muscu' : CARDIO[typeOfK(x.k)].l, sub: d < todayISO() ? 'prévue, pas faite' : x.from !== x.d ? `prévue, déplacée du ${fdate(x.from)}` : 'prévue', col: x.k === 'weekdays' ? 'var(--c1)' : CARDIO[typeOfK(x.k)].col }));
+let planOn = (p, d, names) => d < weekStartISO(todayISO()) || (d < todayISO() && p.program && d < (p.program.createdAt || '')) ? [] : planLeft(p, weekStartISO(d)).filter(x => x.d === d && d <= planEnd(p, x.k)).map(x => ({ t: 'p', k: x.k, d: x.d, from: x.from, n: x.k === 'weekdays' ? (names || {})[d] || 'Muscu' : CARDIO[typeOfK(x.k)].l, sub: d < todayISO() ? 'prévue, pas faite' : x.from !== x.d ? `prévue, déplacée du ${fdate(x.from)}` : 'prévue', col: x.k === 'weekdays' ? 'var(--c1)' : CARDIO[typeOfK(x.k)].col }));
 const itemsOn = (p, d, names) => [...doneOn(p, d), ...planOn(p, d, names)];
 /* '' si le déplacement est possible, sinon la raison */
 function mvWhy(p, x, to) {
@@ -79,7 +79,7 @@ function mvDo(L, to) {
     if (ex.length) { sortSessions(q); replayE1(q, [...new Set(ex)]); } save(); render(); toast('Déplacement annulé');
   };
   /* prévue, un seul élément, hors vacances : proposer d’en faire la règle */
-  const i = last && dowI(last.from), j = dowI(to), row = last ? wkRow(regPlan(p), last.k) : [], ever = L.length === 1 && last && i !== j && !vacOn(p, last.from) && row.includes(i) && !row.includes(j) ? () => mvEver(pid, last, to) : null;
+  const i = last && dowI(last.from), j = dowI(to), row = last ? wkRow(regPlan(p), last.k) : [], ever = L.length === 1 && last && i !== j && !vacOn(p, last.from) && !enMan(p, last.k) && row.includes(i) && !row.includes(j) ? () => mvEver(pid, last, to) : null;
   undoBar(`${L.length > 1 ? `${L.length} éléments` : L[0].n} → ${new Date(to + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })}`, undo, ever);
 }
 /* changer le jour habituel, toutes les semaines */
@@ -94,7 +94,7 @@ function undoBar(msg, undo, ever) {
 const undoHide = () => { const b = $('#undo'); if (b) b.classList.remove('on'); clearTimeout(undoBar._t); UI.undo = UI.ever = null; };
 
 /* ================= Fenêtres ================= */
-const mvLine = (x, btn) => `<div class="it"><span class="row" style="gap:10px;flex-wrap:nowrap"><i class="mvdot ${x.t === 'p' ? 'pl' : ''}" style="--c:${x.col}"></i><span><b>${esc(x.n)}</b><span class="tiny dim" style="display:block">${x.t === 'p' ? '' : 'faite · '}${esc(x.sub)}</span></span></span>${btn}</div>`;
+let mvLine = (x, btn) => `<div class="it"><span class="row" style="gap:10px;flex-wrap:nowrap"><i class="mvdot ${x.t === 'p' ? 'pl' : ''}" style="--c:${x.col}"></i><span><b>${esc(x.n)}</b><span class="tiny dim" style="display:block">${x.t === 'p' ? '' : 'faite · '}${esc(x.sub)}</span></span></span>${btn}</div>`;
 function dayModal(d) {
   const p = P(), L = itemsOn(p, d, upNames(p)); UI.mvL = L; UI.mvD = d;
   openModal(`<h2>${esc(capF(fdateL(d)))}</h2>${L.length ? `<div class="list">${L.map((x, i) => mvLine(x, `<span class="row" style="gap:6px;flex-wrap:nowrap">${x.t === 's' ? `<button class="btn sm ghost" data-a="viewSession" data-v="${x.id}">Voir</button>` : x.t === 'c' ? `<button class="btn sm ghost" data-a="editCardio" data-v="${x.id}">Voir</button>` : ''}<button class="btn sm primary" data-a="mvPick" data-v="${i}">Déplacer</button></span>`)).join('')}</div>${L.length > 1 && new Set(L.map(x => x.t === 'p')).size === 1 ? '<button class="btn block" style="margin-top:8px" data-a="mvPick" data-v="all">Tout déplacer</button>' : ''}` : `<p class="small muted">${d > todayISO() ? 'Rien de prévu.' : 'Repos.'}</p>`}

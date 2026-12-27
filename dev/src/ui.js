@@ -99,6 +99,7 @@ function viewHome() {
   if (DB.draft && sessForgot(DB.draft)) h += forgotCard(DB.draft);
   else if (DB.draft) h += `<div class="card hl"><div class="row between"><h2>Séance en cours</h2><span class="hero-n" style="font-size:1.6rem" data-chrono>${hms(sessElapsed(DB.draft))}</span></div><p class="muted small">${esc(DB.draft.name)}${DB.draft.pausedAt ? ' · en pause' : ''}</p><button class="btn primary block" data-a="resumeSession">Reprendre</button></div>`;
   h += vacBanner(p);
+  const enF = enFirst(p); if (enF) h += enHome(p);
   if (!pr) {
     h += `<div class="card hl"><h2>Bienvenue ${esc(p.name)} 👋</h2><p class="muted">PAO crée un programme personnalisé à partir de tes charges, de ton objectif et de ton matériel, puis l’ajuste à chaque série grâce au RPE.</p>
       <div class="list small">
@@ -106,6 +107,7 @@ function viewHome() {
       <div class="it"><span>2. Entre tes charges connues (facultatif)</span><button class="btn sm" data-a="tool" data-v="tests">Tests</button></div>
       <div class="it"><span>3. Crée ton programme</span><button class="btn sm primary" data-a="tab" data-v="prog">Créer</button></div></div></div>`;
   } else h += nextSessionCard(p);
+  if (!enF) h += enHome(p);
   h += duoCard(p) + hyxCard(p) + lvUpCard(p);
   if (!hideHome('streak')) { const st = streakInfo(p), g = vacEq(p) ? null : currentGym(p), fat = recoveryState(p); const tired = Object.entries(fat).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
     h += `<div class="card"><div class="row between"><div><b>🔥 ${st.n} semaine${st.n > 1 ? 's' : ''} d’affilée</b><div class="tiny dim">muscu cette semaine : ${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''} · <a href="#" data-a="weekGoals">modifier</a></div></div>${g ? `<button class="chip" data-a="gymPick" style="cursor:pointer">📍 ${esc(g.name)}</button>` : ''}</div>
@@ -193,7 +195,7 @@ function alertsHome(p) {
   const recentPain = (p.wellness || []).slice(-3).filter(w => w.pain > 2);
   if (recentPain.length === 3) h += `<div class="alert bad"><span class="ic">!</span><div>Douleur signalée aux 3 derniers check-ins. Si elle ne redescend pas d’un jour à l’autre, demande l’avis d’un professionnel de santé.</div></div>`;
   const pr = p.program;
-  if (pr && pr.cardio) {
+  if (pr && pr.cardio && !enOn(p)) {
     const clash = (pr.weekdays || []).filter(d => (pr.cardio.course || []).includes(d) || (pr.cardio.natation || []).includes(d) || (pr.cardio.velo || []).includes(d));
     if (clash.length) h += `<div class="alert info"><span class="ic">i</span><div>Muscu et endurance le même jour (${clash.map(d => DAYS[d]).join(', ')}) : sépare les deux séances si tu peux. L’interférence touche surtout la force explosive et augmente quand les deux sont dans la même séance (Schumann 2022).</div></div>`;
   }
@@ -537,7 +539,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.10</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.11</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);

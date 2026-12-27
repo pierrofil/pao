@@ -418,7 +418,7 @@ function icsReminders(o) {
   };
   const est = Math.max(...pr.templates.map(t => t.estMin || 60));
   (pr.weekdays || []).forEach(d => add(d, 'PAO — Muscu', est));
-  if (o.cardio) Object.entries(pr.cardio || {}).forEach(([k, days]) => (days || []).forEach(d => add(d, 'PAO — ' + CARDIO[k].l, 60)));
+  if (o.cardio && !enOn(p)) Object.entries(pr.cardio || {}).forEach(([k, days]) => (days || []).forEach(d => add(d, 'PAO — ' + CARDIO[k].l, 60)));
   if (o.cardio) (pr.mobility || []).forEach(d => add(d, 'PAO — Mobilité', 10));
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PAO//Progress Adapt Overcome//FR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n');
   if (FRAMED) { toast('Téléchargement bloqué dans l’aperçu : utilise la version installée'); return; }

@@ -268,7 +268,7 @@ const weekOf = p => p.program || (p.week = p.week || { weekdays: [], cardio: { c
 const cardioK = p => ['course', 'natation', 'velo', ...((p.program && p.program.hyx) || (((regPlan(p) || {}).cardio || {}).hyrox || []).length ? ['hyrox'] : [])];
 let weekPeek = p => p.program || p.week || null;
 const WK_ROWS = [['weekdays', 'Muscu'], ['course', 'Course'], ['natation', 'Natation'], ['velo', 'Vélo'], ['hyrox', 'Séance HYROX'], ['mobility', 'Mobilité']];
-const wkRows = p => WK_ROWS.filter(([k]) => k !== 'hyrox' || cardioK(p).includes('hyrox'));
+let wkRows = p => WK_ROWS.filter(([k]) => k !== 'hyrox' || cardioK(p).includes('hyrox'));
 function wkArr(w, k) { if (k === 'weekdays') return w.weekdays = w.weekdays || []; if (k === 'mobility') return w.mobility = w.mobility || []; w.cardio = w.cardio || {}; return w.cardio[k] = w.cardio[k] || []; }
 weeklyGoal = function (p, start) {
   const w = weekPeek(p), cur = w && w.weekdays && w.weekdays.length ? w.weekdays.length : 2;

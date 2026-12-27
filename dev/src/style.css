@@ -340,3 +340,12 @@ details.data{overflow-x:auto}
 @media(max-width:350px){table.t .chip{padding:3px 6px}table.t td,table.t th{font-size:.76rem;padding:6px 2px}}
 /* v3.10 */
 .ioss{margin:8px 0 10px;padding-left:20px;font-size:.92rem;line-height:1.5}.ioss li{margin:8px 0}
+/* v3.11 : mode vélo et course */
+.enr,.list .it.enr{width:100%;background:none;border:0;padding-left:0;padding-right:0;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:54px;flex-wrap:nowrap;justify-content:flex-start}.enr .ico{font-size:1.35rem;width:28px;text-align:center;flex:none}.enr b,.enr .small{display:block}.enr.ok{opacity:.65}
+.ens{margin:6px 0 14px;padding-left:20px}.ens li{margin:7px 0;line-height:1.45}
+.stq{display:inline-flex;align-items:center;gap:4px;flex:none}.stq b{min-width:72px;text-align:center;font-variant-numeric:tabular-nums}.stq button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--s3);color:inherit;font-size:1.3rem;font-weight:700;cursor:pointer}
+.enl{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--tx2);margin-bottom:4px}.enl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.enc{display:flex;gap:1px;align-items:stretch;overflow-x:auto}.enc button{flex:1 0 9px;min-width:9px;padding:0 1px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;gap:3px;border-radius:5px}.enc em{font-style:normal;font-size:.7rem;height:16px;line-height:16px;margin:0 -5px;text-align:center}
+.enb{position:relative;display:block;height:56px;border-bottom:1px solid var(--line)}.enb i,.enb u{position:absolute;left:0;right:0;bottom:0;background:var(--c);border-radius:3px 3px 0 0}.enb i{opacity:.38}.enc button.on{background:var(--s3)}.enc button.on .enb i{opacity:.7}.enc button.cur .enb{border-bottom:2px solid var(--tx)}
+.endays{margin-top:6px}.end{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:4px 0}.end .endd{width:38px;flex:none;padding-top:9px;line-height:1.15}.end .endd b,.end .endd span{display:block}.end .it{border:0;background:none;padding:6px 0;min-height:0}.end .enr{min-height:46px}.end.td .endd b{color:var(--acc)}.end>.small{padding:9px 0}
+.ent{width:100%;border-collapse:collapse;font-size:.9rem}.ent th,.ent td{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}.ent td:first-child,.ent th:first-child{text-align:left}

@@ -12,8 +12,10 @@ Appli web de musculation, en français, un seul fichier HTML, hors ligne, sans c
 - État : `localStorage` clé `pao_db_v1`, objet `DB`, profil actif `P()`. Toujours rester compatible avec les données existantes : un champ nouveau doit pouvoir être absent.
 - `data.js` : exercices (`EX`), matériel, objectifs, sources. `engine.js` : programme, charges, 1RM, fatigue. `ui.js` : écrans et actions (`A.nom`, déclenchées par `data-a="nom"`). `features*.js` : ajouts par version.
 - `features15.js` : sections repliables, recherche, séance guidée. `window.PAO_FLAT=1` (anciens tests) ou « Tout déplier » coupe ces sections.
+- `features25.js` : mode « Vélo et course ». `enSim` calcule les semaines dans l’ordre (chacune part de ce qui a été placé), `enBuild` et `enPlace` placent les séances, `planBase` est redéfini quand le mode est actif. Les réglages d’une personne restent dans son téléphone, jamais dans le dépôt.
 
 ## Publier
+0. `git fetch` d’abord : plusieurs sessions travaillent sur ce dépôt. Partir de `origin/main`, ne jamais forcer l’envoi.
 1. Changer la version (`v3.x</p>` dans `ui.js`) **et** le cache (`pao-vNN` dans `build.py`).
 2. `dev/test.sh` : tous les tests doivent passer. Ajouter un test pour toute nouveauté.
 3. Regarder les captures en 390 px (sombre et clair), vérifier 320 px sans débordement.
