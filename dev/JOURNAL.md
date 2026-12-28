@@ -24,7 +24,7 @@
 - Trophées « Records » : ils ne comptent que les 1RM, donc jamais en sport santé ou endurance. Compter aussi les records de charge et de reps (proposé le 28/12/2026).
 - « Ton mois en bref » les premiers jours du mois : séances, heures, progrès, image à partager (proposé le 28/12/2026).
 - Suivi : 8 onglets sur 2 ou 3 lignes, à regrouper (proposé le 28/12/2026).
-- Préparer la barre : disques à mettre affichés dans la séance, sans passer par Outils (à vérifier, proposé le 28/12/2026).
+- Disques à mettre écrits sous la série en cours à la barre, pour le poids réellement noté. Aujourd’hui : menu ⋯ de l’exercice → Disques, seulement pour la charge conseillée (proposé le 28/12/2026).
 - Grand format : le montrer aux nouveaux dès la première séance, si les retours sont bons.
 - Séance par muscles qui remplace la séance du jour et fait avancer le programme (proposé, pas encore de réponse).
 - Installation sur iPhone : à essayer sur un vrai appareil (libellés des menus, partage du fichier, restauration).
