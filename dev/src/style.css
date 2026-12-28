@@ -383,3 +383,4 @@ details.data{overflow-x:auto}
 @media(max-width:350px){.bgn>button{width:54px;height:54px}.bgn input{font-size:2.4rem}.bgk{font-size:4.4rem}}
 .bgnm{display:none}
 @media(max-height:740px){.bgnm{display:block;font-size:.88rem;color:var(--tx2);font-weight:700}.bgc{padding:10px 12px}.bgn{margin-bottom:6px}.bgn>button{width:54px;height:52px;border-radius:14px}.bgn input{font-size:2.3rem;min-height:40px}.bgo{min-height:54px}.bgk{font-size:4.2rem}.bgr{margin:6px 0 8px}.bgp{margin-bottom:8px}}
+.pgseg{margin:0 0 10px}[id^=cap-]+.pgseg,p+.pgseg{margin:8px 0 4px}.hero-n.pgn{font-size:1.6rem}.pgr{text-align:right;flex-shrink:0;max-width:58%}.pgu{display:block;color:var(--ok,#2fbf7f);font-weight:700;font-size:.8rem}
