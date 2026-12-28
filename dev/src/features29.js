@@ -73,7 +73,7 @@ function pgCard(p, all, e1) {
 function pgList(p, all, e1) {
   const l = [...all].filter(([id]) => !e1.includes(id) && !(p.best || {})[id]).sort((a, b) => { const x = a[1].L, y = b[1].L; return y[y.length - 1].d.localeCompare(x[x.length - 1].d) || EX[a[0]].n.localeCompare(EX[b[0]].n, 'fr'); }); if (!l.length) return '';
   const row = ([id, g]) => { const u = pgGain(g, id, p); return `<button class="it recb" data-a="exInfo" data-v="${id}"><span>${esc(EX[id].n)}</span><span class="pgr"><b>${pgTxt(pgBest(g), id, g, p).replace(/ /g, '\u00a0')}</b>${u ? `<small class="pgu">${u}</small>` : ''}</span></button>`; };
-  return `<div class="card"><h3>Meilleures séries</h3><p class="tiny dim" style="margin:0 0 4px">Exercices sans 1RM estimé. En vert : ce que tu as gagné depuis la première fois.</p><div class="list">${l.slice(0, 8).map(row).join('')}</div>${l.length > 8 ? `<details class="data"><summary>Voir les ${l.length - 8} autres</summary><div class="list">${l.slice(8).map(row).join('')}</div></details>` : ''}</div>`;
+  return `<div class="card"><h3>Meilleures séries</h3><p class="tiny dim" style="margin:0 0 4px">Exercices sans 1RM estimé. En vert : ce que tu as gagné depuis la première fois.</p><div class="list">${l.slice(0, 8).map(row).join('')}</div>${l.length > 8 ? `<details class="data"><summary>Voir ${l.length > 9 ? `les ${l.length - 8} autres` : 'le dernier'}</summary><div class="list">${l.slice(8).map(row).join('')}</div></details>` : ''}</div>`;
 }
 suiviProg = (base => function () {
   const p = P(), e1 = pgE1(p), all = pgAll(p), want = UI.suiviEx;
@@ -94,17 +94,27 @@ exMine = (base => function (id) {
 
 /* ================= Progrès dans le bilan de séance ================= */
 /* Jamais un reproche : seulement ce qui monte. Une série notée 2 points de RPE ou plus au-dessus de la consigne ne compte pas, pour ne pas pousser à forcer (choix de l’appli). Pas de doublon avec les records de 1RM. */
+/* Mémoire par exercice (et par unité ; élastique d’aide à part) : le plus de reps déjà faites à chaque charge. La même règle sert au bilan et aux trophées. */
+const pgOver = (x, e) => { const lim = num((e.presc || {}).rpe); return !!lim && x.rpe >= lim + 2; };
+function pgTracks(e, p) { // séries qui comptent, rangées par piste
+  const ex = EX[e.ex], load = isLoadable(ex, p), u = uTxt(e.presc, ex), m = new Map();
+  e.sets.forEach(x => { if (!x.done || x.type !== 'work' || !(x.reps > 0)) return; const kg = num(x.kg) || 0; if (load && !kg) return; const k = `${e.ex}|${u}|${e.bwMode === 'assist' && !x.kg ? 1 : ''}`; (m.get(k) || m.set(k, []).get(k)).push({ kg, n: +x.reps, x, e }); });
+  return m;
+}
+/* ce qui n’avait jamais été fait : une charge plus lourde, ou plus de reps à une charge déjà faite (sans l’avoir déjà fait plus lourd). La charge d’abord. */
+function pgBeat(old, l) {
+  if (!old || !old.size) return null; const top = Math.max(...old.keys());
+  return l.filter(o => !pgOver(o.x, o.e) && (o.kg > top || (old.has(o.kg) && ![...old].some(([kg, n]) => kg >= o.kg && n >= o.n)))).sort(pgHeavy)[0] || null;
+}
+const pgLearn = (old, l) => { l.forEach(o => old.set(o.kg, Math.max(old.get(o.kg) || 0, o.n))); return old; };
 function sessProgress(s, p) {
-  if (s.express) return []; const rec = new Set(sessRecords(s, p).map(r => r.ex)), done = new Set(), out = [], before = (p.sessions || []).filter(x => x.id !== s.id && !x.express && sessKey(x) < sessKey(s));
-  s.exercises.forEach(e => {
-    const id = e.ex, ex = EX[id]; if (!ex || rec.has(id) || done.has(id)) return; done.add(id);
-    const old = before.flatMap(x => x.exercises.filter(y => y.ex === id).map(y => ({ s: x, e: y }))); if (!old.length) return;
-    const lim = num((e.presc || {}).rpe), mine = s.exercises.filter(y => y.ex === id).map(y => ({ s, e: { ...y, sets: y.sets.filter(x => !(lim && x.rpe >= lim + 2)) } }));
-    const a = pgPoints(ex, old, p), b = pgPoints(ex, mine, p); if (!a || !b || a.kg !== b.kg || a.u !== b.u) return;
-    const A0 = pgBest(a), B0 = pgBest(b), sets = old.flatMap(h => h.e.sets.filter(x => x.done && x.type === 'work' && x.reps > 0));
-    if (b.kg && B0.kg > A0.kg) { out.push({ ex: id, t: `${pgTxt(A0, id, a, p)} → <b>${pgTxt(B0, id, b, p)}</b>` }); return; }
-    const was = b.kg ? Math.max(0, ...sets.filter(x => (num(x.kg) || 0) === B0.kg).map(x => +x.reps)) : A0.n, over = b.kg && sets.some(x => (num(x.kg) || 0) > B0.kg && x.reps >= B0.n);
-    if (was && B0.n > was && !over) out.push({ ex: id, t: b.kg ? `${pgTxt({ ...B0, n: was, x: { ...B0.x, reps: was } }, id, b, p)} → <b>${fmt(B0.n)}${pgUnit(b, B0.n)}</b>` : `${fmt(was)} → <b>${fmt(B0.n)}${pgUnit(b, B0.n)}</b>` });
+  if (s.express) return []; const rec = new Set(sessRecords(s, p).map(r => r.ex)), mem = new Map(), out = [], seen = new Set(), k0 = sessKey(s), ids = new Set(s.exercises.map(e => e.ex));
+  p.sessions.forEach(x => { if (x.id === s.id || x.express || !(sessKey(x) < k0)) return; x.exercises.forEach(e => { if (ids.has(e.ex) && EX[e.ex]) pgTracks(e, p).forEach((l, k) => mem.set(k, pgLearn(mem.get(k) || new Map(), l))); }); });
+  const mine = new Map(); s.exercises.forEach(e => { if (EX[e.ex]) pgTracks(e, p).forEach((l, k) => mine.set(k, [...(mine.get(k) || []), ...l])); });
+  mine.forEach((l, k) => {
+    const id = k.split('|')[0], old = mem.get(k), b = pgBeat(old, l); if (!b || rec.has(id) || seen.has(id)) return; seen.add(id);
+    const g = { u: uTxt(b.e.presc, EX[id]) }, at = (kg, n) => pgTxt({ ...b, kg, n, x: { ...b.x, kg, reps: n } }, id, g, p), top = Math.max(...old.keys());
+    out.push({ ex: id, t: b.kg > top ? `${at(top, old.get(top))} → <b>${at(b.kg, b.n)}</b>` : `${b.kg ? at(b.kg, old.get(b.kg)) : fmt(old.get(0))} → <b>${fmt(b.n)}${pgUnit(g, b.n)}</b>` });
   });
   return out;
 }
