@@ -36,7 +36,7 @@ function vSub(p, id) {
 }
 /* propositions automatiques : ni trop dures pour la personne, ni variantes faciles non demandées */
 const vAuto = (p, id) => vSub(p, id) === id && (!EASY.has(id) || (f => !!f && lvOf(p, f.k) === id)(famOf(id)));
-const vsTxt = sl => sl.vs ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(EX[sl.vs].n)} (ton niveau)</div>` : '';
+const vsTxt = sl => (sl.vs ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(EX[sl.vs].n)} (ton niveau)</div>` : '') + pfAsk(sl);
 weekSlots = (base => function (prog, wk, ti, profile) {
   return base(prog, wk, ti, profile).map(sl => { const id = vSub(profile, sl.ex); return id === sl.ex ? sl : Object.assign(sl, { vs: sl.ex, ex: id }); });
 })(weekSlots);
@@ -52,9 +52,9 @@ const lvSummary = p => { const a = LADDERS.filter(f => lvOf(p, f.k)), n = Object
 const lvCard = p => `<div class="card"><div class="row between"><h3>🪜 Niveaux et remplacements</h3><button class="btn sm primary" data-a="tool" data-v="niveaux">Régler</button></div><p class="small muted">${esc(lvSummary(p))}</p></div>`;
 function toolLevels() {
   const p = P(), own = equipSet(p), sw = Object.entries(swOf(p));
-  return `<div class="card"><h2>🪜 Niveaux de ${esc(p.name)}</h2><p class="small muted">Choisis la variante que tu sais faire. PAO l’utilise partout : programme, séances, WOD et HYROX. C’est immédiat, et tu peux revenir en arrière à tout moment.</p>
+  return `<div class="card"><h2>🪜 Niveaux de ${esc(p.name)}</h2><p class="small muted">Choisis la variante que tu sais faire. Pour les tractions, pompes, dips et abdos, indique aussi combien tu en fais : PAO cale tes séances dessus. Tu peux tout changer à tout moment.</p>
       <div class="field"><span>Réglage rapide</span><div class="row" style="gap:6px"><button class="btn sm" data-a="lvAll" data-v="">Tout en classique</button><button class="btn sm" data-a="lvAll" data-v="deb">Débutant</button><button class="btn sm" data-a="lvAll" data-v="fac">En douceur</button></div></div></div>
-    ${LADDERS.map(f => { const lv = lvOf(p, f.k), std = f.std || EX[f.l[0]].n; return `<div class="card"><label class="field" style="margin:0"><span><b>${f.n}</b></span><select data-lv="${f.k}"><option value="">${esc(std)} (classique)</option>${f.l.slice(f.std ? 0 : 1).map(id => `<option value="${id}" ${lv === id ? 'selected' : ''}>${esc(EX[id].n)}${eqOK(EX[id], own) ? '' : ' (matériel absent)'}</option>`).join('')}</select></label></div>`; }).join('')}
+    ${LADDERS.map(f => { const lv = lvOf(p, f.k), std = f.std || EX[f.l[0]].n; return `<div class="card"><label class="field" style="margin:0"><span><b>${f.n}</b></span><select data-lv="${f.k}"><option value="">${esc(std)} (classique)</option>${f.l.slice(f.std ? 0 : 1).map(id => `<option value="${id}" ${lv === id ? 'selected' : ''}>${esc(EX[id].n)}${eqOK(EX[id], own) ? '' : ' (matériel absent)'}</option>`).join('')}</select></label>${pfRow(p, f)}</div>`; }).join('')}
     <div class="card"><h3>Remplacements permanents</h3><p class="small muted">Pour n’importe quel exercice : une douleur, une machine absente, une préférence…</p>
       ${sw.length ? `<div class="list">${sw.map(([a, b]) => EX[a] && EX[b] ? `<div class="it"><span class="small">${esc(EX[a].n)}<br><b>→ ${esc(EX[b].n)}</b></span><button class="btn sm ghost" data-a="swDel" data-v="${a}" aria-label="Retirer">✕</button></div>` : '').join('')}</div>` : ''}
       <button class="btn block" style="margin-top:8px" data-a="swNew">+ Remplacer toujours un exercice</button></div>
@@ -81,7 +81,7 @@ function lvReady(p) {
     const lv = lvOf(p, f.k); if (!lv || (p.lvNo || {})[f.k] >= addDaysISO(todayISO(), -14)) continue;
     const i = f.l.indexOf(lv), own = equipSet(p), up = f.l.slice(0, i).reverse().find(id => eqOK(EX[id], own)); if (!up && !(i === 0 && f.std)) continue;
     const h = (p.sessions || []).filter(s => !s.express).map(s => s.exercises.find(e => e.ex === lv && e.sets.some(x => x.done && x.type === 'work'))).filter(Boolean).slice(-2);
-    if (h.length === 2 && h.every(e => { const d = e.sets.filter(x => x.done && x.type === 'work'); return d.length >= 2 && d.every(x => x.reps >= ((e.presc && e.presc.rMax) || 12) && (!x.rpe || x.rpe <= 8)); })) return { f, lv, up: up || null };
+    if (h.length === 2 && h.every(e => { const d = e.sets.filter(x => x.done && x.type === 'work'); return d.length >= 2 && d.every(x => x.reps >= ((e.presc && ((e.presc.fit && e.presc.fit.was.rMax) || e.presc.rMax)) || 12) && (!x.rpe || x.rpe <= 8)); })) return { f, lv, up: up || null };
   }
   return null;
 }
