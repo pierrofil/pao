@@ -71,7 +71,7 @@ function toolSeances() {
     <p class="small muted">Séances types réutilisables (cours collectif, renfo du vendredi, circuit…). Partagées entre tous tes profils.</p></div>
     ${cs.map(c => `<div class="card"><div class="row between"><b>${esc(c.name)}</b><span class="tiny dim">${c.items.length} exercices</span></div>
       <div class="tiny muted" style="margin:4px 0 8px">${c.items.map(i => esc(EX[i.ex] ? EX[i.ex].n : i.ex)).join(' · ')}</div>
-      <div class="row"><button class="btn sm primary" data-a="csStart" data-v="${c.id}">Démarrer</button><button class="btn sm" data-a="csToProg" data-v="${c.id}" ${P().program ? '' : 'disabled'}>Ajouter au programme</button><button class="btn sm" data-a="csEdit" data-v="${c.id}">Modifier</button><button class="btn sm ghost" data-a="csDel" data-v="${c.id}">Supprimer</button></div></div>`).join('') || '<div class="card empty">Aucune séance perso pour l’instant</div>'}`;
+      <div class="row"><button class="btn sm primary" data-a="csStart" data-v="${c.id}">Démarrer</button><button class="btn sm" data-a="csToProg" data-v="${c.id}" ${P().program ? '' : 'disabled'}>Ajouter au programme</button><button class="btn sm" data-a="csEdit" data-v="${c.id}">Modifier</button><button class="btn sm" data-a="seaSend" data-v="c|${c.id}">📲 Envoyer</button><button class="btn sm ghost" data-a="csDel" data-v="${c.id}">Supprimer</button></div></div>`).join('') || '<div class="card empty">Aucune séance perso pour l’instant</div>'}`;
 }
 function csFixed(it) { return { sets: +it.sets || 3, rMin: +it.rMin || 8, rMax: +it.rMax || +it.rMin || 8, rpe: num(it.rpe), rest: +it.rest || 90 }; }
 function sessCtx() {
