@@ -395,3 +395,5 @@ details.data{overflow-x:auto}
 .pfo{display:flex;flex-wrap:wrap;gap:6px}.pfo button{min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s3);color:inherit;font:inherit;font-size:.92rem;cursor:pointer;text-align:left}.pfo button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
 .pfp{margin:12px 0;line-height:1.5}.pfr{margin-top:10px;flex-wrap:nowrap;gap:10px}.pfr .btn{flex:none}
 .pfq{display:inline-block;margin-top:4px;min-height:38px;padding:6px 10px;border-radius:10px;border:1px dashed var(--acc);background:none;color:var(--acc);font:inherit;font-size:.86rem;cursor:pointer}
+/* v3.20 : disques à ajouter ou enlever */
+.plm{flex-basis:100%;color:var(--acc);font-weight:700}#bigv .plm{text-align:center}

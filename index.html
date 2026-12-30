@@ -412,6 +412,8 @@ details.data{overflow-x:auto}
 .pfo{display:flex;flex-wrap:wrap;gap:6px}.pfo button{min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--s3);color:inherit;font:inherit;font-size:.92rem;cursor:pointer;text-align:left}.pfo button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
 .pfp{margin:12px 0;line-height:1.5}.pfr{margin-top:10px;flex-wrap:nowrap;gap:10px}.pfr .btn{flex:none}
 .pfq{display:inline-block;margin-top:4px;min-height:38px;padding:6px 10px;border-radius:10px;border:1px dashed var(--acc);background:none;color:var(--acc);font:inherit;font-size:.86rem;cursor:pointer}
+/* v3.20 : disques à ajouter ou enlever */
+.plm{flex-basis:100%;color:var(--acc);font-weight:700}#bigv .plm{text-align:center}
 
 </style>
 </head>
@@ -3227,6 +3229,8 @@ const SOURCES = {
   mcbride2009: 'McBride JM et al. (2009). Comparison of methods to quantify volume during resistance exercise. J Strength Cond Res 23(1):106-110.',
   deleva1996: 'de Leva P (1996). Adjustments to Zatsiorsky-Seluyanov’s segment inertia parameters. J Biomech 29(9):1223-1230.',
   vigouroux2024: 'Vigouroux L, Devise M (2024). Pull-Up Performance Is Affected Differently by the Muscle Contraction Regimens Practiced during Training among Climbers. Bioengineering 11(1):85.',
+  ribeiro2020: 'Ribeiro B, Pereira A, Neves PP et al. (2020). The Role of Specific Warm-up during Bench Press and Squat Exercises: A Novel Approach. Int J Environ Res Public Health 17(18):6882.',
+  ipf2026: 'International Powerlifting Federation (2026). Technical Rulebook, 1er mars 2026.',
   izquierdo2006: 'Izquierdo M et al. (2006). Differential effects of strength training leading to failure versus not to failure on hormonal responses, strength, and muscle power gains. J Appl Physiol 100(5):1647-1656.',
   kotarsky2018: 'Kotarsky CJ, Christensen BK, Miller JS, Hackney KJ (2018). Effect of progressive calisthenic push-up training on muscle strength and thickness. J Strength Cond Res 32(3):651-659.',
   kikuchi2017: 'Kikuchi N, Nakazato K (2017). Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit 15(1):37-42.',
@@ -4397,7 +4401,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.19</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.20</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4411,6 +4415,7 @@ function methodHelp() {
   const S = k => `<div class="src">${esc(SOURCES[k])}</div>`;
   return `<details class="data"><summary>Charges, reps et séries par objectif</summary><p class="small muted">Force : charges lourdes (≥ 80 % du 1RM, 1-6 reps), au moins 2 séances/semaine. Hypertrophie : large plage de charges efficace si les séries sont proches de l’échec, au moins 10 séries par muscle et par semaine. Puissance : 30-70 % du 1RM, vitesse maximale, séries × reps ≤ 24, mouvements haltérophiliques. Endurance musculaire : 40-60 % du 1RM, plus de 15 reps, repos courts.</p>${S('acsm2026')}${S('acsm2009')}${S('schoenfeld2021')}${S('schoenfeld2017')}${S('bazvalle2022')}</details>
     <details class="data"><summary>RPE, RIR et calcul des charges</summary><p class="small muted">Charge = 1RM estimé ÷ facteur(reps visées + reps en réserve). Après chaque série notée, PAO recalcule le 1RM du jour et ajuste les séries suivantes. Après la séance, le 1RM retenu = 60 % de la meilleure série fiable du jour + 40 % de la valeur précédente (choix de conception pour lisser les jours sans). Séries retenues : RPE ≥ 6 et reps + RIR ≤ 12, car l’estimation devient moins précise avec plus de reps (étude sur presse et développé). En séries longues, PAO ne calcule donc pas de 1RM : il reprend la charge de ta dernière séance, ajustée à tes reps et à ton RPE, avec une hausse de 10 % au plus. L’ACSM conseille 2 à 10 %.</p>${S('reynolds2006')}${S('acsm2009')}${S('zourdos2016')}${S('helms2016')}${S('epley')}${S('mayhew2008')}</details>
+    <details class="data"><summary>Échauffement et disques</summary><p class="small muted">Avec une barre, les paliers d’échauffement sont des étapes du chargement : tu ajoutes des disques, tu n’en enlèves pas. Le palier vers 80 % compte le plus : chez 40 hommes entraînés, 6 reps à 80 % de la charge de travail (squat), ou 6 à 40 % puis 6 à 80 % (développé couché), ont mieux préparé que 6 reps à 40 % seules. Disques lourds à l’intérieur, petits au bout : c’est la règle en compétition (IPF). Les pourcentages exacts, les reps et la marge pour garder la même barre (environ 3 %) sont des choix de l’appli.</p>${S('ribeiro2020')}${S('ipf2026')}</details>
     <details class="data"><summary>Périodisation et décharge</summary><p class="small muted">Par phases (par défaut) : adaptation anatomique ou hypertrophie (8-12 reps) → hypertrophie fonctionnelle (5-8) → force (3-5) → force-vitesse (2-4 + plio et puissance), ou pic de force pour l’objectif force. Linéaire : les reps baissent sur tout le programme. Ondulatoire : une zone différente à chaque séance de la semaine. Dans les trois cas, la pliométrie n’arrive qu’après le premier tiers, d’abord à faible intensité (pogo, CMJ, réceptions), puis modérée (box jump, bonds latéraux), puis élevée (sauts unipodaux, bondissements, drop jumps). Décharge : environ 40 % de séries en moins et RPE −2, à la fréquence choisie.</p>${S('bompa2022')}${S('haff2016')}${S('suchomel2018')}${S('grgic2017')}${S('issurin2010')}${S('rogerson2024')}${S('acsm2026')}</details>
     <details class="data"><summary>Pliométrie et puissance</summary><p class="small muted">Volume en contacts au sol par séance : 50-80 (débutant), 80-100 (intermédiaire), 100-120 (avancé). PAO se place entre le minimum efficace (> 50 contacts, 2 séances/sem.) et les repères classiques, en restant prudent puisque la plio est ajoutée à une séance de musculation.</p>${S('potach')}${S('devillarreal')}</details>
     <details class="data"><summary>Course, natation et musculation</summary><p class="small muted">Programme « sport d’endurance » : l’unilatéral est un exercice principal (bulgare, step-up, presse à une jambe…), comme dans les protocoles de Rønnestad. Des accessoires ciblés (mollets, tibial, adducteurs, fléchisseurs de hanche, coiffe des rotateurs) se font pendant la récup des exercices lourds. La musculation lourde ou explosive améliore l’économie de course. L’interférence de l’endurance porte surtout sur la force explosive, davantage quand les deux sont dans la même séance ; la course interfère plus que le vélo dans l’ancienne méta-analyse.</p>${S('ronnestad2014')}${S('ronnestad2010')}${S('schumann2022')}${S('wilson2012')}</details>
@@ -4500,7 +4505,7 @@ function setDone(ei, si) {
   if (st.done && st.type === 'work' && st.kind) {
     if (st.kind === 'F') st.rpe = 10;
     const nxt = e.sets[si + 1];
-    if (st.kind === 'D' && !(nxt && nxt.type === 'drop')) e.sets.splice(si + 1, 0, { type: 'drop', kg: st.kg ? roundLoad(st.kg * 0.8, ex, p) : null, reps: st.reps, rpe: null, done: false });
+    if (st.kind === 'D' && !(nxt && nxt.type === 'drop')) e.sets.splice(si + 1, 0, { type: 'drop', kg: st.kg ? barDrop(st.kg, e, ex, p) : null, reps: st.reps, rpe: null, done: false });
     if (st.kind === 'RP' && !(nxt && nxt.type === 'rp')) e.sets.splice(si + 1, 0, { type: 'rp', kg: st.kg, reps: Math.max(2, Math.round((st.reps || 6) / 3)), rpe: null, done: false });
     if (st.kind === 'D' || st.kind === 'RP') { toast(st.kind === 'D' ? 'Baisse la charge (~20 %) et enchaîne' : '15 s de pause puis quelques reps de plus'); if (st.kind === 'RP') startTimer(15); else stopTimer(); save(); renderSession(); return; }
   }
@@ -4785,7 +4790,7 @@ const A = {
   exMenu: el => {
     const ei = +el.dataset.v, e = DB.draft.exercises[ei], p = P();
     const cands = swapCandidates(e.ex, p, p.program ? p.program.level : 3);
-    openModal(`<h2>${esc(EX[e.ex].n)}</h2><div class="row">${ei < DB.draft.exercises.length - 1 ? `<button class="btn sm" data-a="exSS" data-v="${ei}">${e.ss ? 'Délier la supersérie' : 'Supersérie avec le suivant'}</button>` : ''}${ei ? `<button class="btn sm" data-a="exMove" data-d="-1" data-v="${ei}">▲ Monter</button>` : ''}${ei < DB.draft.exercises.length - 1 ? `<button class="btn sm" data-a="exMove" data-d="1" data-v="${ei}">▼ Descendre</button>` : ''}<button class="btn sm" data-a="addSet" data-v="${ei}">+ Série</button><button class="btn sm" data-a="delSet" data-v="${ei}">− Série</button><button class="btn sm" data-a="exInfo" data-v="${e.ex}">Consignes</button>${e.presc.kg && loadType(EX[e.ex], p) === 'barre' ? `<button class="btn sm" data-a="platesFor" data-v="${e.presc.kg}">Disques</button>` : ''}<button class="btn sm danger" data-a="delEx" data-v="${ei}">Retirer</button></div>
+    openModal(`<h2>${esc(EX[e.ex].n)}</h2><div class="row">${ei < DB.draft.exercises.length - 1 ? `<button class="btn sm" data-a="exSS" data-v="${ei}">${e.ss ? 'Délier la supersérie' : 'Supersérie avec le suivant'}</button>` : ''}${ei ? `<button class="btn sm" data-a="exMove" data-d="-1" data-v="${ei}">▲ Monter</button>` : ''}${ei < DB.draft.exercises.length - 1 ? `<button class="btn sm" data-a="exMove" data-d="1" data-v="${ei}">▼ Descendre</button>` : ''}<button class="btn sm" data-a="addSet" data-v="${ei}">+ Série</button><button class="btn sm" data-a="delSet" data-v="${ei}">− Série</button><button class="btn sm" data-a="exInfo" data-v="${e.ex}">Consignes</button>${e.presc.kg && loadType(EX[e.ex], p) === 'barre' ? `<button class="btn sm" data-a="platesFor" data-e="${ei}" data-v="${e.presc.kg}">Disques</button>` : ''}<button class="btn sm danger" data-a="delEx" data-v="${ei}">Retirer</button></div>
       <label class="field" style="margin-top:12px"><span>Note sur cet exercice (gardée pour les prochaines fois : réglage de machine, hauteur de banc, sensation…)</span><textarea data-exnote="${e.ex}">${esc((p.exNotes || {})[e.ex] || '')}</textarea></label>
       <p class="tiny dim">Astuce : touche le numéro d’une série pour en faire une série dégressive (drop set), un rest-pause ou une série à l’échec.</p>
       <h3 style="margin-top:14px">Remplacer (pour aujourd’hui)</h3>${replHTML({ k: 'draft', i: ei })}`);
@@ -5797,6 +5802,7 @@ function warmCard() {
     ${w.steps.map((st, i) => `<div class="grid3" style="align-items:end"><label class="field"><span>% de la charge</span><input inputmode="numeric" data-warm="${i}" data-k="0" value="${st[0]}"></label><label class="field"><span>Reps</span><input inputmode="numeric" data-warm="${i}" data-k="1" value="${st[1]}"></label><button class="btn sm ghost" style="margin-bottom:10px" data-a="warmDel" data-v="${i}">✕</button></div>`).join('')}
     <button class="btn sm" data-a="warmAdd">+ Palier</button>
     <label class="chk"><input type="checkbox" data-wf="bar" ${w.bar !== false ? 'checked' : ''}> Série à la barre à vide (barre seulement)</label>
+    <label class="chk"><input type="checkbox" data-wf="grow" ${w.grow !== false ? 'checked' : ''}> Barre : ajouter des disques sans en enlever (les % peuvent bouger un peu)</label>
     <label class="chk"><input type="checkbox" data-wf="heavy" ${w.heavy !== false ? 'checked' : ''}> Palier à 90 % × 1 avant les séries très lourdes</label>
     <div class="field"><span>Pour quels exercices</span><div class="row">${[['main', 'Principaux'], ['main2', 'Principaux unilatéraux'], ['sec', 'Secondaires']].map(([k, l]) => `<label class="chip" style="cursor:pointer"><input type="checkbox" data-wr="${k}" ${w.roles.includes(k) ? 'checked' : ''} style="accent-color:var(--acc)"> ${l}</label>`).join('')}</div></div></div>`;
 }
@@ -7415,7 +7421,7 @@ function adaptNext(e, si) {
   if (!(x.kg > 0)) return false;
   let next = x.rpe && ps.rpe ? autoregNext(x, ps, ex, p, e.tempo) : null;
   if (!next && miss > 0) next = roundLoad(loadFor(e1rm(x.kg, x.reps, 10), ps.rTarget, 9), ex, p); // exercice sans RPE prévu
-  if (!next) return false;
+  if (!next) return false; next = barNext(e, x, next, p);
   later.forEach(y => { const d = Math.round((next - (y.kg || 0)) * 100) / 100; if (d) { y.adj = y.kg ? (y.adj || 0) + d : 0; y.kg = next; } });
   return true;
 }
@@ -9572,7 +9578,7 @@ function askPersist() { try { if (hasData() && !/Firefox|FxiOS/.test(navigator.u
 function thin(s) {
   let n = 0; const rm = (o, k) => { if (k in o) { delete o[k]; n++; } };
   (s.exercises || []).forEach(e => {
-    ['open', 'bwLow', 'bwOver'].forEach(k => rm(e, k)); ['ss', 'fixed', 'tempo'].forEach(k => { if (!e[k]) rm(e, k); });
+    ['open', 'bwLow', 'bwOver', 'onBar'].forEach(k => rm(e, k)); ['ss', 'fixed', 'tempo'].forEach(k => { if (!e[k]) rm(e, k); });
     if (e.presc) { ['note', 'tag', 'last', 'up', 'rest0'].forEach(k => rm(e.presc, k)); if (!e.presc.tempo) rm(e.presc, 'tempo'); }
     (e.sets || []).forEach(x => { rm(x, 'tkg'); if (x.type === 'warm') { rm(x, 'trep'); if (x.rpe == null) rm(x, 'rpe'); } if (!x.tempo && !e.tempo) rm(x, 'tempo'); }); // « tempo libre » sur une série d’un exercice à tempo imposé : à garder
   });
@@ -10502,14 +10508,14 @@ A.svOK = () => { DB.settings.sv4 = 1; save(); render(); };
 const PLC = { 25: '#e5484d', 20: '#3e8ff0', 15: '#f5c518', 10: '#3ddc97', 5: '#f2f2f2', 2.5: '#e5484d', 2: '#3e8ff0', 1.25: '#cfcfcf', 1: '#9aa', 0.5: '#bbb' };
 SESS_B.plates = 'Disques à mettre sur la barre';
 const plSide = l => [...new Set(l)].map(x => { const n = l.filter(y => y === x).length; return `<span class="pld"><i style="background:${PLC[x] || '#ccc'};height:${Math.round(9 + x * .4)}px"></i>${n > 1 ? `${n} × ` : ''}${fmt(x)}</span>`; }).join('<span class="dim">+</span>');
-function platesLine(ex, kg, p) {
+function platesLine(ex, kg, p, S) { // S : disques dans l’ordre choisi par barAt (v3.20)
   if (!(kg > 0) || loadType(ex, p) !== 'barre' || ex.load !== 'barre') return ''; const bar = (p.plates && p.plates.bar) || 20, r = platesFor(kg, p), got = Math.round((kg - r.rest) * 100) / 100;
   if (kg < bar) return `<span>Plus léger que ta barre de ${fmt(bar)} kg</span>`;
   if (!r.side.length && r.ok) return `<span>Barre seule (${fmt(bar)} kg)</span>`;
-  return `<span>Par côté</span>${r.side.length ? plSide(r.side) : '<b>rien</b>'}<span class="plb">(barre ${fmt(bar)} kg)</span>${r.ok ? '' : `<span class="plw">= ${fmt(got)} kg, il manque ${fmt(r.rest)} kg avec tes disques</span>`}`;
+  return `<span>Par côté</span>${r.side.length ? plSide(S && S.length ? S : r.side) : '<b>rien</b>'}<span class="plb">(barre ${fmt(bar)} kg)</span>${r.ok ? '' : `<span class="plw">= ${fmt(got)} kg, il manque ${fmt(r.rest)} kg avec tes disques</span>`}`;
 }
 const platesBox = (ei, si, inner) => `<div class="plq" data-plq="${ei}.${si}" aria-live="polite">${inner}</div>`;
-const plFor = (ei, si) => { const e = DB.draft && DB.draft.exercises[ei], x = e && e.sets[si]; return x && !(e.presc || {}).plyo ? platesLine(EX[e.ex], num(x.kg), P()) : ''; };
+const plFor = (ei, si) => { const e = DB.draft && DB.draft.exercises[ei], x = e && e.sets[si]; return x && !(e.presc || {}).plyo ? barLine(ei, si, num(x.kg)) : ''; };
 const plOn = () => !(DB.settings.sessHide || []).includes('plates');
 renderSession = (base => function () {
   const r = base.apply(this, arguments), s = DB.draft; if (!s || !UI.sessionOpen || !plOn()) return r;
@@ -10522,7 +10528,7 @@ renderSession = (base => function () {
 const plBig = (s, c) => plOn() && c && c.si >= 0 && loadType(EX[s.exercises[c.ei].ex], P()) === 'barre' ? platesBox(c.ei, c.si, plFor(c.ei, c.si)) : '';
 bigSetView = (base => function (s, c) { const h = base(s, c), b = plBig(s, c), a = b ? h.indexOf('data-k="kg"') : -1, k = a < 0 ? -1 : h.indexOf('</button></div>', a); return k < 0 ? h : h.slice(0, k + 15) + b + h.slice(k + 15); })(bigSetView);
 bigRest = (base => function (s, c) { const h = base(s, c), b = plBig(s, c); return b ? h.replace(/<div class="bgs">[^<]*<\/div>/, m => m + b) : h; })(bigRest);
-document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.set; if (!k || e.target.dataset.k !== 'kg') return; const [ei, si] = k.split('.').map(Number); document.querySelectorAll(`[data-plq="${k}"]`).forEach(b => { b.innerHTML = platesLine(EX[DB.draft.exercises[ei].ex], num(e.target.value), P()); }); });
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.set; if (!k || e.target.dataset.k !== 'kg') return; const [ei, si] = k.split('.').map(Number); document.querySelectorAll(`[data-plq="${k}"]`).forEach(b => { b.innerHTML = barLine(ei, si, num(e.target.value)); }); });
 
 /* ================= Trophées : records de charge, de reps, de temps ================= */
 /* Un seul par exercice et par séance, et pas s’il a déjà compté comme record de 1RM. Même règle que « Tu as progressé » : une série bien plus dure que la consigne ne compte pas (choix de l’appli). */
@@ -10795,6 +10801,107 @@ Object.assign(A, {
 });
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.pf, u = UI.pf; if (!k || !u) return; const v = e.target.value; if (k === 'reps') { u.rt = v; u.reps = pfReps(v); } else if (k === 'rpe') u.rpe = +v; else if (k === 'bw') { u.bwt = v; u.bw = num(v); } else u.kg = num(v); const b = $('#pfP'); if (b) b.innerHTML = pfPreview(); });
 FIND.push({ i: '🎯', t: 'Combien je fais de tractions, pompes, dips', s: 'Lestées, assistées, reps et RPE', go: ['tool', { v: 'niveaux' }], w: 'niveau max reps traction lestee assistee elastique pompe dips calibrer trop dur' });
+
+/* PAO v3.20 — la barre se charge dans l’ordre : on ajoute des disques d’une série à l’autre, on n’en enlève pas pour en remettre d’autres */
+'use strict';
+
+/* Une « pile » = les disques d’un côté, du plus près au plus loin des mains, du plus lourd au plus léger (comme en compétition : IPF 2026, le plus lourd à l’intérieur).
+   On ne peut enlever que ce qui est au bout. Tout ce qui n’est pas cette règle (coûts, seuils) est un choix de l’appli. */
+const isBar = (ex, p) => !!ex && ex.id !== 'landmine' /* un seul bout chargé */ && ex.load === 'barre' && loadType(ex, p) === 'barre';
+const barKg = p => (p.plates && p.plates.bar) || 20;
+const pileKg = (S, p) => Math.round((barKg(p) + 2 * S.reduce((a, b) => a + b, 0)) * 100) / 100;
+const sameKg = (a, b) => Math.abs(a - b) < 0.01;
+const PILES = new Map(), plList = p => [...new Set((p.plates && p.plates.list && p.plates.list.length ? p.plates.list : [25, 20, 15, 10, 5, 2.5, 1.25]))].sort((a, b) => b - a);
+/* toutes les piles qui font exactement ce poids par côté, avec `max` disques au plus */
+function pileSearch(side, list, max) {
+  const U = list.map(x => Math.round(x * 100)), out = [], go = (i, left, S) => {
+    if (!left) { out.push(S); return; } if (i >= U.length || S.length >= max || U[i] * (max - S.length) < left || out.length > 3000) return;
+    for (let n = Math.min(Math.floor(left / U[i]), max - S.length); n >= 0; n--) go(i + 1, left - n * U[i], n ? S.concat(Array(n).fill(list[i])) : S);
+  };
+  go(0, Math.round(side * 100), []); return out;
+}
+/* le calcul d’avant prenait toujours le plus gros disque possible : avec des 1,25 et des 0,5, il disait « impossible » pour 23 kg (1 + 0,5 par côté) */
+platesFor = (base => function (target, profile) {
+  const r = base(target, profile); if (r.ok || target < barKg(profile)) return r;
+  const o = pileSearch((target - barKg(profile)) / 2, plList(profile), r.side.length + 3); return o.length ? { ok: true, side: o.reduce((a, b) => (b.length < a.length ? b : a)), rest: 0 } : r;
+})(platesFor);
+/* toutes les façons de charger ce poids, avec 2 disques de plus au maximum que la plus courte ; poids impossible : au plus près en dessous */
+function piles(kg, p) {
+  const g = platesFor(kg, p); if (!g.side.length) return [[]]; const list = plList(p), key = pileKg(g.side, p) + '|' + barKg(p) + '|' + list; if (PILES.has(key)) return PILES.get(key);
+  const out = pileSearch(g.side.reduce((a, b) => a + b, 0), list, g.side.length + 2); if (!out.length) out.push(g.side); if (PILES.size > 400) PILES.clear(); PILES.set(key, out); return out;
+}
+const pileCost = S => S.length * 0.25 + S.reduce((a, x, i) => a + (i > 1 && S[i - 2] === x ? (x <= 2.5 ? 2 : 1) : 0), 0); // peu de disques, et pas plus de 2 pareils par côté si possible
+const keepN = (A1, B1) => { let k = 0; while (k < A1.length && k < B1.length && A1[k] === B1[k]) k++; return k; };
+const moveCost = (A1, B1) => { const k = keepN(A1, B1); return (A1.length - k) * 3 + (B1.length - k); }; // enlever coûte bien plus qu’ajouter
+/* suite de poids → suite de piles la moins fatigante à charger, en partant de ce qui est déjà sur la barre */
+function pilePath(loads, from, p) {
+  let L = [{ S: from || [], c: 0, up: null }];
+  loads.forEach(kg => { L = piles(kg, p).map(S => { let b = null; for (const o of L) { const c = o.c + moveCost(o.S, S) + pileCost(S); if (!b || c < b.c - 1e-9) b = { S, c, up: o }; } return b; }); });
+  let b = L.reduce((x, y) => (y.c < x.c - 1e-9 ? y : x)); const out = []; while (b.up) { out.unshift(b.S); b = b.up; } return out;
+}
+
+/* ================= Échauffement : les paliers sont des étapes du chargement ================= */
+/* Pour la charge de travail, on choisit les disques dont les étapes tombent au plus près des paliers réglés (40, 60, 80 %).
+   Le palier du haut compte le plus : 6 reps à 80 % de la charge de travail préparent mieux que 40 % seul (Ribeiro 2020). Deux paliers sur la même étape n’en font qu’un. */
+function barWarm(kg, p, T, withBar, floor) {
+  const bar = barKg(p), top = Math.max(...T.map(t => t[0])), lim = Math.min(0.96, top + 0.1); let best = null;
+  for (const S of piles(kg, p)) {
+    const R = []; let s = 0; S.slice(0, -1).forEach(x => { s += x; const w = bar + 2 * s; if (w / kg <= lim + 1e-9) R.push(w); }); const W = [...new Set(R)], G = new Map(); let c = S.length * 0.8 + pileCost(S) - S.length * 0.25 + (floor && S[0] < 20 && (kg - bar) / 2 >= 20 ? 2 : 0);
+    T.forEach(([t, r]) => { const o = (withBar ? [bar] : []).concat(W); let w = null; o.forEach(x => { if (w === null || Math.abs(x / kg - t) < Math.abs(w / kg - t) - 1e-9) w = x; }); const d = w === null ? 1 : Math.abs(w / kg - t); c += Math.min(1, (d / 0.12) ** 2) * (t >= 0.75 || t === top ? 3 : 1); if (w !== null && w !== bar) { const g = G.get(w); if (!g || d < g.d) G.set(w, { r: g && w / kg <= 0.7 ? Math.max(g.r, r) : r, d }); else if (w / kg <= 0.7) g.r = Math.max(g.r, r); } });
+    const Q = [bar, ...[...G.keys()].sort((a, b) => a - b), kg]; Q.forEach((w, i) => { if (i) c += Math.max(0, (w - Q[i - 1]) / kg - 0.4) * 5; }); if (G.size === 1) G.forEach(g => { g.r = Math.max(3, g.r); }); // pas de saut de plus de 40 % d’un coup si on peut l’éviter
+    if (!best || c < best.c - 1e-9) best = { c, S, w: [...G].sort((a, b) => a[0] - b[0]).map(([w, g]) => ({ kg: w, reps: g.r })) };
+  }
+  return best;
+}
+const barGrow = () => !(DB.settings.warm && DB.settings.warm.grow === false);
+warmupSets = (base => function (kg, ex, profile, presc) {
+  const o = base(kg, ex, profile, presc); if (!o.length || !isBar(ex, profile) || !barGrow()) return o;
+  const bar = barKg(profile), wb = o[0].kg === bar, cfg = DB.settings.warm, T = (cfg && cfg.steps && cfg.steps.length ? cfg.steps.map(([a, r]) => [a / 100, r]) : [[0.4, 5], [0.6, 3], [0.8, 2]]).filter(t => t[0] > 0 && t[0] < 1);
+  if ((!cfg || cfg.heavy !== false) && presc && presc.rpe >= 8.5 && presc.rTarget <= 5 && !T.some(t => t[0] >= 0.9)) T.push([0.9, 1]); if (!T.length) return o;
+  const b = barWarm(kg, profile, T, wb, ex.id === 'sdt'); return (wb ? [o[0]] : []).concat(b.w);
+})(warmupSets);
+
+/* ================= Pendant la séance ================= */
+/* e.onBar : ce qui est sur la barre après la dernière série validée (le temps de la séance seulement) */
+function barAt(e, si, kg, p) {
+  const v = [kg || num((e.sets[si] || {}).kg)]; if (!(v[0] > 0)) return null;
+  if ((e.sets[si] || {}).type === 'warm') for (let k = si + 1; k < e.sets.length; k++) { const x = e.sets[k]; if (x.done || !(num(x.kg) > 0)) continue; v.push(num(x.kg)); if (x.type !== 'warm') break; }
+  return pilePath(v, e.onBar || [], p)[0];
+}
+setDone = (base => function (ei, si) { const e = DB.draft.exercises[ei], x = e.sets[si], p = P(); if (x && !x.done && isBar(EX[e.ex], p) && num(x.kg) > 0) e.onBar = barAt(e, si, 0, p); base(ei, si); })(setDone);
+/* charge suivante, après une série notée : à charge proche, on choisit celle qui touche le moins aux disques ; petit écart = on garde la barre */
+function barNext(e, x, next, p) {
+  const ex = EX[e.ex], ps = e.presc; if (!isBar(ex, p) || !barGrow()) return next; const bar = barKg(p), on = e.onBar || [];
+  const raw = x.rpe && ps.rpe ? loadFor(e1rm(x.kg, x.reps, x.rpe) / tempoFactor(x.tempo), ps.rTarget, ps.rpe) * tempoFactor(e.tempo) : next, st = stepFor('barre', p), at = pileKg(on, p); if (!(raw > 0)) return next;
+  const C = new Set([next]); for (let w = bar; w <= raw * 1.035 + 1e-9; w += st) if (w >= raw * 0.93) C.add(Math.round(w * 100) / 100); if (sameKg(at, x.kg) && at >= raw * 0.93 && at <= raw * 1.035 + 1e-9) C.add(at);
+  let best = null; C.forEach(w => { if (w < bar) return; const d = (w - raw) / raw / 0.03, S = pilePath([w], on, p)[0], c = moveCostEven(on, S) + d * d * (d > 0 ? 2.5 : 1); if (!best || c < best.c - 1e-9) best = { w, c }; }); return best ? best.w : next;
+}
+const moveCostEven = (A1, B1) => { const k = keepN(A1, B1); return (A1.length - k) * 1.5 + (B1.length - k) * 0.4; }; // en séance : ajouter ne gêne presque pas
+/* série dégressive : on enlève des disques au bout, sans rien remettre, si ça tombe entre −12 et −35 % */
+function barDrop(kg, e, ex, p) {
+  const to = roundLoad(kg * 0.8, ex, p); if (!isBar(ex, p) || !barGrow()) return to; const S = e.onBar && sameKg(pileKg(e.onBar, p), kg) ? e.onBar : pilePath([kg], [], p)[0];
+  const o = S.map((_, i) => pileKg(S.slice(0, i), p)).filter(w => w / kg >= 0.65 && w / kg <= 0.88); return o.length ? o.reduce((a, b) => Math.abs(b - kg * 0.8) < Math.abs(a - kg * 0.8) ? b : a) : to;
+}
+
+/* ================= Ce qu’on lit : quoi ajouter, quoi enlever ================= */
+const plTxt = l => [...new Set(l)].map(x => { const n = l.filter(y => y === x).length; return (n > 1 ? n + ' × ' : '') + fmt(x); }).join(' + ');
+function moveTxt(A1, B1) {
+  const k = keepN(A1, B1), out = A1.slice(k), add = B1.slice(k); if (!A1.length) return ''; if (!out.length && !add.length) return '✓ Même barre, rien à changer';
+  return !out.length ? `+ Ajoute ${plTxt(add)} de chaque côté` : !add.length ? `− Enlève ${plTxt(out)} de chaque côté` : `Enlève ${plTxt(out)}, puis mets ${plTxt(add)} de chaque côté`;
+}
+/* ligne sous la série : même texte qu’avant, avec les disques dans l’ordre de chargement et ce qui change */
+function barLine(ei, si, kg) {
+  const e = DB.draft && DB.draft.exercises[ei], x = e && e.sets[si], p = P(), ex = e && EX[e.ex]; if (!x || !(kg > 0) || !isBar(ex, p)) return '';
+  const S = kg < barKg(p) ? null : barAt(e, si, kg, p), h = platesLine(ex, kg, p, S); return S && e.onBar ? `${moveTxt(e.onBar, S) ? `<b class="plm">${moveTxt(e.onBar, S)}</b>` : ''}${h}` : h;
+}
+/* toute la montée d’un exercice, série par série (menu ⋯ → Disques) */
+function barLadder(ei) {
+  const e = DB.draft.exercises[ei], p = P(), L = e.sets.map((x, i) => ({ x, i })).filter(o => num(o.x.kg) > 0), f = { ...e, onBar: null }, rows = []; let prev = null;
+  L.forEach(({ x, i }) => { const S = barAt(f, i, 0, p), t = x.type === 'warm' ? 'Échauffement' : x.type === 'work' ? 'Travail' : 'Dégressive', last = rows[rows.length - 1]; f.onBar = S; if (last && last.t === t && last.kg === x.kg) { last.n++; prev = S; return; } rows.push({ t, kg: x.kg, r: x.reps, n: 1, S, m: moveTxt(prev || [], S) || (S.length ? `Mets ${plTxt(S)} de chaque côté` : 'Barre seule') }); prev = S; });
+  openModal(`<h2>Disques : ${esc(EX[e.ex].n)}</h2><p class="small muted">Barre de ${fmt(barKg(p))} kg. Le plus lourd contre la butée, les petits au bout.</p><div class="list">${rows.map(r => `<div class="it"><span><b>${fmt(r.kg)} kg</b> <span class="small muted">${r.n > 1 ? r.n + ' × ' : '× '}${r.r || '?'} · ${r.t}</span><br><span class="small">${r.m}</span></span></div>`).join('')}</div><button class="btn block" data-a="closeModal">OK</button>`);
+}
+A.platesFor = (base => function (el) { if (el.dataset.e != null && DB.draft) barLadder(+el.dataset.e); else base.call(A, el); })(A.platesFor);
+FIND.push({ i: '🏋️', t: 'Échauffement : ajouter des disques sans en enlever', s: 'Montée logique sur la barre', go: ['tool', { v: 'plates' }], w: 'barre disques echauffement palier montee charge progression' });
 
 </script>
 </body>

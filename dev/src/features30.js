@@ -20,14 +20,14 @@ A.svOK = () => { DB.settings.sv4 = 1; save(); render(); };
 const PLC = { 25: '#e5484d', 20: '#3e8ff0', 15: '#f5c518', 10: '#3ddc97', 5: '#f2f2f2', 2.5: '#e5484d', 2: '#3e8ff0', 1.25: '#cfcfcf', 1: '#9aa', 0.5: '#bbb' };
 SESS_B.plates = 'Disques à mettre sur la barre';
 const plSide = l => [...new Set(l)].map(x => { const n = l.filter(y => y === x).length; return `<span class="pld"><i style="background:${PLC[x] || '#ccc'};height:${Math.round(9 + x * .4)}px"></i>${n > 1 ? `${n} × ` : ''}${fmt(x)}</span>`; }).join('<span class="dim">+</span>');
-function platesLine(ex, kg, p) {
+function platesLine(ex, kg, p, S) { // S : disques dans l’ordre choisi par barAt (v3.20)
   if (!(kg > 0) || loadType(ex, p) !== 'barre' || ex.load !== 'barre') return ''; const bar = (p.plates && p.plates.bar) || 20, r = platesFor(kg, p), got = Math.round((kg - r.rest) * 100) / 100;
   if (kg < bar) return `<span>Plus léger que ta barre de ${fmt(bar)} kg</span>`;
   if (!r.side.length && r.ok) return `<span>Barre seule (${fmt(bar)} kg)</span>`;
-  return `<span>Par côté</span>${r.side.length ? plSide(r.side) : '<b>rien</b>'}<span class="plb">(barre ${fmt(bar)} kg)</span>${r.ok ? '' : `<span class="plw">= ${fmt(got)} kg, il manque ${fmt(r.rest)} kg avec tes disques</span>`}`;
+  return `<span>Par côté</span>${r.side.length ? plSide(S && S.length ? S : r.side) : '<b>rien</b>'}<span class="plb">(barre ${fmt(bar)} kg)</span>${r.ok ? '' : `<span class="plw">= ${fmt(got)} kg, il manque ${fmt(r.rest)} kg avec tes disques</span>`}`;
 }
 const platesBox = (ei, si, inner) => `<div class="plq" data-plq="${ei}.${si}" aria-live="polite">${inner}</div>`;
-const plFor = (ei, si) => { const e = DB.draft && DB.draft.exercises[ei], x = e && e.sets[si]; return x && !(e.presc || {}).plyo ? platesLine(EX[e.ex], num(x.kg), P()) : ''; };
+const plFor = (ei, si) => { const e = DB.draft && DB.draft.exercises[ei], x = e && e.sets[si]; return x && !(e.presc || {}).plyo ? barLine(ei, si, num(x.kg)) : ''; };
 const plOn = () => !(DB.settings.sessHide || []).includes('plates');
 renderSession = (base => function () {
   const r = base.apply(this, arguments), s = DB.draft; if (!s || !UI.sessionOpen || !plOn()) return r;
@@ -40,7 +40,7 @@ renderSession = (base => function () {
 const plBig = (s, c) => plOn() && c && c.si >= 0 && loadType(EX[s.exercises[c.ei].ex], P()) === 'barre' ? platesBox(c.ei, c.si, plFor(c.ei, c.si)) : '';
 bigSetView = (base => function (s, c) { const h = base(s, c), b = plBig(s, c), a = b ? h.indexOf('data-k="kg"') : -1, k = a < 0 ? -1 : h.indexOf('</button></div>', a); return k < 0 ? h : h.slice(0, k + 15) + b + h.slice(k + 15); })(bigSetView);
 bigRest = (base => function (s, c) { const h = base(s, c), b = plBig(s, c); return b ? h.replace(/<div class="bgs">[^<]*<\/div>/, m => m + b) : h; })(bigRest);
-document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.set; if (!k || e.target.dataset.k !== 'kg') return; const [ei, si] = k.split('.').map(Number); document.querySelectorAll(`[data-plq="${k}"]`).forEach(b => { b.innerHTML = platesLine(EX[DB.draft.exercises[ei].ex], num(e.target.value), P()); }); });
+document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.set; if (!k || e.target.dataset.k !== 'kg') return; const [ei, si] = k.split('.').map(Number); document.querySelectorAll(`[data-plq="${k}"]`).forEach(b => { b.innerHTML = barLine(ei, si, num(e.target.value)); }); });
 
 /* ================= Trophées : records de charge, de reps, de temps ================= */
 /* Un seul par exercice et par séance, et pas s’il a déjà compté comme record de 1RM. Même règle que « Tu as progressé » : une série bien plus dure que la consigne ne compte pas (choix de l’appli). */

@@ -37,7 +37,7 @@ function askPersist() { try { if (hasData() && !/Firefox|FxiOS/.test(navigator.u
 function thin(s) {
   let n = 0; const rm = (o, k) => { if (k in o) { delete o[k]; n++; } };
   (s.exercises || []).forEach(e => {
-    ['open', 'bwLow', 'bwOver'].forEach(k => rm(e, k)); ['ss', 'fixed', 'tempo'].forEach(k => { if (!e[k]) rm(e, k); });
+    ['open', 'bwLow', 'bwOver', 'onBar'].forEach(k => rm(e, k)); ['ss', 'fixed', 'tempo'].forEach(k => { if (!e[k]) rm(e, k); });
     if (e.presc) { ['note', 'tag', 'last', 'up', 'rest0'].forEach(k => rm(e.presc, k)); if (!e.presc.tempo) rm(e.presc, 'tempo'); }
     (e.sets || []).forEach(x => { rm(x, 'tkg'); if (x.type === 'warm') { rm(x, 'trep'); if (x.rpe == null) rm(x, 'rpe'); } if (!x.tempo && !e.tempo) rm(x, 'tempo'); }); // « tempo libre » sur une série d’un exercice à tempo imposé : à garder
   });

@@ -121,7 +121,7 @@ function adaptNext(e, si) {
   if (!(x.kg > 0)) return false;
   let next = x.rpe && ps.rpe ? autoregNext(x, ps, ex, p, e.tempo) : null;
   if (!next && miss > 0) next = roundLoad(loadFor(e1rm(x.kg, x.reps, 10), ps.rTarget, 9), ex, p); // exercice sans RPE prévu
-  if (!next) return false;
+  if (!next) return false; next = barNext(e, x, next, p);
   later.forEach(y => { const d = Math.round((next - (y.kg || 0)) * 100) / 100; if (d) { y.adj = y.kg ? (y.adj || 0) + d : 0; y.kg = next; } });
   return true;
 }

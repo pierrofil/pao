@@ -307,6 +307,7 @@ function warmCard() {
     ${w.steps.map((st, i) => `<div class="grid3" style="align-items:end"><label class="field"><span>% de la charge</span><input inputmode="numeric" data-warm="${i}" data-k="0" value="${st[0]}"></label><label class="field"><span>Reps</span><input inputmode="numeric" data-warm="${i}" data-k="1" value="${st[1]}"></label><button class="btn sm ghost" style="margin-bottom:10px" data-a="warmDel" data-v="${i}">✕</button></div>`).join('')}
     <button class="btn sm" data-a="warmAdd">+ Palier</button>
     <label class="chk"><input type="checkbox" data-wf="bar" ${w.bar !== false ? 'checked' : ''}> Série à la barre à vide (barre seulement)</label>
+    <label class="chk"><input type="checkbox" data-wf="grow" ${w.grow !== false ? 'checked' : ''}> Barre : ajouter des disques sans en enlever (les % peuvent bouger un peu)</label>
     <label class="chk"><input type="checkbox" data-wf="heavy" ${w.heavy !== false ? 'checked' : ''}> Palier à 90 % × 1 avant les séries très lourdes</label>
     <div class="field"><span>Pour quels exercices</span><div class="row">${[['main', 'Principaux'], ['main2', 'Principaux unilatéraux'], ['sec', 'Secondaires']].map(([k, l]) => `<label class="chip" style="cursor:pointer"><input type="checkbox" data-wr="${k}" ${w.roles.includes(k) ? 'checked' : ''} style="accent-color:var(--acc)"> ${l}</label>`).join('')}</div></div></div>`;
 }
