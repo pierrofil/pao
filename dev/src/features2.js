@@ -232,7 +232,7 @@ function suiviCal() {
   }
   const st = streakInfo(p);
   const label = first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
-  return `<div class="card"><div class="row between"><div><div class="hero-n" style="font-size:1.6rem">🔥 ${st.n} semaine${st.n > 1 ? 's' : ''}</div><div class="tiny dim">d’affilée avec au moins ${st.goal} séance${st.goal > 1 ? 's' : ''} de muscu · cette semaine : ${st.cur}/${st.goal}</div></div></div></div>
+  return `<div class="card"><div class="row between"><div><div class="hero-n" style="font-size:1.6rem">${st.n ? `🔥 ${st.n} semaine${st.n > 1 ? 's' : ''}` : streakHead(st)}</div><div class="tiny dim">${st.n ? `d’affilée avec au moins ${st.goal} séance${st.goal > 1 ? 's' : ''} de muscu · ` : ''}${streakSub(p, st)}</div></div></div></div>
     <div class="card"><div class="row between"><button class="btn sm ghost" data-a="calNav" data-v="-1" aria-label="Mois précédent">‹</button><b style="text-transform:capitalize">${label}</b><button class="btn sm ghost" data-a="calNav" data-v="1" aria-label="Mois suivant">›</button></div>
     <div class="calg">${DAYS.map(d => `<div class="tiny dim" style="text-align:center">${d}</div>`).join('')}${cells}</div>
     <div class="legend"><span><i style="background:var(--c1)"></i>Muscu</span><span><i style="background:var(--c6)"></i>Express / WOD</span><span><i style="background:var(--c2)"></i>Course</span><span><i style="background:var(--c3)"></i>Natation</span><span><i style="background:var(--c4)"></i>Vélo</span><span><i style="background:var(--c5)"></i>Mobilité</span></div>

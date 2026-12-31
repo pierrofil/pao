@@ -538,6 +538,7 @@ const SOURCES = {
   oms2020: 'OMS (2020). Lignes directrices de l’OMS sur l’activité physique et la sédentarité.',
   christen2016: 'Christen J et al. (2016). Temporal Robustness of the Session Rating of Perceived Exertion. Int J Sports Physiol Perform 11:1088-1093.',
   scantlebury2018: 'Scantlebury S et al. (2018). Validity of Retrospective Session Rating of Perceived Exertion to Quantify Training Load in Youth Athletes. J Strength Cond Res 32(7):1975-1980.',
+  hotfiel2018: 'Hotfiel T et al. (2018). Advances in Delayed-Onset Muscle Soreness (DOMS): Part I: Pathogenesis and Diagnostics. Sportverletz Sportschaden 32(4):243-250.',
   foster2001: 'Foster C et al. (2001). A new approach to monitoring exercise training. J Strength Cond Res 15(1):109-115. — Haddad M et al. (2017). Session-RPE method for training load monitoring. Front Neurosci 11:612.',
   hooper1995: 'Hooper SL, Mackinnon LT (1995). Monitoring overtraining in athletes. Sports Med 20(5):321-327.',
   silbernagel2007: 'Silbernagel KG et al. (2007). Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy. Am J Sports Med 35(6):897-906.',

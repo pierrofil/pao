@@ -109,9 +109,9 @@ function viewHome() {
       <div class="it"><span>3. Crée ton programme</span><button class="btn sm primary" data-a="tab" data-v="prog">Créer</button></div></div></div>`;
   } else h += nextSessionCard(p);
   if (!enF) h += enHome(p);
-  h += duoCard(p) + hyxCard(p) + lvUpCard(p);
+  h += recapCard(p) + duoCard(p) + hyxCard(p) + lvUpCard(p);
   if (!hideHome('streak')) { const st = streakInfo(p), g = vacEq(p) ? null : currentGym(p), fat = recoveryState(p); const tired = Object.entries(fat).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    h += `<div class="card"><div class="row between"><div><b>🔥 ${st.n} semaine${st.n > 1 ? 's' : ''} d’affilée</b><div class="tiny dim">muscu cette semaine : ${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''} · <a href="#" data-a="weekGoals">modifier</a></div></div>${g ? `<button class="chip" data-a="gymPick" style="cursor:pointer">📍 ${esc(g.name)}</button>` : ''}</div>
+    h += `<div class="card"><div class="row between"><div><b>${streakHead(st)}</b><div class="tiny dim">${streakSub(p, st)} · <a href="#" data-a="weekGoals">modifier</a></div></div>${g ? `<button class="chip" data-a="gymPick" style="cursor:pointer">📍 ${esc(g.name)}</button>` : ''}</div>
       <div class="wkbar">${Array.from({ length: st.goal }, (_, i) => `<i class="${i < st.cur ? 'on' : ''}"></i>`).join('')}</div>
       ${tired.length ? `<div class="tiny" style="margin-top:8px">Encore en récupération : ${tired.map(([m, v]) => `<i class="sw" style="background:${lvlOf(REC_L, v)[2]}"></i> ${MUSCLES[m]}`).join(' · ')}</div>` : ''}</div>`; }
   if (!hideHome('custom') && (DB.customSessions || []).length && !DB.draft) h += `<div class="card"><div class="row between"><h3>Mes séances</h3><button class="btn sm ghost" data-a="tool" data-v="seances">Gérer</button></div><div class="row">${DB.customSessions.slice(0, 6).map(c => `<button class="btn sm" data-a="csStart" data-v="${c.id}">▶ ${esc(c.name)}</button>`).join('')}</div></div>`;
@@ -540,7 +540,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.20</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.21</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);

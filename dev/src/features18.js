@@ -172,9 +172,12 @@ function funImage(p, s) {
   fit(fdate(s ? s.d : todayISO()), 1295, 400, 32, '#77838f'); return c;
 }
 function funShare(id) {
-  const p = P(), s = id ? p.sessions.find(z => z.id === id) : null; funImage(p, s).toBlob(b => {
+  const p = P(), s = id ? p.sessions.find(z => z.id === id) : null; shareImg(funImage(p, s), `PAO-${s ? s.d : todayISO()}.png`);
+}
+function shareImg(canvas, name) {
+  canvas.toBlob(b => {
     if (!b) { toast('Image impossible à créer ici'); return; }
-    const name = `PAO-${s ? s.d : todayISO()}.png`, f = new File([b], name, { type: 'image/png' });
+    const f = new File([b], name, { type: 'image/png' });
     if (!FRAMED && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(() => { }); return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Image enregistrée');
   }, 'image/png');

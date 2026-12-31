@@ -44,14 +44,15 @@ document.addEventListener('input', e => { const k = e.target.dataset && e.target
 
 /* ================= Trophées : records de charge, de reps, de temps ================= */
 /* Un seul par exercice et par séance, et pas s’il a déjà compté comme record de 1RM. Même règle que « Tu as progressé » : une série bien plus dure que la consigne ne compte pas (choix de l’appli). */
-function progCount(p) {
+function progEvents(p) { // [{ ex, d }]
   const top = {}, e1 = new Set(); Object.entries(p.e1rm || {}).forEach(([id, l]) => (l || []).forEach(h => { if (!(h && h.v > 0)) return; if (top[id] && h.v > top[id] + .05 && h.src === 'seance') e1.add(id + '|' + h.d); top[id] = Math.max(top[id] || 0, h.v); }));
-  const mem = new Map(); let n = 0;
+  const mem = new Map(), out = [];
   [...(p.sessions || [])].sort((a, b) => sessKey(a).localeCompare(sessKey(b))).forEach(s => {
     if (s.express) return; const mine = new Map(), got = new Set(); s.exercises.forEach(e => { if (EX[e.ex]) pgTracks(e, p).forEach((l, k) => mine.set(k, [...(mine.get(k) || []), ...l])); });
-    mine.forEach((l, k) => { const id = k.split('|')[0], old = mem.get(k); if (!got.has(id) && !e1.has(id + '|' + s.d) && pgBeat(old, l)) { got.add(id); n++; } mem.set(k, pgLearn(old || new Map(), l)); });
+    mine.forEach((l, k) => { const id = k.split('|')[0], old = mem.get(k); if (!got.has(id) && !e1.has(id + '|' + s.d) && pgBeat(old, l)) { got.add(id); out.push({ ex: id, d: s.d }); } mem.set(k, pgLearn(old || new Map(), l)); });
   });
-  return n;
+  return out;
 }
+const progCount = p => progEvents(p).length;
 troStats = (base => function (p) { const r = base(p); if (r.recE1 == null) { r.recE1 = r.rec; r.rec += progCount(p); } return r; })(troStats);
 { const f = TRO.find(x => x[0] === 'rec'); f[2] = 'Chaque fois que tu fais mieux que jamais sur un exercice : 1RM estimé, charge, reps, temps ou distance. Un par exercice et par séance. Pas la première fois, ni quand la série est bien plus dure que prévu.'; f[5].push([250, '💎', '250 records'], [500, '🚀', '500 records']); }
