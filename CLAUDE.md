@@ -22,6 +22,7 @@ Appli web de musculation, en français, un seul fichier HTML, hors ligne, sans c
 4. Copier `dev/dist/index.html` et `dev/dist/sw.js` à la racine, commit, push sur `main`.
 
 ## Règles
+- Consigne du propriétaire (01/01/2027) : améliorer l’existant, pas de rajout. Plus simple, plus beau (effets visuels sobres, coupés si « réduire les animations » est activé), plus ergonomique.
 - Français simple, tutoiement, textes courts. Lisible sur téléphone : contraste d’au moins 4,5:1, zones tactiles d’au moins 38 px.
 - Toute affirmation scientifique est vérifiée dans une source ouverte et citée (`SOURCES`). Sinon, l’écrire comme « choix de l’appli ».
 - Pas de compte, pas de serveur, pas de suivi, pas de dépendance chargée en ligne.
