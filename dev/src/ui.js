@@ -479,7 +479,7 @@ function toolMobi() {
   const list = MOBI.filter(m => UI.mobiZone === 'Tout' || m.z === UI.mobiZone);
   return `<div class="card"><h2>Mobilité du jour</h2><p class="small muted">Enchaîne les exercices, 1 à 2 tours (≈ 10 min). Étirements tenus 10-30 s pour la plupart des adultes${senior ? ', 30-60 s chez les seniors' : ' (30-60 s chez les seniors)'}, jusqu’à une tension légère, au moins 2-3 jours par semaine (ACSM).</p>
     <div class="seg">${zones.map(z => `<button class="${UI.mobiZone === z ? 'on' : ''}" data-a="mobiZone" data-v="${esc(z)}">${esc(z)}</button>`).join('')}</div></div>
-    <div class="card"><div class="list">${list.map(m => `<div class="it"><div><b>${esc(m.n)}</b><div class="tiny dim">${esc(m.cue)}</div></div><span class="chip">${esc(senior ? m.dose.replace('30 s', '45 s') : m.dose)}</span></div>`).join('')}</div>
+    <div class="card"><div class="list mobl">${list.map(m => `<div class="it"><div><b>${esc(m.n)}</b><div class="tiny dim">${esc(m.cue)}</div></div><span class="chip">${esc(senior ? m.dose.replace('30 s', '45 s') : m.dose)}</span></div>`).join('')}</div>
     <button class="btn primary block" style="margin-top:10px" data-a="mobiDone">C’est fait (enregistrer 10 min)</button></div>`;
 }
 function toolTimer() {
@@ -541,7 +541,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.25</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.26</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
