@@ -64,7 +64,7 @@ function scaleHTML(kg, seed, label, id) {
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(box) {
   const el = box && box.querySelector('.skg'), kg = box && +box.dataset.kg; if (!el || calm() || !(kg > 0)) return;
-  const t0 = performance.now(), step = t => { if (!el.isConnected) return; const u = Math.min(1, (t - t0) / 1100); el.textContent = tonTxt(kg * (1 - Math.pow(1 - u, 3))); if (u < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  const t0 = performance.now(), step = t => { if (!el.isConnected) return; const u = clamp((t - t0) / 1100, 0, 1); el.textContent = tonTxt(kg * (1 - Math.pow(1 - u, 3))); if (u < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
 function confetti() {
   if (calm()) return; const c = document.createElement('div'); c.className = 'confetti'; c.setAttribute('aria-hidden', 'true');

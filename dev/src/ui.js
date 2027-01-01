@@ -713,7 +713,8 @@ function startTimer(sec, mode, onEnd) {
 function stopTimer() { clearInterval(TIMER.iv); TIMER.onEnd = null; $('#timerbar').classList.remove('on'); }
 function tickTimer() {
   const left = Math.max(0, Math.round((TIMER.end - Date.now()) / 1000));
-  $('#timerbar').innerHTML = `<div class="in"><div class="box ${TIMER.mode}"><span class="lbl">${TIMER.label}</span><span class="t">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</span><div class="bar"><i style="width:${TIMER.total ? (1 - left / TIMER.total) * 100 : 0}%"></i></div><button class="btn sm" data-a="timerAdd" data-v="-15">−15</button><button class="btn sm" data-a="timerAdd" data-v="15">+15</button><button class="btn sm ghost" data-a="timerStop" aria-label="Arrêter">✕</button></div></div>`;
+  const tb = $('#timerbar'); let bx = tb.querySelector('.box'); if (!bx || bx.dataset.m !== TIMER.mode) { tb.innerHTML = `<div class="in"><div class="box ${TIMER.mode}" data-m="${TIMER.mode}">${ringSvg(44)}<span class="tt"><span class="lbl"></span><span class="t" role="timer"></span></span><button class="btn sm" data-a="timerAdd" data-v="-15">−15</button><button class="btn sm" data-a="timerAdd" data-v="15">+15</button><button class="btn sm ghost" data-a="timerStop" aria-label="Arrêter">✕</button></div></div>`; bx = tb.querySelector('.box'); }
+  bx.querySelector('.lbl').textContent = TIMER.label; bx.querySelector('.t').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; ringSet(bx, left);
   if (left <= 0) { clearInterval(TIMER.iv); beep(); if (DB.settings.vibrate && navigator.vibrate) navigator.vibrate([300, 150, 300]); const cb = TIMER.onEnd; TIMER.onEnd = null; if (cb) cb(); else setTimeout(() => { if (!TIMER.onEnd && TIMER.end <= Date.now()) stopTimer(); }, 2500); }
 }
 

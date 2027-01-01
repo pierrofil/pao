@@ -38,6 +38,7 @@ async def main():
     await J("A.toast;document.querySelector('#toast').textContent=''"); await pg.click('#session .srow.cur [data-a=setDone]'); await pg.wait_for_timeout(100); ck('rappel une seule fois', 'Note aussi' not in await pg.inner_text('#toast'))
     await J("DB.draft.exercises.forEach(e=>{if(isLoadable(EX[e.ex],P()))e.sets.forEach(x=>{x.kg=30;x.done=true;x.rpe=e.presc.rpe})});save();finishSession();finSave();closeModal()")
     await J("P().sessions[0].d=addDaysISO(todayISO(),-2);P().program.progress={week:1,idx:0};save();UI.tab='home';render();A.startSession({dataset:{v:'0'}})"); await pg.wait_for_timeout(300); await J("closeModal()")
+    await pg.click('#session .lastl >> nth=0') # le détail est replié depuis la v3.26
     ck('charge reprise', 'Charge calée sur ta dernière séance' in await pg.inner_text('#session') and await J("DB.draft.exercises[0].sets.filter(x=>x.type==='work').every(x=>x.kg===30)")); await pg.screenshot(path='shots/v36c.png')
     ck('RPE 5 et 5,5 proposés', await J("[...document.querySelector('#session select[data-k=rpe]').options].map(o=>o.value).slice(1,3).join()")=='5,5.5')
     await J("DB.draft=null;UI.sessionOpen=false;save();renderSession()")
