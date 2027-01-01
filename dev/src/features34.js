@@ -63,7 +63,7 @@ function rcGains(p, pre) {
 }
 /* trophées gagnés pendant la période : ceux de la fin moins ceux du début. Les programmes finis n’ont pas de date : pas comptés ici. */
 function rcTrophies(p, pre) {
-  const cut = (ok, tag) => ({ ...p, id: `${p.id}|${pre}|${tag}`, sessions: (p.sessions || []).filter(x => ok(x.d)), cardio: (p.cardio || []).filter(x => ok(x.d)), wellness: (p.wellness || []).filter(x => ok(x.d)), archives: [], program: null, e1rm: Object.fromEntries(Object.entries(p.e1rm || {}).map(([k, l]) => [k, (l || []).filter(h => h && ok(h.d))])) });
+  const cut = (ok, tag) => ({ ...p, id: `${p.id}|${pre}|${tag}`, sessions: (p.sessions || []).filter(x => ok(x.d)), cardio: (p.cardio || []).filter(x => ok(x.d)), wellness: (p.wellness || []).filter(x => ok(x.d)), archives: [], program: null, objs: (p.objs || []).filter(o => o.done && ok(o.done)), e1rm: Object.fromEntries(Object.entries(p.e1rm || {}).map(([k, l]) => [k, (l || []).filter(h => h && ok(h.d))])) });
   const had = new Set(trophyOn(cut(d => d < pre, 'a')).map(x => x.k)); return trophyOn(cut(d => d < pre || d.startsWith(pre), 'b')).filter(x => !had.has(x.k));
 }
 function recapOf(p, pre) {

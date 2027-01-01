@@ -445,7 +445,8 @@ function toolPlates() {
   const p = P(); const kg = num(UI.plateKg);
   const COLORS = { 25: '#e5484d', 20: '#3e8ff0', 15: '#f5c518', 10: '#3ddc97', 5: '#f2f2f2', 2.5: '#e5484d', 2: '#3e8ff0', 1.25: '#cfcfcf', 1: '#9aa', 0.5: '#bbb' };
   let res = '';
-  if (kg) {
+  if (kg > 1000) res = '<div class="card empty">Vérifie le poids : 1 000 kg au plus.</div>';
+  else if (kg) {
     const r = platesFor(kg, p);
     const vis = r.side.map(x => `<div class="pl" style="background:${COLORS[x] || '#ccc'};height:${40 + x * 3}px;width:${x >= 10 ? 22 : 14}px">${fmt(x)}</div>`).join('');
     res = `<div class="card"><div class="plates"><div class="barend"></div>${vis}</div>
@@ -540,7 +541,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.23</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.24</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);

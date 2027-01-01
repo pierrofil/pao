@@ -92,7 +92,7 @@ function expressDose(items, { fmtK, d, goal, phase, careful }) {
 }
 function expressItemText(it) {
   const ex = EX[it.ex], p = P();
-  const dose = it.unit === 's' ? `${it.reps} s` : it.unit === 'contacts' ? `${it.reps} sauts` : it.reps ? `${it.reps}${it.side ? '/côté' : ''}` : '';
+  const dose = !it.reps ? '' : it.unit === 's' ? `${it.reps} s` : it.unit === 'contacts' ? `${it.reps} sauts` : it.reps ? `${it.reps}${it.side ? '/côté' : ''}` : '';
   const kg = it.kg ? ' · ' + loadInfo(ex, p).fmt(it.kg) : (isLoadable(ex, p) ? WOD && WOD.express && WOD.express.fmt === 'tabata' || UI.tool === 'muscles' && UI.mg && UI.mg.fmt === 'tabata' ? ' · charge légère' : ' · charge modérée' : '');
   return { name: ex.n, dose, kg };
 }
