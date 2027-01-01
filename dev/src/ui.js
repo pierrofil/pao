@@ -541,7 +541,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.24</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.25</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -633,7 +633,7 @@ function sessionExCard(e, ei, p) {
   const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? li.head : bwHead(e)}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
   const exs = DB.draft.exercises, blk = blockLabels(exs)[ei], ssl = blk.size > 1 ? blk.lab : '';
   const lp = lastPerf(e.ex, DB.draft.id);
-  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${isBW(ex) ? bwShort(x.kg) : x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${uTxt(ps)}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
+  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${isBW(ex) ? bwShort(x.kg) : x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps ?? '?'}${uTxt(ps)}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
   return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && blk.a === ei ? ssHead(exs, blk, x => x.presc.rest) : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${blockBadge(blk)}${ROLE_L[e.role]}${ssl ? ' · ' + SS_NAME(blk.size).toLowerCase() + ' ' + blk.n : ''}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex, true).replace('<br>', ' · ')}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim tip">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
     <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${lvBar(e, ei)}${rtChips(e, ei)}${bwBar(e, ei, p)}${ballBar(e, ei)}<div class="sets">${hdr}${rows}</div></div>`;
 }

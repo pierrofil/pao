@@ -427,6 +427,23 @@ details.data{overflow-x:auto}
 .objb{text-align:center;margin:12px 0}.objb>b{display:block;font-size:1.9rem;font-weight:900;color:var(--acc);margin-bottom:6px}.objb .pbar{height:10px;margin-bottom:6px}.objup{padding:10px 12px}
 #objS:not(:empty){margin-top:4px}
 
+/* v3.25 : accueil plus simple */
+.tag.tg{display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;font-size:.95rem;line-height:1;position:relative;outline:0;background:none;border:1.5px dashed var(--tx3)}.tag.tg.done{border:0;background:color-mix(in srgb,var(--tc,var(--c1)) 34%,var(--s2));box-shadow:inset 0 0 0 2px var(--tc,var(--c1))}
+.tag.tg.co{--tc:var(--c2)}.tag.tg.na{--tc:var(--c3)}.tag.tg.ve{--tc:var(--c4)}.tag.tg.mo{--tc:var(--c5)}.tag.tg.wo{--tc:var(--c6)}.tag.tg.miss{opacity:.4;text-decoration:none}
+.tag.tg.done:after{content:'✓';position:absolute;right:-5px;bottom:-4px;width:14px;height:14px;border-radius:50%;background:var(--ok);color:#06140d;font-size:.62rem;font-weight:900;display:grid;place-items:center}
+.logr{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px!important}.logr .btn{flex-direction:column;gap:2px;padding:7px 0;min-height:52px;font-size:.74rem;min-width:0}.logr i{font-style:normal;font-size:1.15rem;line-height:1.2}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.duo2 .btn{margin:0;padding:10px 6px;font-size:.92rem;min-width:0}.motb+.duo2{margin-top:8px}
+.tonhome.inrow{background:none;border:0;border-top:1px solid var(--line);margin-top:12px;padding:12px 0 0}.tonhome.inrow .big{font-size:1.7rem}
+/* v3.25 : animations */
+@keyframes fxup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes fxgrow{from{transform:scaleX(0)}to{transform:none}}@keyframes fxsheet{from{transform:translateY(40px);opacity:.2}to{transform:none;opacity:1}}@keyframes fxfade{from{background:rgba(0,0,0,0)}}@keyframes fxpop{0%{transform:scale(.6)}55%{transform:scale(1.22)}100%{transform:scale(1)}}@keyframes fxring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 70%,transparent)}to{box-shadow:0 0 0 18px transparent}}@keyframes fxglow{from{background:color-mix(in srgb,var(--ok) 32%,transparent)}to{background:transparent}}
+#view.fxin>.wrap>*{animation:fxup .32s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,8)*35ms)}#view.fxin .pbar i,#view.fxin .wkbar i.on,#view.fxin .phasebar>div{transform-origin:left;animation:fxgrow .7s .18s cubic-bezier(.2,.8,.3,1) both}
+#modal.fxm{animation:fxfade .25s ease-out}#modal.fxm .sheet{animation:fxsheet .3s cubic-bezier(.2,.9,.3,1) both}
+.srow.fxok{animation:fxglow .8s ease-out;border-radius:12px}.srow.fxok .ck{animation:fxpop .38s cubic-bezier(.3,1.4,.5,1),fxring .7s ease-out}
+nav.tabs button.on svg{animation:fxpop .3s cubic-bezier(.3,1.4,.5,1)}.btn,.opt,.day,.tool{transition:transform .12s}.opt:active,.day:active,.tool:active{transform:scale(.97)}
+button.day{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.sth{flex-wrap:nowrap;align-items:flex-start}.sth>div{min-width:0}.sth .chip{flex:none;max-width:42%}
+@media(max-width:350px){.wkh{flex-wrap:nowrap}.wkh .row{flex-wrap:nowrap;gap:4px!important}.wkh .btn.sm{padding:7px 7px;font-size:.78rem;white-space:nowrap}.logr .btn{font-size:.66rem}.logr{gap:4px!important}.tag.tg{width:25px;height:25px;font-size:.85rem}}
+
 </style>
 </head>
 <body>
@@ -4415,7 +4432,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.24</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.25</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -4507,7 +4524,7 @@ function sessionExCard(e, ei, p) {
   const hdr = ps.plyo || (!loadable && ps.unit) ? `<div class="srow ${ps.unit === 's' ? 'c4' : 'c3'} hdr"><span>#</span><span>${unitLbl}</span><span></span>${ps.unit === 's' ? '<span></span>' : ''}</div>` : `<div class="srow hdr"><span>#</span><span>${loadable ? li.head : bwHead(e)}</span><span>${unitLbl}</span><span>RPE</span><span></span></div>`;
   const exs = DB.draft.exercises, blk = blockLabels(exs)[ei], ssl = blk.size > 1 ? blk.lab : '';
   const lp = lastPerf(e.ex, DB.draft.id);
-  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${isBW(ex) ? bwShort(x.kg) : x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps}${uTxt(ps)}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
+  const lpTxt = lp ? `<div class="last">Dernière fois (${fdate(lp.d)}${lp.tempo ? ', tempo ' + tpTxt(lp.tempo) : ''}) : ${lp.sets.map(x => `${isBW(ex) ? bwShort(x.kg) : x.kg ? (li.n === 2 ? '2×' : '') + fmt(x.kg) + ' kg × ' : ''}${x.reps ?? '?'}${uTxt(ps)}${x.rpe ? ' @' + fmt(x.rpe) : ''}`).join(' · ')}</div>` : '';
   return `<div class="exc ${allDone ? 'alldone' : ''} ${ssl ? 'ssg' : ''}">${ssl && blk.a === ei ? ssHead(exs, blk, x => x.presc.rest) : ''}<div class="eh"><div data-a="exInfo" data-v="${e.ex}" style="cursor:pointer;flex:1"><div class="role ${e.role}">${blockBadge(blk)}${ROLE_L[e.role]}${ssl ? ' · ' + SS_NAME(blk.size).toLowerCase() + ' ' + blk.n : ''}${ps.tag ? ' · ' + esc(ps.tag) : ''}</div><h3>${esc(ex.n)}</h3><div class="tiny muted">${rxText(ps, e.ex, true).replace('<br>', ' · ')}</div>${loadable && li.long ? `<div class="unit">${esc(li.long)}</div>` : ''}${(p.exNotes || {})[e.ex] ? `<div class="exnote">📝 ${esc(p.exNotes[e.ex])}</div>` : ''}${ps.note ? `<div class="tiny dim tip">${esc(ps.note)}</div>` : ''}${lpTxt}</div>
     <button class="btn sm ghost" data-a="exMenu" data-v="${ei}">⋯</button></div>${lvBar(e, ei)}${rtChips(e, ei)}${bwBar(e, ei, p)}${ballBar(e, ei)}<div class="sets">${hdr}${rows}</div></div>`;
 }
@@ -10952,7 +10969,7 @@ function goalBest(p) {
 const streakHead = st => st.n ? `🔥 ${st.n} semaine${st.n > 1 ? 's' : ''} d’affilée` : !st.goal ? '🌿 Pas de muscu prévue cette semaine' : `💪 Cette semaine : ${st.cur} séance${st.cur > 1 ? 's' : ''} sur ${st.goal}`;
 function streakSub(p, st) {
   const b = goalBest(p), rec = b >= 2 && b > st.n ? `ta plus longue série : ${b} semaines` : '';
-  if (st.n) return `muscu cette semaine : ${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''}${rec ? ` · ${rec}` : ''}`;
+  if (st.n) return `${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''} cette semaine${rec ? ` · ${rec}` : ''}`;
   return rec ? rec[0].toUpperCase() + rec.slice(1) : st.goal ? 'Objectif de la semaine atteint = 1 semaine de série' : 'Ta série attend ton retour';
 }
 
@@ -11331,6 +11348,58 @@ FIND.push({ i: '🎯', t: 'Mon objectif personnel', s: 'Un poids, des reps ou un
 
 /* recherche → « Recevoir les séances d’un coaché » ne faisait rien hors de l’onglet Profil : le sélecteur de fichier n’existe que là */
 A.importPick = (base => function (el) { if (!$('#fileIn')) { UI.tab = 'prof'; UI.tool = null; render(); scrollTo(0, 0); } return base.call(A, el); })(A.importPick);
+
+/* PAO v3.25 — rien de nouveau, tout en plus simple : accueil plus court, semaine lisible sans légende, séance qui laisse la place aux séries, petites animations */
+'use strict';
+
+/* « Tout déplier » (Profil → Apparence) ne change pas ces écrans : aucune fonction n’est retirée, seule la présentation change. */
+const domOf = h => { const t = document.createElement('div'); t.innerHTML = h; return t; };
+const TAG_E = { m: '🏋️', co: '🏃', na: '🏊', ve: '🚴', mo: '🧘', wo: '⏱️' };
+
+/* ================= Cette semaine : un dessin par activité, plein et coché quand c’est fait ================= */
+weekCard = (base => function (p) {
+  const t = domOf(base(p));
+  t.querySelectorAll('.day .tag').forEach(n => { const k = Object.keys(TAG_E).find(c => n.classList.contains(c)); if (k) { n.textContent = TAG_E[k]; n.classList.add('tg'); } });
+  if (!hideHome('streak')) { const c = [...t.querySelectorAll('.chip')].find(x => /^Muscu \d/.test(x.textContent.trim())), q = c && c.parentElement; if (c) { c.remove(); if (!q.children.length && !q.textContent.trim()) q.remove(); } } // déjà écrit dans la carte juste au-dessus
+  const hd = t.querySelector('.row.between'); if (hd) hd.classList.add('wkh');
+  const h = [...t.querySelectorAll('.tiny.dim')].find(x => /^Contour = fait/.test(x.textContent)); // le mode d’emploi reste pendant les 6 premières séances (choix de l’appli)
+  if (h) { if ((p.sessions || []).length < RPE_NEW) h.textContent = 'Plein et coché = fait. Touche un jour pour voir ou déplacer. Ou garde le doigt dessus et glisse.'; else h.remove(); }
+  const l = [...t.querySelectorAll('.row [data-a=logCardio]')]; if (l.length) { l[0].parentElement.classList.add('logr'); l.forEach(b => { const k = b.dataset.v, n = (CARDIO[k] || {}).l || ''; b.innerHTML = `<i aria-hidden="true">${{ course: '🏃', natation: '🏊', velo: '🚴', mobilite: '🧘', autre: '➕' }[k] || '➕'}</i><span>${n}</span>`; b.setAttribute('aria-label', `Ajouter : ${n}`); }); }
+  return t.innerHTML;
+})(weekCard);
+
+/* ================= Prochaine séance : « Version courte » et « Envoyer » côte à côte ================= */
+nextSessionCard = (base => function (p) {
+  const t = domOf(base(p)), a = t.querySelector('[data-a=express].expbtn'), b = [...t.querySelectorAll('[data-a=seaSend]')].pop(); if (!a || !b) return t.innerHTML;
+  const r = document.createElement('div'); r.className = 'duo2'; a.before(r); a.innerHTML = '⏱ Version courte'; a.setAttribute('aria-label', 'Pas le temps ? Version courte'); b.innerHTML = '📲 Envoyer'; b.setAttribute('aria-label', 'Envoyer cette séance'); b.removeAttribute('style'); r.append(a, b); return t.innerHTML;
+})(nextSessionCard);
+
+/* ================= Régularité et kilos : une seule carte ================= */
+const joinTons = w => { const k = w.querySelector('.wkbar'), c = k && k.closest('.card'), t = w.querySelector('.tonhome'); if (c) c.querySelector('.row.between').classList.add('sth'); if (c && t && !c.contains(t)) { t.classList.remove('card'); t.classList.add('inrow'); c.append(t); } };
+
+/* ================= En séance : le matériel ne reste plus collé en haut ================= */
+renderSession = (base => function () {
+  const s = $('#session'), i0 = s.querySelector('.shead .prog i'), old = i0 && UI.sessionOpen ? i0.style.width : '', r = base.apply(this, arguments); if (!DB.draft || !UI.sessionOpen) return r;
+  const g = s.querySelector('.shead>.wrap:last-child'); if (g && g.querySelector('.gear')) s.querySelector('.shead').after(g); else if (g && !g.querySelector('button') && !g.textContent.trim()) g.remove();
+  const i = s.querySelector('.shead .prog i'); if (i && old && old !== i.style.width && !calm()) { const w = i.style.width; i.style.width = old; void i.offsetWidth; i.style.width = w; } // la barre avance au lieu de sauter
+  return r;
+})(renderSession);
+
+/* ================= Petites animations ================= */
+/* Courtes, une seule fois, et coupées si le téléphone demande moins d’animations. Jamais pendant la saisie : l’écran n’est animé que lorsqu’il change. */
+let FX_AT = '';
+render = (base => function () {
+  const r = base.apply(this, arguments), v = $('#view'), w = v && v.querySelector('.wrap'), at = [UI.tab, UI.tool || '', UI.tab === 'suivi' ? UI.suivi : '', DB.active].join('|'); if (!w) return r;
+  if (UI.tab === 'home') joinTons(w);
+  if (at !== FX_AT) { FX_AT = at; if (!calm()) { [...w.children].slice(0, 8).forEach((n, i) => n.style.setProperty('--i', i)); v.classList.remove('fxin'); void v.offsetWidth; v.classList.add('fxin'); clearTimeout(render._t); render._t = setTimeout(() => v.classList.remove('fxin'), 1100); } } else v.classList.remove('fxin');
+  return r;
+})(render);
+openModal = (base => function (html) { const m = $('#modal'), was = m.classList.contains('open'), r = base(html), s = m.querySelector('.sheet'); if (s && !was && !calm()) { m.classList.add('fxm'); setTimeout(() => m.classList.remove('fxm'), 420); } return r; })(openModal);
+/* série validée : la coche éclot, la ligne s’allume un instant */
+setDone = (base => function (ei, si) {
+  const x = DB.draft && DB.draft.exercises[ei] && DB.draft.exercises[ei].sets[si], was = x && x.done; base(ei, si); if (!x || was || !x.done || calm()) return;
+  const b = $(`#session [data-a=setDone][data-v="${ei}.${si}"]`), row = b && b.closest('.srow'); if (row) { row.classList.add('fxok'); setTimeout(() => row.classList.remove('fxok'), 800); }
+})(setDone);
 
 </script>
 </body>

@@ -13,7 +13,7 @@ async def main():
       window.mk=(id,d,kg)=>({id,d,start:Date.parse(d+'T17:00:00+01:00'),end:Date.parse(d+'T18:00:00+01:00'),min:60,srpe:7,name:'Séance '+id,exercises:[{ex:'squat_barre',role:'main',presc:{},sets:[{kg,reps:5,rpe:9,done:true,type:'work'}]}]});
       p.sessions.push(mk('A','2026-12-21',100),mk('B','2026-12-24',104));replayE1(p,['squat_barre']);p.cardio.push({id:'c1',type:'course',d:'2026-12-22',min:40,dist:8,rpe:5,end:Date.parse('2026-12-22T19:00:00+01:00')});save();UI.tab='home';render()})()"""); await W(100)
     day=lambda d:f'.days7 [data-day="{d}"]'
-    ck('semaine', await J("[...document.querySelectorAll('.days7 [data-day]')].map(n=>n.textContent.replace(/\\D*\\d+/,'')+(n.querySelector('.done')?'+':'')).join('|')")=='MU+|CO+||MU+|MU||'); print(await J("[...document.querySelectorAll('.days7 [data-day]')].map(n=>n.getAttribute('aria-label'))"))
+    ck('semaine', await J("[...document.querySelectorAll('.days7 [data-day]')].map(n=>n.textContent.replace(/\\D*\\d+/,'')+(n.querySelector('.done')?'+':'')).join('|')")=='🏋️+|🏃+||🏋️+|🏋️||'); print(await J("[...document.querySelectorAll('.days7 [data-day]')].map(n=>n.getAttribute('aria-label'))"))
     ck('mercredi manqué remplacé par jeudi', await J("planLeft(P(),'2026-12-21').map(x=>x.d).join()")=='2026-12-25')
     await J("document.querySelector('.days7').scrollIntoView({block:'center'})"); await pg.screenshot(path='shots/v35a.png')
     # vrai appui long au doigt : séance B du jeudi au mercredi

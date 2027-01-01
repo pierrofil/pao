@@ -29,7 +29,7 @@ function goalBest(p) {
 const streakHead = st => st.n ? `🔥 ${st.n} semaine${st.n > 1 ? 's' : ''} d’affilée` : !st.goal ? '🌿 Pas de muscu prévue cette semaine' : `💪 Cette semaine : ${st.cur} séance${st.cur > 1 ? 's' : ''} sur ${st.goal}`;
 function streakSub(p, st) {
   const b = goalBest(p), rec = b >= 2 && b > st.n ? `ta plus longue série : ${b} semaines` : '';
-  if (st.n) return `muscu cette semaine : ${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''}${rec ? ` · ${rec}` : ''}`;
+  if (st.n) return `${st.cur}/${st.goal} séance${st.goal > 1 ? 's' : ''} cette semaine${rec ? ` · ${rec}` : ''}`;
   return rec ? rec[0].toUpperCase() + rec.slice(1) : st.goal ? 'Objectif de la semaine atteint = 1 semaine de série' : 'Ta série attend ton retour';
 }
 
