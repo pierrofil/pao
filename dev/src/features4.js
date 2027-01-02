@@ -3,7 +3,7 @@
 
 /* ================= Recherche de mouvements (sans accents, par nom, muscle ou famille) ================= */
 const deburr = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/œ/g, 'oe');
-const SYN = { bench: 'developpe couche', deadlift: 'souleve', sdt: 'souleve', rdl: 'roumain', dc: 'developpe couche', dm: 'developpe militaire', row: 'rowing', lunge: 'fente', pullup: 'traction', curl: 'curl', abdos: 'tronc', abdo: 'tronc', jambes: 'quadriceps', dorsaux: 'dos', pecs: 'pectoraux', ohp: 'developpe militaire', bulgarian: 'bulgare' };
+const SYN = { bench: 'developpe couche', deadlift: 'souleve', sdt: 'souleve', rdl: 'roumain', dc: 'developpe couche', dm: 'developpe militaire', row: 'rowing', lunge: 'fente', pullup: 'traction', curl: 'curl', abdos: 'tronc', abdo: 'tronc', jambes: 'quadriceps', dorsaux: 'dos', pecs: 'pectoraux', ohp: 'developpe militaire', bulgarian: 'bulgare', hspu: 'handstand', chinup: 'chin-up', pushup: 'pompes', pushups: 'pompes' };
 function exHay(e) { return deburr(`${e.n} ${PATTERN_LABEL[e.p] || ''} ${e.m.map(m => MUSCLES[m]).join(' ')} ${e.uni ? 'unilateral' : ''}`); }
 function exSearch(q, filter) {
   const words = deburr(q).split(/\s+/).filter(Boolean).flatMap(w => SYN[w] ? SYN[w].split(' ') : [w]);

@@ -376,7 +376,7 @@ Object.assign(A, {
     const x = UI.expForced || UI.expPlan, i = +el.dataset.v, it = x.items[i], p = P();
     const eqs = expressEquipSet(p, UI.exp.eq), used = new Set(x.items.map(y => y.ex));
     const ex = EX[it.ex];
-    const pool = [...new Set([...(EX[it.from].alt || []), ...ex.alt, ...Object.values(EX).filter(y => y.p === ex.p).map(y => y.id)])].filter(id => !used.has(id) && expressOK(id, eqs, p.program.level));
+    const pool = [...new Set([...(EX[it.from].alt || []), ...ex.alt, ...Object.values(EX).filter(y => y.p === ex.p).map(y => y.id)])].filter(id => !used.has(id) && !EX[id].man && expressOK(id, eqs, p.program.level));
     if (!pool.length) { toast('Pas d’autre exercice possible avec ce matériel'); return; }
     const nid = pool[0], nex = EX[nid];
     it.ex = nid; it.side = nex.uni && it.unit === 'reps';

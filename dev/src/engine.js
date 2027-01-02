@@ -98,6 +98,7 @@ function allowedEx(id, profile, opts, used) {
   const ex = EX[id];
   if (!ex || used.has(id)) return false;
   if (typeof EASY !== 'undefined' && EASY.has(id)) return false; // variantes faciles : seulement par « Mes niveaux »
+  if (ex.man) return false; // variantes ajoutées en v3.27 : au choix de la personne seulement
   if (ex.lvl > opts.level) return false;
   if (!eqOK(ex, equipSet(profile))) return false;
   return true;

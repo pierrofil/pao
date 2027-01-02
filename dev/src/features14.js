@@ -4,17 +4,18 @@
 /* l : du plus difficile au plus facile. top : variantes encore plus dures ou spéciales, traitées comme le 1er échelon.
    deb / fac : niveau choisi par les réglages rapides « Débutant » et « En douceur ». Ordre des pompes : Ebben 2011 ; les autres : choix de l’appli. */
 const LADDERS = [
-  { k: 'pompes', n: 'Pompes', top: ['pompes_declinees', 'pompes_swiss', 'pompes_expl'], l: ['pompes', 'pompes_neg', 'pompes_inclinees', 'pompes_genoux', 'pompes_hautes', 'pompes_mur'], deb: 'pompes_genoux', fac: 'pompes_mur' },
-  { k: 'tractions', n: 'Tractions', top: [], l: ['tractions', 'tractions_neg', 'tractions_assist', 'rowing_inverse', 'tirage_elast', 'suspension'], deb: 'tractions_assist', fac: 'tirage_elast' },
+  { k: 'pompes', n: 'Pompes', top: ['pompes_declinees', 'pompes_swiss', 'pompes_expl', 'pompes_serrees', 'pompes_archer', 'pompes_deficit', 'pompes_trx', 'pompes_epaule'], l: ['pompes', 'pompes_neg', 'pompes_inclinees', 'pompes_genoux', 'pompes_hautes', 'pompes_mur'], deb: 'pompes_genoux', fac: 'pompes_mur' },
+  { k: 'tractions', n: 'Tractions', top: ['tractions_sup', 'tractions_neutre'], l: ['tractions', 'tractions_neg', 'tractions_assist', 'rowing_inverse', 'tirage_elast', 'suspension'], deb: 'tractions_assist', fac: 'tirage_elast' },
   { k: 'dips', n: 'Dips', top: [], l: ['dips', 'dips_banc', 'dips_banc_genoux'], deb: 'dips_banc', fac: 'dips_banc_genoux' },
-  { k: 'fentes', n: 'Fentes', top: ['bulgare', 'pistol', 'fente_oh', 'fente_disque', 'fente_sac'], l: ['fente_marchee', 'fente_avant', 'fente_arr', 'split_squat', 'fente_appui'], deb: 'split_squat', fac: 'fente_appui' },
+  { k: 'pike', n: 'Pompes piquées', top: ['hspu', 'hspu_neg', 'pike_box'], l: ['pike', 'pike_mains'], deb: 'pike', fac: 'pike_mains' },
+  { k: 'fentes', n: 'Fentes', top: ['bulgare', 'pistol', 'pistol_libre', 'cossack', 'fente_croisee', 'fente_barre', 'fente_oh', 'fente_disque', 'fente_sac'], l: ['fente_marchee', 'fente_avant', 'fente_arr', 'split_squat', 'fente_appui'], deb: 'split_squat', fac: 'fente_appui' },
   { k: 'squat', n: 'Squat', top: [], l: ['squat_goblet', 'squat_pdc', 'squat_chaise', 'squat_appui'], deb: 'squat_goblet', fac: 'squat_chaise' },
-  { k: 'burpees', n: 'Burpees', top: ['burpee_saut', 'burpee_box', 'burpee_barre'], l: ['burpee_simple', 'burpee_haut'], deb: 'burpee_simple', fac: 'burpee_haut', std: 'Burpee complet' },
+  { k: 'burpees', n: 'Burpees', top: ['burpee', 'burpee_saut', 'burpee_box', 'burpee_barre'], l: ['burpee_simple', 'burpee_haut'], deb: 'burpee_simple', fac: 'burpee_haut', std: 'Burpee complet' },
   { k: 'sauts', n: 'Sauts', top: ['drop_jump', 'broad_jump', 'cmj', 'squat_jump', 'box_jump_assis'], l: ['box_jump', 'box_bas', 'box_montee'], deb: 'box_bas', fac: 'box_montee' },
-  { k: 'planche', n: 'Planche', top: ['planche_swiss', 'pot_swiss'], l: ['planche', 'planche_genoux', 'planche_haute'], deb: 'planche_genoux', fac: 'planche_haute' },
+  { k: 'planche', n: 'Planche', top: ['planche_swiss', 'pot_swiss', 'planche_epaule', 'planche_commando'], l: ['planche', 'planche_genoux', 'planche_haute'], deb: 'planche_genoux', fac: 'planche_haute' },
   { k: 'planche_lat', n: 'Planche latérale', top: ['copenhague'], l: ['planche_lat', 'planche_lat_genoux'], deb: 'planche_lat_genoux', fac: 'planche_lat_genoux' },
   { k: 'abdos', n: 'Abdos à la barre', top: [], l: ['t2b', 'releves', 'releves_genoux', 'genoux_assis', 'dead_bug'], deb: 'releves_genoux', fac: 'dead_bug' },
-  { k: 'situp', n: 'Sit-ups', top: [], l: ['sit_up', 'crunch_sol'], deb: 'crunch_sol', fac: 'crunch_sol' },
+  { k: 'situp', n: 'Sit-ups', top: ['v_up'], l: ['sit_up', 'crunch_sol'], deb: 'crunch_sol', fac: 'crunch_sol' },
   { k: 'ischios', n: 'Ischios au sol', top: [], l: ['nordic', 'leg_curl_swiss', 'leg_curl_glisse'], deb: 'leg_curl_swiss', fac: 'leg_curl_glisse' },
   { k: 'atr', n: 'Équilibre sur les mains', top: [], l: ['atr_tenue', 'atr_box', 'planche'], deb: 'atr_box', fac: 'planche' },
   { k: 'course', n: 'Course dans les WOD', top: [], l: ['course_pied', 'marche_rapide'], deb: 'course_pied', fac: 'marche_rapide' },
@@ -35,7 +36,7 @@ function vSub(p, id) {
   return [...f.l.slice(t), ...f.l.slice(Math.max(0, r + 1), t).reverse()].find(ok) || id; // matériel absent : la variante plus facile, sinon la plus proche
 }
 /* propositions automatiques : ni trop dures pour la personne, ni variantes faciles non demandées */
-const vAuto = (p, id) => vSub(p, id) === id && (!EASY.has(id) || (f => !!f && lvOf(p, f.k) === id)(famOf(id)));
+const vAuto = (p, id) => !EX[id].man && vSub(p, id) === id && (!EASY.has(id) || (f => !!f && lvOf(p, f.k) === id)(famOf(id)));
 const vsTxt = sl => (sl.vs ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(EX[sl.vs].n)} (ton niveau)</div>` : '') + pfAsk(sl);
 weekSlots = (base => function (prog, wk, ti, profile) {
   return base(prog, wk, ti, profile).map(sl => { const id = vSub(profile, sl.ex); return id === sl.ex ? sl : Object.assign(sl, { vs: sl.ex, ex: id }); });

@@ -66,7 +66,7 @@ function replGroups(ctx) {
   const pool = Object.values(EX).filter(x => !x.hidden && !inS.has(x.id) && eqOK(x, eq) && x.lvl <= lvl);
   const strong = x => !NOSTR.includes(x.t);
   const take = (f, n, score) => { const r = pool.filter(x => !seen.has(x.id) && f(x)).sort((a, b) => score(b) - score(a) || a.n.localeCompare(b.n, 'fr')).slice(0, n); r.forEach(x => seen.add(x.id)); return r; };
-  const near = x => (e.alt.includes(x.id) ? 4 : 0) + (x.t === e.t ? 2 : 0) + (!!x.uni === !!e.uni ? 1 : 0) + x.m.filter(m => e.m.includes(m)).length;
+  const near = x => (e.alt.includes(x.id) ? 4 : x.man && x.alt[0] === e.id ? 3 : 0) + (x.t === e.t ? 2 : 0) + (!!x.uni === !!e.uni ? 1 : 0) + x.m.filter(m => e.m.includes(m)).length;
   const G = [];
   G.push(['Même type de mouvement', take(x => x.p === e.p || e.alt.includes(x.id), 6, near)]);
   G.push([`Mêmes muscles : ${e.m.map(m => MUSCLES[m].toLowerCase()).join(', ')}`, take(x => strong(x) === strong(e) && x.m.some(m => e.m.includes(m)), 5, near)]);

@@ -2812,7 +2812,7 @@ const MUSCLES = {
 
 /* Format : id, nom, pattern, type, charge, muscles principaux, secondaires,
    matériel ("a+b|c" = a ET b, OU c ; "" = rien), niveau mini (1-3),
-   drapeaux (u = unilatéral, s = adapté santé/senior, t = en secondes, c = contacts),
+   drapeaux (m = au choix seulement, jamais proposé d’office ; u = unilatéral, s = adapté santé/senior, t = en secondes, c = contacts),
    consignes, alternatives */
 const EX_RAW = [
   // ---- Squat
@@ -3017,6 +3017,78 @@ const EX_RAW = [
   ['wall_ball', 'Wall ball', 'cardio', 'cond', 'medball', 'quad,fess', 'epa,tri,tronc', 'medball', 1, '', ['Ballon contre la poitrine, squat sous la parallèle', 'Pousser avec les jambes puis lancer vers la cible', 'Rattraper en descendant dans le squat suivant'], ['thruster', 'squat_goblet']],
   ['thruster', 'Thruster haltères (squat + développé)', 'cardio', 'cond', 'halteres', 'quad,epa', 'fess,tri,tronc', 'halteres|kb', 1, '', ['Haltères aux épaules, squat complet', 'Remonter vite et pousser dans l’élan', 'Tronc gainé, bras tendus en haut'], ['wall_ball', 'dm_halteres']],
   ['burpee_saut', 'Burpee avec saut en longueur', 'cardio', 'cond', 'poids', 'quad,pec', 'fess,epa,tri,tronc', '', 1, 't', ['Poitrine au sol, ramener les pieds près des mains', 'Sauter vers l’avant à deux pieds', 'Garder un rythme régulier plutôt que des sauts maximaux'], ['burpee_box', 'broad_jump']],
+  // ---- v3.27 : variantes demandées (drapeau m = jamais proposée d’office, seulement au choix)
+  ['pike_box', 'Pompes piquées, pieds surélevés (pike push-up sur box)', 'push_v', 'comp', 'poids', 'epa', 'tri,tronc', 'box|banc', 2, 'm', ['Pieds sur la box, jambes tendues, hanches au-dessus des épaules', 'Descendre la tête vers le sol, entre les mains', 'Pousser à la verticale ; plus la box est haute, plus c’est dur'], ['pike', 'hspu', 'dm_halteres']],
+  ['pike_mains', 'Pompes piquées, mains surélevées', 'push_v', 'comp', 'poids', 'epa', 'tri', 'box|banc', 1, 'm', ['Mains sur un support bas et stable, bassin haut', 'Descendre la tête vers le support, entre les mains', 'Plus le support est haut, plus c’est facile'], ['pike', 'dm_halteres']],
+  ['hspu', 'Pompes en équilibre contre un mur (handstand push-up)', 'push_v', 'comp', 'poids', 'epa', 'tri,tronc', '', 3, 'm', ['Mains près du mur, un peu plus larges que les épaules', 'Descendre en contrôle, tête sur un tapis, sans se laisser tomber', 'Abdos et fessiers serrés, pousser jusqu’aux bras tendus'], ['pike_box', 'hspu_neg', 'dm_barre']],
+  ['hspu_neg', 'Pompes en équilibre contre un mur, descente seule', 'push_v', 'comp', 'poids', 'epa', 'tri,tronc', '', 3, 'm', ['Monter en équilibre contre le mur', 'Descendre lentement, tête sur un tapis', 'Reposer les pieds, puis recommencer'], ['hspu', 'pike_box']],
+  ['arnold', 'Développé Arnold (haltères)', 'push_v', 'comp', 'halteres', 'epa', 'tri', 'halteres', 1, 'm', ['Départ haltères devant les épaules, paumes vers soi', 'Tourner les paumes vers l’avant en poussant', 'Revenir lentement par le même chemin'], ['dm_halteres']],
+  ['pompes_serrees', 'Pompes serrées (mains rapprochées)', 'push_h', 'comp', 'poids', 'tri,pec', 'epa,tronc', '', 2, 'm', ['Mains sous la poitrine, plus serrées que les épaules', 'Coudes près du corps', 'Sur les genoux si besoin'], ['pompes', 'dips_banc']],
+  ['pompes_archer', 'Pompes archer (poids sur un bras)', 'push_h', 'comp', 'poids', 'pec,tri', 'epa,tronc', '', 3, 'um', ['Mains très écartées', 'Descendre vers une main, l’autre bras presque tendu', 'Corps gainé, bassin face au sol'], ['pompes', 'pompes_deficit']],
+  ['pompes_deficit', 'Pompes grande amplitude (mains sur haltères ou disques)', 'push_h', 'comp', 'poids', 'pec', 'tri,epa,tronc', 'halteres|barre', 2, 'm', ['Mains sur deux supports bas et stables', 'Descendre la poitrine plus bas que les mains, sans douleur', 'Corps aligné des talons à la tête'], ['pompes', 'pompes_declinees']],
+  ['pompes_trx', 'Pompes aux sangles (TRX)', 'push_h', 'comp', 'poids', 'pec', 'tri,epa,tronc', 'trx', 2, 'm', ['Une poignée dans chaque main, corps gainé', 'Descendre sans laisser les mains s’écarter', 'Plus le corps est redressé, plus c’est facile'], ['pompes', 'pompes_inclinees']],
+  ['pompes_epaule', 'Pompes avec toucher d’épaule', 'push_h', 'comp', 'poids', 'pec', 'tri,epa,tronc', '', 2, 'm', ['Une pompe, puis toucher une épaule avec la main opposée', 'Pieds écartés pour garder le bassin immobile', 'Changer de côté à chaque rep'], ['pompes', 'planche_epaule']],
+  ['dc_serre', 'Développé couché prise serrée (barre)', 'push_h', 'comp', 'barre', 'tri,pec', 'epa', 'barre+banc', 1, 'm', ['Mains à largeur d’épaules, pas plus serré', 'Coudes près du corps', 'Barre vers le bas de la poitrine'], ['dc_barre', 'barre_front']],
+  ['dc_sol', 'Développé au sol (haltères)', 'push_h', 'comp', 'halteres', 'pec,tri', 'epa', 'halteres', 1, 'm', ['Allongé au sol, genoux fléchis', 'Descendre jusqu’à poser les bras, sans rebond', 'Pousser à la verticale'], ['dc_halteres', 'pompes']],
+  ['ecarte_h', 'Écarté couché (haltères)', 'pec_iso', 'iso', 'halteres', 'pec', 'epa', 'halteres+banc', 1, 'm', ['Coudes légèrement fléchis et fixes', 'Ouvrir les bras lentement, sans douleur à l’épaule', 'Charge légère'], ['ecarte_poulie', 'dc_halteres']],
+  ['pec_deck', 'Écarté à la machine (pec deck)', 'pec_iso', 'iso', 'machine', 'pec', 'epa', 'machines', 1, 'm', ['Dos calé, poignées à hauteur de poitrine', 'Rapprocher les bras sans hausser les épaules', 'Revenir lentement'], ['ecarte_poulie', 'chest_press']],
+  ['elev_lat_poulie', 'Élévation latérale à la poulie, un bras', 'epa_iso', 'iso', 'machine', 'epa', '', 'poulie|elastiques', 1, 'um', ['Poulie basse, câble devant le corps', 'Monter jusqu’à hauteur d’épaule', 'Buste immobile'], ['elev_lat']],
+  ['elev_front', 'Élévations frontales', 'epa_iso', 'iso', 'halteres', 'epa', '', 'halteres', 1, 'm', ['Monter les bras devant soi jusqu’à hauteur d’épaules', 'Abdos serrés, pas d’élan', 'Redescendre lentement'], ['elev_lat']],
+  ['oiseau_m', 'Oiseau à la machine (pec deck inversé)', 'arr_epa', 'iso', 'machine', 'epa', 'dos', 'machines', 1, 'm', ['Poitrine contre le dossier', 'Ouvrir les bras à hauteur d’épaules', 'Ne pas hausser les épaules'], ['oiseau', 'face_pull']],
+  ['shrug', 'Haussements d’épaules (shrugs)', 'arr_epa', 'iso', 'halteres', 'dos', '', 'halteres', 1, 'm', ['Haltères le long du corps, bras tendus', 'Monter les épaules vers les oreilles', 'Redescendre lentement, sans rouler les épaules'], ['farmer', 'face_pull']],
+  ['tractions_sup', 'Tractions paumes vers soi (chin-up)', 'pull_v', 'comp', 'poids', 'dos,bic', 'tronc', 'traction', 2, 'm', ['Mains à largeur d’épaules, paumes vers soi', 'Monter la poitrine vers la barre', 'Descente contrôlée, bras tendus en bas'], ['tractions', 'tirage_vert_serre']],
+  ['tractions_neutre', 'Tractions prise neutre (paumes face à face)', 'pull_v', 'comp', 'poids', 'dos', 'bic,tronc', 'traction', 2, 'm', ['Poignées parallèles, paumes face à face', 'Coudes vers les hanches', 'Descente contrôlée, bras tendus en bas'], ['tractions', 'tirage_vert_serre']],
+  ['tirage_vert_serre', 'Tirage vertical prise serrée (poulie)', 'pull_v', 'comp', 'machine', 'dos', 'bic', 'poulie', 1, 'm', ['Poignée serrée, buste à peine incliné', 'Tirer vers le haut de la poitrine', 'Remonter lentement, bras tendus'], ['tirage_vert', 'tractions']],
+  ['rowing_pendlay', 'Rowing Pendlay (barre au sol à chaque rep)', 'pull_h', 'comp', 'barre', 'dos', 'bic,tronc', 'barre', 2, 'm', ['Buste à l’horizontale, dos neutre', 'Tirer vite vers le bas de la poitrine', 'Reposer la barre au sol à chaque rep'], ['rowing_barre']],
+  ['rowing_banc', 'Rowing haltères, buste sur banc incliné', 'pull_h', 'comp', 'halteres', 'dos', 'bic,epa', 'halteres+banc', 1, 'm', ['Poitrine appuyée sur le banc incliné', 'Tirer les coudes vers les hanches', 'Ne pas décoller la poitrine'], ['rowing_h_uni', 'rowing_machine']],
+  ['rowing_inv_pieds', 'Rowing inversé, pieds surélevés', 'pull_h', 'comp', 'poids', 'dos', 'bic,tronc', 'trx+box|trx+banc|barre+box|barre+banc', 2, 'm', ['Talons sur la box, corps tendu', 'Tirer la poitrine vers les mains', 'Descente contrôlée'], ['rowing_inverse']],
+  ['curl_incline', 'Curl incliné (haltères)', 'biceps', 'iso', 'halteres', 'bic', '', 'halteres+banc', 1, 'm', ['Dos calé sur le banc incliné, bras vers le sol', 'Coudes immobiles', 'Descente lente jusqu’aux bras tendus'], ['curl_h']],
+  ['curl_pupitre', 'Curl au pupitre, un bras (haltère)', 'biceps', 'iso', 'halteres', 'bic', '', 'halteres+banc', 1, 'um', ['Arrière du bras posé sur le pupitre ou le dossier du banc', 'Descendre lentement, presque bras tendu', 'Ne pas décoller le bras'], ['curl_h', 'curl_concentre']],
+  ['curl_concentre', 'Curl concentré assis, un bras', 'biceps', 'iso', 'halteres', 'bic', '', 'halteres', 1, 'um', ['Assis, coude contre l’intérieur de la cuisse', 'Monter sans bouger le coude', 'Descente lente'], ['curl_h', 'curl_pupitre']],
+  ['curl_elast', 'Curl à l’élastique', 'biceps', 'iso', 'elastique', 'bic', '', 'elastiques', 1, 'm', ['Élastique sous les pieds', 'Coudes près du corps, immobiles', 'Freiner la descente'], ['curl_h', 'curl_poulie']],
+  ['ext_tri_haute', 'Extension triceps au-dessus de la tête (poulie)', 'triceps', 'iso', 'machine', 'tri', '', 'poulie|elastiques', 1, 'm', ['Dos à la poulie, coudes près de la tête', 'Tendre les bras vers l’avant et le haut', 'Abdos serrés, sans cambrer'], ['ext_tri_h', 'ext_tri_poulie']],
+  ['kickback', 'Kickback triceps, un bras (haltère)', 'triceps', 'iso', 'halteres', 'tri', '', 'halteres', 1, 'um', ['Buste penché, bras collé au corps', 'Tendre l’avant-bras vers l’arrière', 'Le haut du bras ne bouge pas, charge légère'], ['ext_tri_poulie', 'ext_tri_h']],
+  ['squat_sumo', 'Squat sumo (haltère ou kettlebell)', 'squat', 'comp', 'halteres', 'quad,fess', 'isch', 'halteres|kb', 1, 'm', ['Pieds larges, pointes vers l’extérieur', 'Genoux dans l’axe des pieds', 'Charge entre les jambes, buste droit'], ['squat_goblet', 'sdt_kb']],
+  ['squat_h', 'Squat haltères le long du corps', 'squat', 'comp', 'halteres', 'quad,fess', 'tronc', 'halteres', 1, 'm', ['Un haltère dans chaque main, bras tendus', 'Descendre droit entre les pieds, dos neutre', 'Talons au sol'], ['squat_goblet', 'squat_barre']],
+  ['squat_talons', 'Goblet squat, talons surélevés', 'squat', 'comp', 'halteres', 'quad', 'fess,tronc', 'halteres|kb', 1, 'm', ['Talons sur un disque ou une cale stable', 'Charge contre la poitrine, buste droit', 'Laisser les genoux avancer, descente contrôlée'], ['squat_goblet', 'squat_avant']],
+  ['squat_oh', 'Overhead squat (barre)', 'squat', 'comp', 'barre', 'quad,fess', 'epa,tronc', 'barre', 3, 'm', ['Barre au-dessus de la tête, prise large, bras tendus', 'Descendre sans que la barre parte vers l’avant', 'Commencer barre vide'], ['squat_avant', 'squat_goblet']],
+  ['chaise', 'Chaise contre un mur (tenue)', 'squat', 'core', 'poids', 'quad', 'fess', '', 1, 'tm', ['Dos plaqué au mur, cuisses à l’horizontale', 'Genoux au-dessus des chevilles', 'Respirer sans bloquer ; plus haut, c’est plus facile'], ['squat_pdc', 'squat_swiss']],
+  ['pistol_libre', 'Pistol squat sans aide', 'uni_jambe', 'comp', 'poids', 'quad,fess', 'tronc', '', 3, 'um', ['Une jambe tendue devant, bras devant pour l’équilibre', 'Descendre lentement, talon au sol', 'Remonter sans élan, genou dans l’axe'], ['pistol', 'squat_uni_box']],
+  ['cossack', 'Cossack squat (squat latéral profond)', 'uni_jambe', 'comp', 'poids', 'quad,fess', 'tronc', '', 2, 'um', ['Pieds très écartés', 'Descendre sur une jambe, l’autre reste tendue', 'Talon de la jambe pliée au sol'], ['fente_lat', 'fente_arr']],
+  ['fente_croisee', 'Fente arrière croisée (curtsy)', 'uni_jambe', 'comp', 'halteres', 'fess,quad', '', '', 1, 'um', ['Reculer un pied en diagonale, derrière l’autre jambe', 'Genou avant dans l’axe du pied', 'Bassin et buste de face'], ['fente_arr', 'split_squat']],
+  ['fente_barre', 'Fente arrière (barre)', 'uni_jambe', 'comp', 'barre', 'quad,fess', 'isch,tronc', 'barre', 2, 'um', ['Barre sur le haut du dos, comme au squat', 'Reculer un pied, descendre à la verticale', 'Pousser dans le talon avant'], ['fente_arr', 'bulgare']],
+  ['sdt_sumo', 'Soulevé de terre sumo (barre)', 'hinge', 'comp', 'barre', 'fess,quad,isch', 'dos,tronc', 'barre', 2, 'm', ['Pieds larges, mains entre les jambes', 'Genoux dans l’axe des pieds, dos neutre', 'Pousser le sol, barre près du corps'], ['sdt', 'squat_sumo']],
+  ['sdt_kb', 'Soulevé de terre kettlebell', 'hinge', 'comp', 'kb', 'fess,isch', 'quad,dos', 'kb|halteres', 1, 'sm', ['Charge entre les pieds, sous les hanches', 'Hanches en arrière, dos neutre', 'Se redresser en poussant le sol'], ['sdt', 'sdt_roumain_h']],
+  ['rack_pull', 'Soulevé de terre, barre surélevée (rack pull)', 'hinge', 'comp', 'barre', 'fess,dos', 'isch,tronc', 'barre', 2, 'm', ['Barre posée sur les supports, près des genoux', 'Dos neutre, barre contre les cuisses', 'Étendre les hanches, sans se pencher en arrière'], ['sdt', 'sdt_roumain']],
+  ['sdt_b', 'Soulevé de terre roumain, appui décalé (B-stance)', 'hinge', 'comp', 'halteres', 'isch,fess', 'dos', 'halteres', 1, 'um', ['Le pied arrière touche juste de la pointe', 'Presque tout le poids sur la jambe avant', 'Hanches en arrière, dos neutre'], ['sdt_uni', 'sdt_roumain_h']],
+  ['pull_through', 'Pull-through (poulie basse)', 'hinge', 'comp', 'machine', 'fess,isch', '', 'poulie|elastiques', 1, 'm', ['Dos à la poulie, corde entre les jambes', 'Hanches en arrière, bras tendus', 'Se redresser en serrant les fessiers'], ['hip_thrust', 'sdt_roumain_h']],
+  ['kick_fess', 'Extension de hanche à la poulie (kickback fessier)', 'hinge', 'iso', 'machine', 'fess', 'isch', 'poulie|elastiques', 1, 'um', ['Sangle à la cheville, mains en appui', 'Pousser la jambe vers l’arrière', 'Sans cambrer le bas du dos'], ['hip_thrust_uni', 'pont_uni']],
+  ['hip_thrust_m', 'Hip thrust (machine)', 'hinge', 'comp', 'machine', 'fess', 'isch,quad', 'machines', 1, 'm', ['Haut du dos calé, coussin sur les hanches', 'Monter jusqu’à aligner buste et cuisses', 'Menton rentré, sans cambrer'], ['hip_thrust']],
+  ['leg_curl_assis', 'Leg curl assis (machine)', 'leg_curl', 'iso', 'machine', 'isch', '', 'machines', 1, 'm', ['Genou aligné avec l’axe de la machine', 'Cuisses bien calées', 'Revenir lentement'], ['leg_curl']],
+  ['leg_ext_uni', 'Leg extension, une jambe', 'quad_iso', 'iso', 'machine', 'quad', '', 'machines', 1, 'um', ['Genou aligné avec l’axe de la machine', 'Tendre la jambe, pause 1 s', 'Commencer par le côté le plus faible'], ['leg_ext']],
+  ['nordic_inv', 'Reverse nordic (quadriceps, à genoux)', 'quad_iso', 'iso', 'poids', 'quad', 'tronc', '', 2, 'm', ['À genoux sur un tapis, hanches tendues', 'Partir en arrière, corps droit des genoux à la tête', 'Petite amplitude au début, sans douleur au genou'], ['leg_ext', 'squat_talons']],
+  ['abd_machine', 'Abducteurs à la machine', 'abd', 'iso', 'machine', 'fess', '', 'machines', 1, 'm', ['Dos calé, pieds posés', 'Écarter les genoux sans élan', 'Revenir lentement'], ['marche_lat', 'abd_couche']],
+  ['hollow', 'Gainage creux (hollow hold)', 'tronc', 'core', 'poids', 'tronc', '', '', 2, 'tm', ['Bas du dos collé au sol', 'Épaules et jambes décollées, bras tendus', 'Plier les genoux si le dos se creuse'], ['dead_bug', 'planche']],
+  ['russian', 'Rotations russes (russian twist)', 'tronc', 'core', 'poids', 'tronc', '', '', 1, 'm', ['Assis, buste incliné en arrière, dos droit', 'Tourner les épaules d’un côté puis de l’autre', 'Pieds au sol pour plus facile'], ['pallof', 'crunch_velo']],
+  ['crunch_velo', 'Crunch vélo (coude vers genou opposé)', 'tronc', 'core', 'poids', 'tronc', '', '', 1, 'm', ['Épaules décollées, mains près des tempes', 'Une jambe tendue, l’autre genou vers le coude opposé', 'Lentement, sans tirer sur la nuque'], ['crunch_sol', 'dead_bug']],
+  ['v_up', 'V-up (portefeuille)', 'tronc', 'core', 'poids', 'tronc', 'quad', '', 2, 'm', ['Allongé, bras derrière la tête', 'Monter bras et jambes ensemble', 'Redescendre sans poser les talons'], ['sit_up', 'releves_sol']],
+  ['releves_sol', 'Relevés de jambes au sol', 'tronc', 'core', 'poids', 'tronc', '', '', 1, 'm', ['Allongé, mains au sol le long du corps', 'Monter les jambes, puis descendre lentement', 'S’arrêter dès que le bas du dos se creuse'], ['dead_bug', 'releves_genoux']],
+  ['planche_epaule', 'Planche avec toucher d’épaule', 'tronc', 'core', 'poids', 'tronc', 'epa', '', 1, 'm', ['En position de pompe, pieds écartés', 'Toucher une épaule avec la main opposée', 'Bassin immobile'], ['planche', 'pompes_epaule']],
+  ['planche_commando', 'Planche commando (avant-bras, puis mains)', 'tronc', 'core', 'poids', 'tronc', 'epa,tri', '', 2, 'm', ['Départ sur les avant-bras', 'Monter sur les mains, un bras après l’autre', 'Changer de bras de départ à chaque rep'], ['planche', 'planche_epaule']],
+  ['superman', 'Superman (tenue sur le ventre)', 'tronc', 'core', 'poids', 'dos', 'fess', '', 1, 'tm', ['Allongé sur le ventre, bras devant', 'Décoller un peu les bras et les jambes', 'Regard vers le sol, sans forcer sur la nuque'], ['bird_dog', 'hyperext']],
+  ['crunch_poulie', 'Crunch à la poulie, à genoux', 'tronc', 'core', 'machine', 'tronc', '', 'poulie', 1, 'm', ['À genoux, corde près de la tête', 'Enrouler le buste vers les cuisses', 'Hanches immobiles'], ['crunch_sol', 'releves_genoux']],
+  ['woodchop', 'Rotation à la poulie (woodchop)', 'tronc', 'core', 'machine', 'tronc', 'epa', 'poulie|elastiques', 1, 'um', ['De profil par rapport à la poulie, bras tendus', 'Tourner les épaules en diagonale', 'Abdos serrés, retour lent'], ['pallof', 'mb_rot']],
+  ['lsit', 'L-sit (tenue, jambes tendues)', 'tronc', 'core', 'poids', 'tronc', 'tri,quad', 'traction', 3, 'tm', ['En appui sur les barres, bras tendus', 'Jambes tendues à l’horizontale', 'Genoux pliés pour plus facile'], ['releves', 'hollow']],
+  ['rack_carry', 'Marche chargée, haltères aux épaules', 'carry', 'core', 'halteres', 'tronc', 'epa,dos', 'halteres|kb', 1, 'tm', ['Haltères aux épaules, coudes près du corps', 'Buste droit, sans se pencher en arrière', 'Petits pas réguliers'], ['farmer', 'mb_porte']],
+  ['oh_carry', 'Marche chargée, un bras tendu en haut', 'carry', 'core', 'halteres', 'epa,tronc', '', 'halteres|kb', 2, 'utm', ['Bras tendu au-dessus de la tête', 'Côtes basses, abdos serrés', 'Petits pas réguliers'], ['suitcase', 'rack_carry']],
+  ['fente_sautee', 'Fentes sautées', 'plyo', 'plyo', 'poids', 'quad,fess', 'mol', '', 2, 'cm', ['Départ en fente, sauter et changer de jambe en l’air', 'Réception souple, genou dans l’axe', 'Buste droit'], ['squat_jump', 'skater']],
+  ['burpee', 'Burpee complet (pompe et saut)', 'cardio', 'cond', 'poids', 'quad,pec', 'fess,epa,tri,tronc', '', 1, 'm', ['Poitrine au sol, puis ramener les pieds près des mains', 'Se relever et sauter, bras en haut', 'Garder un rythme régulier'], ['burpee_simple', 'burpee_barre']],
+  ['mountain', 'Mountain climbers', 'cardio', 'cond', 'poids', 'tronc', 'epa,quad', '', 1, 'tm', ['En position de pompe, mains sous les épaules', 'Ramener un genou vers la poitrine, puis l’autre', 'Bassin bas et stable'], ['planche_epaule', 'burpee_simple']],
+  ['bear_crawl', 'Marche de l’ours (bear crawl)', 'cardio', 'cond', 'poids', 'epa,tronc', 'quad,tri', '', 1, 'tm', ['À quatre pattes, genoux juste au-dessus du sol', 'Avancer main et pied opposés ensemble', 'Dos plat, petits pas'], ['mountain', 'planche_haute']],
+  ['corde_sauter', 'Corde à sauter', 'cardio', 'cond', 'poids', 'mol', 'quad,epa', '', 1, 'tm', ['Petits sauts sur l’avant des pieds', 'Tourner la corde avec les poignets', 'Il faut une corde et un sol un peu souple'], ['pogo', 'jumping_jack']],
+  ['double_under', 'Double-unders (corde à sauter)', 'cardio', 'cond', 'poids', 'mol', 'quad,epa', '', 2, 'm', ['Sauter un peu plus haut, corps droit', 'Deux tours de corde par saut, avec les poignets', 'Coudes près du corps'], ['corde_sauter', 'pogo']],
+  ['jumping_jack', 'Jumping jacks', 'cardio', 'cond', 'poids', 'mol', 'epa,fess', '', 1, 'm', ['Sauter pieds écartés en montant les bras', 'Revenir pieds joints', 'Sans saut : un pied après l’autre'], ['corde_sauter', 'marche_rapide']],
+  ['montees_genoux', 'Montées de genoux sur place', 'cardio', 'cond', 'poids', 'quad', 'mol,tronc', '', 1, 'tm', ['Monter un genou vers la hanche, puis l’autre', 'Buste droit, appuis légers', 'En marchant pour plus facile'], ['corde_sauter', 'course_pied']],
   // ---- Équilibre
   ['unipodal', 'Équilibre sur une jambe', 'equilibre', 'bal', 'poids', 'tronc', '', '', 1, 'ust', ['À côté d’un support', 'Progresser : yeux fermés, surface instable'], ['tandem']],
   ['tandem', 'Marche talon-pointe', 'equilibre', 'bal', 'poids', 'tronc', '', '', 1, 'st', ['Talon contre la pointe du pied arrière', 'Le long d’un mur au début'], ['unipodal']],
@@ -3030,7 +3102,7 @@ const CHAIR_NORMS = {
 const CHAIR_CRIT = { F: { '60': 15, '65': 15, '70': 14, '75': 13, '80': 12, '85': 11, '90': 9 }, M: { '60': 17, '65': 16, '70': 15, '75': 14, '80': 13, '85': 11, '90': 9 } };
 
 /* Nombre d’haltères / kettlebells utilisés (la charge saisie = poids d’UN haltère). Par défaut 2. */
-const IMPL_ONE = new Set(['squat_goblet', 'fente_lat', 'sdt_uni', 'hip_thrust_uni', 'mollet_uni', 'dc_uni', 'dm_uni', 'rowing_h_uni', 'ext_tri_h', 'suitcase', 'swing', 'devil_press_uni', 'db_snatch', 'fente_oh']);
+const IMPL_ONE = new Set(['squat_goblet', 'fente_lat', 'sdt_uni', 'hip_thrust_uni', 'mollet_uni', 'dc_uni', 'dm_uni', 'rowing_h_uni', 'ext_tri_h', 'suitcase', 'swing', 'devil_press_uni', 'db_snatch', 'fente_oh', 'squat_sumo', 'squat_talons', 'sdt_kb', 'curl_pupitre', 'curl_concentre', 'kickback', 'oh_carry']);
 
 const EX = {};
 EX_RAW.forEach(r => {
@@ -3039,7 +3111,7 @@ EX_RAW.forEach(r => {
     id, n, p, t, load,
     m: m ? m.split(',') : [], s: s ? s.split(',') : [],
     eq: eq ? eq.split('|').map(o => o.split('+')) : [],
-    lvl, uni: fl.includes('u'), senior: fl.includes('s'), timed: fl.includes('t'), contacts: fl.includes('c'),
+    lvl, uni: fl.includes('u'), senior: fl.includes('s'), timed: fl.includes('t'), contacts: fl.includes('c'), man: fl.includes('m'),
     cues, alt,
   };
 });
@@ -3052,7 +3124,7 @@ const COND = {
   sled_push: { m: [15, 25], spu: 1.6 }, sled_pull: { m: [12, 25], spu: 2.2 }, sled_arriere: { m: [20, 30], spu: 1.5 }, sled_avant: { m: [20, 30], spu: 1.3 }, sled_rowing: { m: [12, 20], spu: 2.5 },
   ski_erg: { m: [200, 400], spu: 0.27 }, ski_erg_alt: { m: [200, 300], spu: 0.29 }, rameur: { m: [250, 500], spu: 0.25 }, rameur_jambes: { m: [150, 250], spu: 0.32 },
   cordes_alt: { s: [20, 30] }, cordes_double: { s: [20, 30] }, cordes_slam: { s: [15, 25] }, cordes_cercles: { s: [20, 30] },
-  burpee_saut: { m: [15, 25], spu: 3.5 }, fente_disque: { m: [20, 40], spu: 2.4 }, fente_sac: { m: [20, 40], spu: 2.4 }, wall_ball: { r: [15, 25] }, thruster: { r: [10, 15] }, step_over_box: { r: [15, 25] }, burpee_box: { r: [8, 12] }, burpee_barre: { r: [8, 12] }, devil_press_uni: { r: [6, 10] }, db_snatch: { r: [10, 16] }, course_pied: { m: [200, 400], spu: 0.36 }, marche_rapide: { m: [200, 400], spu: 0.6 }, burpee_simple: { r: [8, 12] }, burpee_haut: { r: [8, 12] }, box_montee: { r: [12, 20] }, farmer: { s: [30, 45] },
+  burpee_saut: { m: [15, 25], spu: 3.5 }, fente_disque: { m: [20, 40], spu: 2.4 }, fente_sac: { m: [20, 40], spu: 2.4 }, wall_ball: { r: [15, 25] }, thruster: { r: [10, 15] }, step_over_box: { r: [15, 25] }, burpee_box: { r: [8, 12] }, burpee_barre: { r: [8, 12] }, burpee: { r: [8, 12] }, mountain: { s: [20, 40] }, bear_crawl: { m: [10, 20], spu: 2 }, corde_sauter: { s: [30, 60] }, double_under: { r: [20, 40] }, jumping_jack: { r: [20, 40] }, montees_genoux: { s: [20, 40] }, devil_press_uni: { r: [6, 10] }, db_snatch: { r: [10, 16] }, course_pied: { m: [200, 400], spu: 0.36 }, marche_rapide: { m: [200, 400], spu: 0.6 }, burpee_simple: { r: [8, 12] }, burpee_haut: { r: [8, 12] }, box_montee: { r: [12, 20] }, farmer: { s: [30, 45] },
 };
 const condM = (id, role) => !!(COND[id] && COND[id].m && (role === 'cond' || EX[id].t === 'cond'));
 const uTxt = (ps, ex) => ps && ps.unit === 'm' ? ' m' : ps && ps.unit === 'cal' ? ' cal' : (ps && ps.unit === 's') || (ex && ex.timed) ? ' s' : '';
@@ -3432,6 +3504,7 @@ function allowedEx(id, profile, opts, used) {
   const ex = EX[id];
   if (!ex || used.has(id)) return false;
   if (typeof EASY !== 'undefined' && EASY.has(id)) return false; // variantes faciles : seulement par « Mes niveaux »
+  if (ex.man) return false; // variantes ajoutées en v3.27 : au choix de la personne seulement
   if (ex.lvl > opts.level) return false;
   if (!eqOK(ex, equipSet(profile))) return false;
   return true;
@@ -4452,7 +4525,7 @@ function viewProf() {
     <div class="card"><h3>Installer l’appli</h3>${installHelp()}</div>
     <div class="card"><h3>Méthode et sources</h3>${methodHelp()}</div>
     <div class="card"><button class="btn danger block" data-a="delProfile">Supprimer le profil ${esc(p.name)}</button></div>
-    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.26</p></div>`;
+    <p class="tiny dim" style="text-align:center">PAO · Progress · Adapt · Overcome · v3.27</p></div>`;
 }
 function installHelp() {
   const hosted = /^https?:/.test(location.protocol);
@@ -5923,7 +5996,7 @@ Object.assign(A, {
     const x = UI.expForced || UI.expPlan, i = +el.dataset.v, it = x.items[i], p = P();
     const eqs = expressEquipSet(p, UI.exp.eq), used = new Set(x.items.map(y => y.ex));
     const ex = EX[it.ex];
-    const pool = [...new Set([...(EX[it.from].alt || []), ...ex.alt, ...Object.values(EX).filter(y => y.p === ex.p).map(y => y.id)])].filter(id => !used.has(id) && expressOK(id, eqs, p.program.level));
+    const pool = [...new Set([...(EX[it.from].alt || []), ...ex.alt, ...Object.values(EX).filter(y => y.p === ex.p).map(y => y.id)])].filter(id => !used.has(id) && !EX[id].man && expressOK(id, eqs, p.program.level));
     if (!pool.length) { toast('Pas d’autre exercice possible avec ce matériel'); return; }
     const nid = pool[0], nex = EX[nid];
     it.ex = nid; it.side = nex.uni && it.unit === 'reps';
@@ -6229,7 +6302,7 @@ A.gearInfo = () => {
 
 /* ================= Recherche de mouvements (sans accents, par nom, muscle ou famille) ================= */
 const deburr = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/œ/g, 'oe');
-const SYN = { bench: 'developpe couche', deadlift: 'souleve', sdt: 'souleve', rdl: 'roumain', dc: 'developpe couche', dm: 'developpe militaire', row: 'rowing', lunge: 'fente', pullup: 'traction', curl: 'curl', abdos: 'tronc', abdo: 'tronc', jambes: 'quadriceps', dorsaux: 'dos', pecs: 'pectoraux', ohp: 'developpe militaire', bulgarian: 'bulgare' };
+const SYN = { bench: 'developpe couche', deadlift: 'souleve', sdt: 'souleve', rdl: 'roumain', dc: 'developpe couche', dm: 'developpe militaire', row: 'rowing', lunge: 'fente', pullup: 'traction', curl: 'curl', abdos: 'tronc', abdo: 'tronc', jambes: 'quadriceps', dorsaux: 'dos', pecs: 'pectoraux', ohp: 'developpe militaire', bulgarian: 'bulgare', hspu: 'handstand', chinup: 'chin-up', pushup: 'pompes', pushups: 'pompes' };
 function exHay(e) { return deburr(`${e.n} ${PATTERN_LABEL[e.p] || ''} ${e.m.map(m => MUSCLES[m]).join(' ')} ${e.uni ? 'unilateral' : ''}`); }
 function exSearch(q, filter) {
   const words = deburr(q).split(/\s+/).filter(Boolean).flatMap(w => SYN[w] ? SYN[w].split(' ') : [w]);
@@ -6992,7 +7065,7 @@ function replGroups(ctx) {
   const pool = Object.values(EX).filter(x => !x.hidden && !inS.has(x.id) && eqOK(x, eq) && x.lvl <= lvl);
   const strong = x => !NOSTR.includes(x.t);
   const take = (f, n, score) => { const r = pool.filter(x => !seen.has(x.id) && f(x)).sort((a, b) => score(b) - score(a) || a.n.localeCompare(b.n, 'fr')).slice(0, n); r.forEach(x => seen.add(x.id)); return r; };
-  const near = x => (e.alt.includes(x.id) ? 4 : 0) + (x.t === e.t ? 2 : 0) + (!!x.uni === !!e.uni ? 1 : 0) + x.m.filter(m => e.m.includes(m)).length;
+  const near = x => (e.alt.includes(x.id) ? 4 : x.man && x.alt[0] === e.id ? 3 : 0) + (x.t === e.t ? 2 : 0) + (!!x.uni === !!e.uni ? 1 : 0) + x.m.filter(m => e.m.includes(m)).length;
   const G = [];
   G.push(['Même type de mouvement', take(x => x.p === e.p || e.alt.includes(x.id), 6, near)]);
   G.push([`Mêmes muscles : ${e.m.map(m => MUSCLES[m].toLowerCase()).join(', ')}`, take(x => strong(x) === strong(e) && x.m.some(m => e.m.includes(m)), 5, near)]);
@@ -7357,19 +7430,19 @@ document.addEventListener('change', e => { if (e.target.dataset.mgss && UI.mg) {
    BW_RM : utilisée aussi pour le 1RM. Tractions et dips : tout le corps ; pompes : mesures sur plateforme de force (Ebben 2011, Wurm 2010).
    BW_TON : pour le tonnage seulement. Origine dans BW_SRC : mesuré (m), calculé d’après la masse des segments du corps (c : de Leva 1996), choix de l’appli (a).
    0,88 = corps moins jambes sous le genou et pieds, comme McBride 2009 pour squats et sauts sans charge. */
-const BW_RM = { tractions: 1, tractions_assist: 1, dips: 1, pompes: 0.64, pompes_inclinees: 0.55, pompes_genoux: 0.49, pompes_hautes: 0.41 };
+const BW_RM = { tractions: 1, tractions_assist: 1, tractions_sup: 1, tractions_neutre: 1, dips: 1, pompes: 0.64, pompes_inclinees: 0.55, pompes_genoux: 0.49, pompes_hautes: 0.41 };
 const BW_GROUPS = [
-  ['c', 0.88, 'Corps moins le bas des jambes', ['squat_pdc', 'squat_uni_box', 'pistol', 'squat_swiss', 'squat_chaise', 'fente_appui', 'nordic', 'assis_debout_rapide', 'step_over_box', 'box_montee', 'burpee_simple', 'box_jump', 'box_bas', 'box_jump_assis', 'squat_jump', 'cmj', 'broad_jump', 'drop_jump', 'recep_uni', 'skater', 'saut_uni', 'bounds']],
-  ['c', 0.97, 'Corps moins les pieds', ['mollets', 'pogo']],
+  ['c', 0.88, 'Corps moins le bas des jambes', ['squat_pdc', 'squat_uni_box', 'pistol', 'squat_swiss', 'squat_chaise', 'fente_appui', 'nordic', 'assis_debout_rapide', 'step_over_box', 'box_montee', 'burpee_simple', 'box_jump', 'box_bas', 'box_jump_assis', 'squat_jump', 'cmj', 'broad_jump', 'drop_jump', 'recep_uni', 'skater', 'saut_uni', 'bounds', 'pistol_libre', 'cossack', 'nordic_inv', 'fente_sautee']],
+  ['c', 0.97, 'Corps moins les pieds', ['mollets', 'pogo', 'double_under', 'jumping_jack']],
   ['c', 0.6, 'Tête, buste et bras', ['sit_up', 'hyperext', 'ext_dos_swiss']],
-  ['c', 0.33, 'Tête, bras et haut du buste', ['crunch_sol', 'crunch_swiss']],
-  ['c', 0.4, 'Les deux jambes', ['releves', 't2b', 'releves_genoux', 'genoux_assis']],
+  ['c', 0.33, 'Tête, bras et haut du buste', ['crunch_sol', 'crunch_swiss', 'russian', 'crunch_velo']],
+  ['c', 0.4, 'Les deux jambes', ['releves', 't2b', 'releves_genoux', 'genoux_assis', 'releves_sol']],
   ['c', 0.2, 'Une jambe', ['abd_couche']], ['c', 0.25, 'Une jambe et un bras', ['dead_bug', 'bird_dog']], ['c', 0.1, 'Les deux bras', ['ytw']], ['c', 0.03, 'Les pieds', ['tibial']],
-  ['m', 0.7, 'Mesuré pieds sur un support de 30 cm', ['pompes_declinees']], ['m', 0.64, 'Comme une pompe', ['pompes_neg', 'pompes_expl']],
-  ['a', 1.52, 'Une pompe (64 %) + un relevé avec saut (88 %)', ['burpee_barre', 'burpee_box']],
+  ['m', 0.7, 'Mesuré pieds sur un support de 30 cm', ['pompes_declinees']], ['m', 0.64, 'Comme une pompe', ['pompes_neg', 'pompes_expl', 'pompes_serrees', 'pompes_archer', 'pompes_deficit', 'pompes_epaule']],
+  ['a', 1.52, 'Une pompe (64 %) + un relevé avec saut (88 %)', ['burpee_barre', 'burpee_box', 'burpee']],
   ['a', 1, 'Tout le corps suspendu', ['tractions_neg']], ['a', 0.7, 'Varie beaucoup avec l’inclinaison du corps', ['rowing_inverse', 'rowing_table']],
-  ['a', 0.88, 'Relevé complet, mains surélevées', ['burpee_haut']], ['a', 0.7, 'Les bras aident', ['squat_appui']], ['a', 0.6, 'Estimé', ['pike']], ['a', 0.55, 'Estimé', ['pompes_swiss']], ['a', 0.5, 'Estimé', ['pont_fessier', 'pont_uni', 'pont_swiss', 'dips_banc', 'pike_swiss']],
-  ['a', 0.4, 'Estimé', ['dips_banc_genoux', 'leg_curl_swiss', 'leg_curl_swiss_uni', 'leg_curl_glisse', 'ab_rollout', 'rollout_swiss', 'genoux_swiss']], ['a', 0.2, 'Estimé', ['pompes_mur']],
+  ['a', 0.88, 'Relevé complet, mains surélevées', ['burpee_haut']], ['a', 0.7, 'Les bras aident', ['squat_appui']], ['a', 0.95, 'Presque tout le corps, estimé', ['hspu', 'hspu_neg']], ['a', 0.7, 'Estimé, varie avec la hauteur de la box', ['pike_box']], ['a', 0.75, 'Estimé', ['rowing_inv_pieds']], ['a', 0.6, 'Estimé', ['pike', 'pompes_trx', 'v_up', 'planche_commando']], ['a', 0.55, 'Estimé', ['pompes_swiss']], ['a', 0.5, 'Estimé', ['pont_fessier', 'pont_uni', 'pont_swiss', 'dips_banc', 'pike_swiss']],
+  ['a', 0.45, 'Estimé', ['pike_mains']], ['a', 0.05, 'Un bras', ['planche_epaule']], ['a', 0.4, 'Estimé', ['dips_banc_genoux', 'leg_curl_swiss', 'leg_curl_swiss_uni', 'leg_curl_glisse', 'ab_rollout', 'rollout_swiss', 'genoux_swiss']], ['a', 0.2, 'Estimé', ['pompes_mur']],
 ];
 const BW_TON = {}, BW_SRC = {}; BW_GROUPS.forEach(([src, v, why, l]) => l.forEach(id => { BW_TON[id] = v; BW_SRC[id] = [src, why]; }));
 Object.keys(BW_RM).forEach(id => { BW_SRC[id] = /^pompes/.test(id) ? ['m', 'Mesuré sur plateforme de force'] : ['a', 'Tout le corps suspendu']; });
@@ -7380,7 +7453,7 @@ const bwAdd = ex => DB.settings && DB.settings.bwAdd && ['barre', 'halteres', 'k
 const isBW = ex => !!ex && ex.load === 'poids' && !ex.timed && !ex.contacts && !['plyo', 'power', 'bal'].includes(ex.t);
 const bwCoef = ex => (isBW(ex) && BW_RM[ex.id]) || 0;
 const bwTon = ex => tonCoef(ex);
-const canAssist = ex => ['tractions', 'tractions_assist', 'dips'].includes(ex.id);
+const canAssist = ex => ['tractions', 'tractions_assist', 'tractions_sup', 'tractions_neutre', 'dips'].includes(ex.id);
 const bwKg = (p, e) => num(e && e.bwkg) || num(p.info && p.info.bw) || 0;
 const bwModeOf = (p, ex) => (p.bwMode || {})[ex.id] || (ex.id === 'tractions_assist' ? 'assist' : 'pdc');
 const bwTxt = kg => kg > 0 ? `+${fmtN(kg)} kg` : kg < 0 ? `aide ${fmtN(-kg)} kg` : 'poids du corps';
@@ -8049,17 +8122,18 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* l : du plus difficile au plus facile. top : variantes encore plus dures ou spéciales, traitées comme le 1er échelon.
    deb / fac : niveau choisi par les réglages rapides « Débutant » et « En douceur ». Ordre des pompes : Ebben 2011 ; les autres : choix de l’appli. */
 const LADDERS = [
-  { k: 'pompes', n: 'Pompes', top: ['pompes_declinees', 'pompes_swiss', 'pompes_expl'], l: ['pompes', 'pompes_neg', 'pompes_inclinees', 'pompes_genoux', 'pompes_hautes', 'pompes_mur'], deb: 'pompes_genoux', fac: 'pompes_mur' },
-  { k: 'tractions', n: 'Tractions', top: [], l: ['tractions', 'tractions_neg', 'tractions_assist', 'rowing_inverse', 'tirage_elast', 'suspension'], deb: 'tractions_assist', fac: 'tirage_elast' },
+  { k: 'pompes', n: 'Pompes', top: ['pompes_declinees', 'pompes_swiss', 'pompes_expl', 'pompes_serrees', 'pompes_archer', 'pompes_deficit', 'pompes_trx', 'pompes_epaule'], l: ['pompes', 'pompes_neg', 'pompes_inclinees', 'pompes_genoux', 'pompes_hautes', 'pompes_mur'], deb: 'pompes_genoux', fac: 'pompes_mur' },
+  { k: 'tractions', n: 'Tractions', top: ['tractions_sup', 'tractions_neutre'], l: ['tractions', 'tractions_neg', 'tractions_assist', 'rowing_inverse', 'tirage_elast', 'suspension'], deb: 'tractions_assist', fac: 'tirage_elast' },
   { k: 'dips', n: 'Dips', top: [], l: ['dips', 'dips_banc', 'dips_banc_genoux'], deb: 'dips_banc', fac: 'dips_banc_genoux' },
-  { k: 'fentes', n: 'Fentes', top: ['bulgare', 'pistol', 'fente_oh', 'fente_disque', 'fente_sac'], l: ['fente_marchee', 'fente_avant', 'fente_arr', 'split_squat', 'fente_appui'], deb: 'split_squat', fac: 'fente_appui' },
+  { k: 'pike', n: 'Pompes piquées', top: ['hspu', 'hspu_neg', 'pike_box'], l: ['pike', 'pike_mains'], deb: 'pike', fac: 'pike_mains' },
+  { k: 'fentes', n: 'Fentes', top: ['bulgare', 'pistol', 'pistol_libre', 'cossack', 'fente_croisee', 'fente_barre', 'fente_oh', 'fente_disque', 'fente_sac'], l: ['fente_marchee', 'fente_avant', 'fente_arr', 'split_squat', 'fente_appui'], deb: 'split_squat', fac: 'fente_appui' },
   { k: 'squat', n: 'Squat', top: [], l: ['squat_goblet', 'squat_pdc', 'squat_chaise', 'squat_appui'], deb: 'squat_goblet', fac: 'squat_chaise' },
-  { k: 'burpees', n: 'Burpees', top: ['burpee_saut', 'burpee_box', 'burpee_barre'], l: ['burpee_simple', 'burpee_haut'], deb: 'burpee_simple', fac: 'burpee_haut', std: 'Burpee complet' },
+  { k: 'burpees', n: 'Burpees', top: ['burpee', 'burpee_saut', 'burpee_box', 'burpee_barre'], l: ['burpee_simple', 'burpee_haut'], deb: 'burpee_simple', fac: 'burpee_haut', std: 'Burpee complet' },
   { k: 'sauts', n: 'Sauts', top: ['drop_jump', 'broad_jump', 'cmj', 'squat_jump', 'box_jump_assis'], l: ['box_jump', 'box_bas', 'box_montee'], deb: 'box_bas', fac: 'box_montee' },
-  { k: 'planche', n: 'Planche', top: ['planche_swiss', 'pot_swiss'], l: ['planche', 'planche_genoux', 'planche_haute'], deb: 'planche_genoux', fac: 'planche_haute' },
+  { k: 'planche', n: 'Planche', top: ['planche_swiss', 'pot_swiss', 'planche_epaule', 'planche_commando'], l: ['planche', 'planche_genoux', 'planche_haute'], deb: 'planche_genoux', fac: 'planche_haute' },
   { k: 'planche_lat', n: 'Planche latérale', top: ['copenhague'], l: ['planche_lat', 'planche_lat_genoux'], deb: 'planche_lat_genoux', fac: 'planche_lat_genoux' },
   { k: 'abdos', n: 'Abdos à la barre', top: [], l: ['t2b', 'releves', 'releves_genoux', 'genoux_assis', 'dead_bug'], deb: 'releves_genoux', fac: 'dead_bug' },
-  { k: 'situp', n: 'Sit-ups', top: [], l: ['sit_up', 'crunch_sol'], deb: 'crunch_sol', fac: 'crunch_sol' },
+  { k: 'situp', n: 'Sit-ups', top: ['v_up'], l: ['sit_up', 'crunch_sol'], deb: 'crunch_sol', fac: 'crunch_sol' },
   { k: 'ischios', n: 'Ischios au sol', top: [], l: ['nordic', 'leg_curl_swiss', 'leg_curl_glisse'], deb: 'leg_curl_swiss', fac: 'leg_curl_glisse' },
   { k: 'atr', n: 'Équilibre sur les mains', top: [], l: ['atr_tenue', 'atr_box', 'planche'], deb: 'atr_box', fac: 'planche' },
   { k: 'course', n: 'Course dans les WOD', top: [], l: ['course_pied', 'marche_rapide'], deb: 'course_pied', fac: 'marche_rapide' },
@@ -8080,7 +8154,7 @@ function vSub(p, id) {
   return [...f.l.slice(t), ...f.l.slice(Math.max(0, r + 1), t).reverse()].find(ok) || id; // matériel absent : la variante plus facile, sinon la plus proche
 }
 /* propositions automatiques : ni trop dures pour la personne, ni variantes faciles non demandées */
-const vAuto = (p, id) => vSub(p, id) === id && (!EASY.has(id) || (f => !!f && lvOf(p, f.k) === id)(famOf(id)));
+const vAuto = (p, id) => !EX[id].man && vSub(p, id) === id && (!EASY.has(id) || (f => !!f && lvOf(p, f.k) === id)(famOf(id)));
 const vsTxt = sl => (sl.vs ? `<div class="tiny" style="color:var(--c4)">à la place de : ${esc(EX[sl.vs].n)} (ton niveau)</div>` : '') + pfAsk(sl);
 weekSlots = (base => function (prog, wk, ti, profile) {
   return base(prog, wk, ti, profile).map(sl => { const id = vSub(profile, sl.ex); return id === sl.ex ? sl : Object.assign(sl, { vs: sl.ex, ex: id }); });
@@ -8687,7 +8761,79 @@ const FIG = {
   wall_ball: { cyc: 1, k: [{ h: [46, 76], t: 18, a: [58, 97], w: ['s', 9, 2], b: [68, 46, 7] }, st({ h: [58, 51], a: [58, 94], toe: [66, 99], w: ['s', 12, -26], b: [76, -8, 7] }), st({ h: [58, 53.5], a: [58, 97], w: ['s', 14, -25], b: [98, -8, 7] }), st({ h: [58, 53.5], a: [58, 97], w: ['s', 12, -16], b: [76, 2, 7] })], s: wall(108), g: 'free' },
   unipodal: { k: [st({ a2: [72, 74], w: ['s', -4, 28], w2: ['s', 10, 26] }), st({ h: [61, 53.5], t: 2, a2: [72, 73], w: ['s', -7, 27], w2: ['s', 13, 25] })], v: 1.6 },
   tandem: { cyc: 1, k: [{ h: [58, 54.5], a: [66, 97], a2: [54, 97] }, { h: [60, 53.8], a: [62, 97], a2: [62, 88] }, { h: [58, 54.5], a: [54, 97], a2: [66, 97] }, { h: [60, 53.8], a: [62, 88], a2: [62, 97] }].map(k => ({ t: 0, w: ['s', 12, 24], w2: ['s', -10, 26], ...k })), s: rc(20, 98, 90, 2, 'var(--fg-steel)', 1) },
+  /* v3.27 */
+  pike_box: { k: [{ h: [79.8, 39.8], t: 172, a: [44, 66], w: [88, 98] }, { h: [85, 51], t: 181, a: [44, 66], w: [88, 98] }], s: box(18, 72, 34) },
+  pike_mains: { k: [{ h: [56.8, 48.3], t: 115, a: [46, 91], w: [88, 89] }, { h: [59, 50], t: 129, a: [46, 91], w: [88, 89] }], s: box(78, 91, 28) },
+  hspu: { k: [{ h: [77, 38.5], t: 184, a: [82, -4], toe: [83, -12], w: [74, 98] }, { h: [77.5, 52], t: 184, a: [82, 9], toe: [83, 1], w: [74, 98] }], s: wall(87) },
+  hspu_neg: { k: [{ h: [77, 38.5], t: 184, a: [82, -4], toe: [83, -12], w: [74, 98] }, { h: [77.5, 52], t: 184, a: [82, 9], toe: [83, 1], w: [74, 98] }], s: wall(87), v: 2.4 },
+  arnold: { f: 1, k: [fs({ wl: ['sl', 2, 7], wr: ['sr', -2, 7] }), fs({ wl: ['sl', -14, -6], wr: ['sr', 14, -6] }), fs({ wl: ['sl', -2, -29], wr: ['sr', 2, -29] })], g: 'db' },
+  pompes_serrees: { k: [PU(69, 98, 86, { w: [80, 98] }), PU(88, 98, 86, { w: [80, 98] })] },
+  pompes_archer: { k: [PU(70, 98, 86, { w2: [106, 98] }), PU(88, 98, 86, { w2: [114, 98] })] },
+  pompes_deficit: { k: [PU(63, 98, 86, { w: [87, 91] }), PU(90, 98, 86, { w: [87, 91] })], s: rc(79, 92, 16, 8, 'var(--fg-eq)', 3) },
+  pompes_trx: { k: [line([16, 95], 82, 50, { w: [91, 78] }), line([16, 95], 88, 66, { w: [91, 78] })], s: sl(91, -16, 91, 76, 2, 'var(--fg-eq)') },
+  pompes_epaule: { cyc: 1, k: [PU(69, 98, 86, { w2: [87, 98] }), PU(89, 98, 86, { w2: [87, 98] }), PU(69, 98, 86, { w2: [87, 98] }), PU(69, 98, 86, { w2: ['s', 7, 5] })] },
+  dc_serre: { k: [{ ...lying, w: ['s', 3, -29] }, { ...lying, w: ['s', 11, -10] }], g: 'bar', s: bench(18, 78, 54) },
+  dc_sol: { k: [{ h: [66, 93], t: -90, a: [88, 97], w: ['s', 3, -29] }, { h: [66, 93], t: -90, a: [88, 97], w: ['s', 12, -14] }], g: 'db' },
+  ecarte_h: { f: 1, k: [fs({ wl: ['sl', 4, 10], wr: ['sr', -4, 10] }), fs({ wl: ['sl', -28, 3], wr: ['sr', 28, 3] })], g: 'db', s: rc(47, 2, 26, 62, 'var(--fg-mat)', 5) },
+  pec_deck: { f: 1, k: [fs({ h: [60, 72], al: [48, 97], ar: [72, 97], wl: ['sl', -27, -6], wr: ['sr', 27, -6] }), fs({ h: [60, 72], al: [48, 97], ar: [72, 97], wl: ['sl', 4, -3], wr: ['sr', -4, -3] })], s: rc(49, 26, 22, 52, 'var(--fg-mat)', 4) + rc(44, 78, 32, 5) + rc(58, 83, 4, 17) },
+  oiseau_m: { f: 1, k: [fs({ h: [60, 72], al: [48, 97], ar: [72, 97], wl: ['sl', 4, -3], wr: ['sr', -4, -3] }), fs({ h: [60, 72], al: [48, 97], ar: [72, 97], wl: ['sl', -27, -4], wr: ['sr', 27, -4] })], s: rc(49, 26, 22, 52, 'var(--fg-mat)', 4) + rc(44, 78, 32, 5) + rc(58, 83, 4, 17) },
+  elev_lat_poulie: { f: 1, k: [fs({ wl: ['hl', -4, -4], wr: ['sr', -5, 27] }), fs({ wl: ['hl', -4, -4], wr: ['sr', 28, -1] })], g: 'bandr:12,92', s: pulley(10, 60) + `<circle cx="10" cy="92" r="3.5" fill="var(--fg-steel)"/>` },
+  elev_front: { k: [st({ w: ['s', 5, 28] }), st({ w: ['s', 29, 0] })], g: 'db' },
+  shrug: { f: 1, k: [fs({ T: 29 }), fs({ T: 34 })], g: 'db' },
+  tractions_sup: { k: [{ h: [60, 53.5], t: 0, a: [54, 95], w: [62, -5] }, { h: [53, 37], t: 4, a: [44, 78], w: [62, -5] }], s: pbar(62, -6) },
+  tractions_neutre: { k: [{ h: [60, 53.5], t: 0, a: [52, 94], w: [62, -5] }, { h: [54, 38], t: 8, a: [42, 76], w: [62, -5] }], s: sl(46, -6, 78, -6, 3, 'var(--fg-steel)') + sl(48, -16, 48, -6, 3) + sl(76, -16, 76, -6, 3) },
+  tirage_vert_serre: { k: [{ h: [48, 74], t: -4, a: [72, 97], w: ['s', 10, -27] }, { h: [48, 74], t: -12, a: [72, 97], w: ['s', 13, 3] }], g: 'cab:60,-12', s: seat(50, 80) + sl(60, -14, 112, -14, 3) + sl(112, -14, 112, 100, 3) + sl(60, 66, 74, 66, 5) },
+  rowing_pendlay: { k: [{ h: [42, 60], t: 90, a: [60, 97], w: [71, 89] }, { h: [42, 60], t: 90, a: [60, 97], w: ['s', -7, 13] }], g: 'bar' },
+  rowing_banc: { k: [{ h: [44, 74], t: 56, a: [26, 96], w: hang }, { h: [44, 74], t: 56, a: [26, 96], w: ['s', -9, 13] }], g: 'db', s: sl(46, 86, 72, 68, 6) + sl(60, 78, 60, 100, 4) + sl(50, 100, 72, 100, 3) },
+  rowing_inv_pieds: { k: [line([106, 68], 36, 74, { w: [38, 45] }), line([106, 68], 38, 57, { w: [38, 45] })], s: sl(30, 43, 30, 100, 3) + sl(26, 43, 44, 43, 3, 'var(--fg-steel)') + sl(38, 43, 38, 43, 6, 'var(--fg-steel)') + box(94, 73, 26) },
+  curl_incline: { k: [{ h: [58, 76], t: -38, a: [84, 97], w: ['s', 1, 29] }, { h: [58, 76], t: -38, a: [84, 97], w: ['s', 14, 6] }], g: 'db', s: sl(51, 84, 30, 57, 6) + sl(54, 84, 74, 84, 5) + sl(62, 86, 62, 100, 4) },
+  curl_pupitre: { k: [{ h: [40, 74], t: 16, a: [62, 97], w: ['s', 23, 18], w2: [62, 56] }, { h: [40, 74], t: 16, a: [62, 97], w: ['s', 17, -3], w2: [62, 56] }], g: 'db1', s: seat(41, 80) + sl(55, 54, 74, 72, 6) + sl(66, 68, 66, 100, 4) },
+  curl_concentre: { k: [{ h: [38, 75], t: 42, a: [64, 97], w: ['s', 5, 29], w2: ['h', 18, -6] }, { h: [38, 75], t: 42, a: [64, 97], w: ['s', 14, 7], w2: ['h', 18, -6] }], g: 'db1', s: bench(16, 81, 40) },
+  curl_elast: { k: [st({ w: ['s', 4, 28] }), st({ w: ['s', 12, 5] })], g: 'band:62,98' },
+  ext_tri_haute: { k: [st({ h: [56, 54], t: 12, a: [66, 97], a2: [42, 95], w: ['s', -9, -10] }), st({ h: [56, 54], t: 12, a: [66, 97], a2: [42, 95], w: ['s', 15, -25] })], g: 'cab:12,26', s: pulley(10, 24) },
+  kickback: { k: [{ h: [46, 57], t: 74, a: [56, 97], a2: [34, 95], w: ['s', -12, 16], w2: [88, 76] }, { h: [46, 57], t: 74, a: [56, 97], a2: [34, 95], w: ['s', -29, 6], w2: [88, 76] }], g: 'db1', s: bench(78, 78, 38) },
+  squat_sumo: { f: 1, k: [fs({ h: [60, 57], al: [40, 97], ar: [80, 97], wl: ['sl', 5, 27], wr: ['sr', -5, 27] }), fs({ h: [60, 76], al: [40, 97], ar: [80, 97], wl: ['sl', 5, 27], wr: ['sr', -5, 27] })], g: 'dbc' },
+  squat_h: { k: [st({ w: hang }), { ...SQ, t: 32, w: hang }], g: 'db' },
+  squat_talons: { k: [st({ h: [60, 49], a: [60, 92], toe: [69, 98], w: chest }), { h: [50, 74], t: 14, a: [60, 92], toe: [69, 98], w: chest }], g: 'gob', s: rc(52, 95, 13, 5, 'var(--fg-steel)', 1) },
+  squat_oh: { k: [st({ w: ['s', 0, -29] }), { h: [47, 77], t: 22, a: [60, 97], w: ['s', -4, -29] }], g: 'bar' },
+  chaise: { k: [{ h: [38, 76], t: 0, a: [60, 97], w: ['h', 13, -5] }, { h: [38, 76.6], t: 0, a: [60, 97], w: ['h', 13, -5] }], s: wall(24), v: 1.6 },
+  pistol_libre: { k: [st({ h: [54, 53.5], a: [54, 97], a2: [70, 90], w: fwd }), { h: [42, 84], t: 36, a: [54, 97], a2: [84, 84], w: ['s', 28, 4] }] },
+  cossack: { f: 1, k: [fs({ h: [60, 60], al: [36, 97], ar: [88, 97], wl: ['sl', 6, 14], wr: ['sr', -6, 14] }), fs({ h: [77, 80], t: 4, al: [36, 97], ar: [88, 97], wl: ['sl', 6, 14], wr: ['sr', -6, 14] })] },
+  fente_croisee: { f: 1, k: [fs({}), fs({ h: [56, 72], t: -3, al: [58, 97], ar: [32, 95] })], g: 'db' },
+  fente_barre: { k: [st({ h: [68, 53.5], a: [72, 97], a2: [66, 97], w: back, ef: 1 }), { ...LG, w: back, ef: 1 }], g: 'bar' },
+  sdt_sumo: { k: [st({ w: ['s', 3, 28] }), { h: [46, 77], t: 46, a: [60, 97], w: [65, 87] }], g: 'bar' },
+  sdt_kb: { k: [st({ w: ['s', 3, 28] }), { h: [40, 68], t: 64, a: [58, 97], w: ['s', -6, 28] }], g: 'kb' },
+  rack_pull: { k: [st({ w: ['s', 3, 28] }), { h: [44, 60], t: 46, a: [60, 97], w: ['s', 0, 29] }], g: 'bar', s: sl(56, 79, 82, 79, 3, 'var(--fg-steel)') + sl(82, 8, 82, 100, 4) },
+  sdt_b: { k: [st({ a2: [48, 95], w: ['s', 3, 28] }), { h: [42, 59], t: 76, a: [60, 97], a2: [36, 95], w: [66, 80] }], g: 'db' },
+  pull_through: { k: [st({ h: [66, 54], a: [66, 97], w: ['h', 4, 9] }), { h: [48, 60], t: 66, a: [66, 97], w: ['h', 2, 18] }], g: 'cab:12,92', s: pulley(10, 60) + `<circle cx="10" cy="92" r="3.5" fill="var(--fg-steel)"/>` },
+  kick_fess: { k: [st({ t: 12, a: [60, 96], a2: [60, 97], w: [84, 44] }), st({ t: 16, a: [24, 78], a2: [60, 97], w: [84, 44] })], g: 'cabfoot:116,92', s: pulley(118, 40) + sl(84, 44, 118, 44, 3, 'var(--fg-steel)') },
+  hip_thrust_m: { k: [{ h: [59, 90], t: -50, a: [86, 97], w: ['h', -3, -8] }, { h: [66, 72], t: -88, a: [86, 97], w: ['h', -3, -8] }], g: 'barhip', s: bench(14, 77, 26) + stack(114) + sl(84, 100, 114, 100, 4) },
+  leg_curl_assis: { k: [{ h: [48, 66], t: -10, a: [91, 62], w: ['h', 4, 2] }, { h: [48, 66], t: -10, a: [63, 88], w: ['h', 4, 2] }], g: 'pad', s: seat(52, 73) + sl(40, 70, 34, 38, 6) + sl(40, 76, 40, 100, 3) },
+  nordic_inv: { k: [{ h: [62, 73], t: 2, a: [40, 95], w: ['s', 8, 14] }, { h: [48, 79], t: -40, a: [40, 95], w: ['s', 10, 12] }], s: rc(34, 97, 38, 3, 'var(--fg-steel)', 1.5) },
+  abd_machine: { f: 1, k: [fs({ h: [60, 74], al: [54, 97], ar: [66, 97], wl: ['hl', -7, -2], wr: ['hr', 7, -2] }), fs({ h: [60, 74], al: [36, 97], ar: [84, 97], wl: ['hl', -7, -2], wr: ['hr', 7, -2] })], s: rc(49, 28, 22, 50, 'var(--fg-mat)', 4) + rc(44, 78, 32, 5) + rc(58, 83, 4, 17) },
+  hollow: { k: [{ h: [64, 93], t: -78, a: [107, 85], w: ['s', -27, -10] }, { h: [64, 93], t: -77, a: [107, 84], w: ['s', -27, -11] }], v: 1.6 },
+  russian: { f: 1, k: [fs({ h: [60, 84], al: [48, 97], ar: [72, 97], wl: ['sl', -10, 18], wr: ['sr', -24, 16] }), fs({ h: [60, 84], al: [48, 97], ar: [72, 97], wl: ['sl', 24, 16], wr: ['sr', 10, 18] })] },
+  crunch_velo: { k: [{ h: [66, 93], t: -66, a: [109, 86], a2: [80, 76], w: ['s', 6, -7] }, { h: [66, 93], t: -62, a: [80, 76], a2: [109, 86], w: ['s', 6, -7] }] },
+  v_up: { k: [{ h: [68, 93], t: -89, a: [111, 95], w: ['s', -29, 2] }, { h: [68, 94], t: -36, a: [97, 61], w: ['s', 27, -12] }] },
+  releves_sol: { k: [{ h: [56, 93], t: -90, a: [99, 94], w: [52, 96] }, { h: [56, 93], t: -90, a: [60, 50], w: [52, 96] }] },
+  planche_epaule: { k: [PU(69, 98, 86, { w2: [87, 98] }), PU(69, 98, 86, { w2: ['s', 7, 5] })] },
+  planche_commando: { k: [line([14, 95], 86, 82, { w: [100, 97], w2: [100, 97] }), line([14, 95], 86, 76, { w: [88, 98], w2: [100, 97] }), line([14, 95], 86, 69.5, { w: [88, 98], w2: [88, 98] })] },
+  superman: { k: [{ h: [54, 93], t: 88, a: [11, 95], w: ['s', 28, 3] }, { h: [54, 93], t: 77, a: [12, 85], w: ['s', 27, -10] }], v: 1.4 },
+  crunch_poulie: { k: [{ h: [42, 73], t: 12, a: [20, 95], w: ['s', 7, -8] }, { h: [40, 74], t: 74, a: [20, 95], w: ['s', 9, -5] }], g: 'cab:88,-8', s: pulley(90, -10) },
+  woodchop: { f: 1, k: [fs({ h: [60, 57], al: [46, 97], ar: [74, 97], wl: ['sl', -12, -22], wr: ['sr', -25, -14] }), fs({ h: [60, 57], al: [46, 97], ar: [74, 97], wl: ['sl', 25, 14], wr: ['sr', 14, 22] })], g: 'bandr:10,-8', s: pulley(8, -10) },
+  lsit: { k: [{ h: [52, 60], t: 4, a: [95, 64], w: [56, 58] }, { h: [52, 59.4], t: 4, a: [95, 62], w: [56, 58] }], s: sl(38, 60, 66, 60, 3, 'var(--fg-steel)') + sl(42, 60, 42, 100, 3), v: 1.6 },
+  rack_carry: { k: WALK(rack), g: 'db', cyc: 1 },
+  oh_carry: { k: WALK(up, ['s', 4, 27]), g: 'db1', cyc: 1 },
+  fente_sautee: { cyc: 1, k: [{ ...LG, w: ['s', 12, 20] }, { h: [56, 42], t: 3, a: [68, 80], a2: [46, 78], w: ['s', 14, 16] }, { ...LG, a: LG.a2, a2: LG.a, w: ['s', 12, 20] }, { h: [56, 42], t: 3, a: [46, 78], a2: [68, 80], w: ['s', 14, 16] }] },
+  burpee: { cyc: 1, k: BURP([st({ h: [58, 40], a: [56, 83], toe: [61, 92], w: up })]) },
+  mountain: { v: .4, k: [{ ...PU(69, 98, 86), a: [62, 92], a2: [16, 95] }, { ...PU(69, 98, 86), a: [16, 95], a2: [62, 92] }] },
+  bear_crawl: { cyc: 1, k: [{ a: [34, 96], a2: [22, 95], w: [70, 98], w2: [84, 98] }, { a: [28, 96], a2: [28, 90], w: [77, 94], w2: [77, 98] }, { a: [22, 95], a2: [34, 96], w: [84, 98], w2: [70, 98] }, { a: [28, 90], a2: [28, 96], w: [77, 98], w2: [77, 94] }].map(k => ({ h: [44, 72], t: 84, ...k })) },
+  corde_sauter: { cyc: 1, v: .45, k: [st({ h: [60, 55], w: ['h', 15, -8] }), st({ h: [60, 48], a: [60, 91], toe: [67, 97], w: ['h', 15, -8] })], s: '<ellipse cx="62" cy="42" rx="40" ry="57" fill="none" stroke="var(--fg-eq)" stroke-width="2"/>' },
+  double_under: { cyc: 1, v: .55, k: [st({ h: [60, 56], w: ['h', 15, -8] }), st({ h: [60, 40], a: [60, 83], toe: [66, 91], w: ['h', 15, -8] })], s: '<ellipse cx="62" cy="40" rx="40" ry="58" fill="none" stroke="var(--fg-eq)" stroke-width="2"/><ellipse cx="62" cy="40" rx="46" ry="54" fill="none" stroke="var(--fg-eq)" stroke-width="1.2" opacity=".6"/>' },
+  jumping_jack: { f: 1, v: .45, k: [fs({}), fs({ h: [60, 57], al: [38, 97], ar: [82, 97], wl: ['sl', -7, -28], wr: ['sr', 7, -28] })] },
+  montees_genoux: { v: .4, k: [st({ a: [70, 78], a2: [60, 97], w: ['s', -8, 14], w2: ['s', 15, 8] }), st({ a: [60, 97], a2: [70, 78], w: ['s', 15, 8], w2: ['s', -8, 14] })] },
 };
+FIG.leg_ext_uni = { ...FIG.leg_ext, k: FIG.leg_ext.k.map(k => ({ ...k, a2: [70, 88] })) };
 FIG.presse_uni = { ...FIG.presse, k: FIG.presse.k.map(k => ({ ...k, a2: [62, 95] })) };
 Object.keys(FIG).forEach(i => FIG[i].id = i);
 /* exercices personnels sans dessin propre : dessin de la même famille */
@@ -8789,7 +8935,7 @@ function figBody(F, o, ms, ms2, tick) {
   if (G === 'bag') { const p = at(33, -4); f += `<ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="8" ry="5.5" fill="var(--fg-eq)"/>`; }
   if (G === 'barhip') f += PLATE(at(2, 9), 9.5); if (G === 'dbhip') f += DB_(at(2, 8), 0);
   if (G === 'plat') { const v = [L.e[0] - o.h[0], L.e[1] - o.h[1]], d = Math.hypot(...v), p = [L.e[0] + v[0] / d * 5, L.e[1] + v[1] / d * 5]; f += `<line x1="${r1(p[0] - v[1] / d * 14)}" y1="${r1(p[1] + v[0] / d * 14)}" x2="${r1(p[0] + v[1] / d * 14)}" y2="${r1(p[1] - v[0] / d * 14)}" stroke="var(--fg-eq)" stroke-width="5" stroke-linecap="round"/>`; }
-  if (G === 'pad') f += F === FIG.hack ? (p => (q => `<line x1="${r1(p[0])}" y1="${r1(p[1])}" x2="${r1(q[0])}" y2="${r1(q[1])}" stroke="var(--fg-eq)" stroke-width="5" stroke-linecap="round"/>`)(at(34, -9)))(at(-2, -9)) : `<circle cx="${r1(L.e[0] - (L.e[1] - L.j[1]) / 22 * 5 * (F === FIG.leg_ext ? -1 : 1))}" cy="${r1(L.e[1] + (L.e[0] - L.j[0]) / 22 * 5 * (F === FIG.leg_ext ? -1 : 1))}" r="4" fill="var(--fg-eq)"/>`;
+  if (G === 'pad') f += F === FIG.hack ? (p => (q => `<line x1="${r1(p[0])}" y1="${r1(p[1])}" x2="${r1(q[0])}" y2="${r1(q[1])}" stroke="var(--fg-eq)" stroke-width="5" stroke-linecap="round"/>`)(at(34, -9)))(at(-2, -9)) : `<circle cx="${r1(L.e[0] - (L.e[1] - L.j[1]) / 22 * 5 * (/^leg_ext/.test(F.id) ? -1 : 1))}" cy="${r1(L.e[1] + (L.e[0] - L.j[0]) / 22 * 5 * (/^leg_ext/.test(F.id) ? -1 : 1))}" r="4" fill="var(--fg-eq)"/>`;
   if (G === 'knee') f += rc(r1(L.j[0] - 10), r1(L.j[1] - 9), 14, 5, 'var(--fg-eq)', 2.5);
   if (G === 'shpad') { const p = at(34, -2); f += `<line x1="28" y1="${r1(p[1])}" x2="${r1(p[0] + 8)}" y2="${r1(p[1])}" stroke="var(--fg-eq)" stroke-width="4.5" stroke-linecap="round"/>`; }
   const armTop = armD(A, o.s, N, 1);
@@ -10914,7 +11060,7 @@ warmupSets = (base => function (kg, ex, profile, presc) {
   const o = base(kg, ex, profile, presc); if (!o.length || !isBar(ex, profile) || !barGrow()) return o;
   const bar = barKg(profile), wb = o[0].kg === bar, cfg = DB.settings.warm, T = (cfg && cfg.steps && cfg.steps.length ? cfg.steps.map(([a, r]) => [a / 100, r]) : [[0.4, 5], [0.6, 3], [0.8, 2]]).filter(t => t[0] > 0 && t[0] < 1);
   if ((!cfg || cfg.heavy !== false) && presc && presc.rpe >= 8.5 && presc.rTarget <= 5 && !T.some(t => t[0] >= 0.9)) T.push([0.9, 1]); if (!T.length) return o;
-  const b = barWarm(kg, profile, T, wb, ex.id === 'sdt'); return (wb ? [o[0]] : []).concat(b.w);
+  const b = barWarm(kg, profile, T, wb, ex.id === 'sdt' || ex.id === 'sdt_sumo'); return (wb ? [o[0]] : []).concat(b.w);
 })(warmupSets);
 
 /* ================= Pendant la séance ================= */

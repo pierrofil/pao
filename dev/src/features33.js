@@ -54,7 +54,7 @@ warmupSets = (base => function (kg, ex, profile, presc) {
   const o = base(kg, ex, profile, presc); if (!o.length || !isBar(ex, profile) || !barGrow()) return o;
   const bar = barKg(profile), wb = o[0].kg === bar, cfg = DB.settings.warm, T = (cfg && cfg.steps && cfg.steps.length ? cfg.steps.map(([a, r]) => [a / 100, r]) : [[0.4, 5], [0.6, 3], [0.8, 2]]).filter(t => t[0] > 0 && t[0] < 1);
   if ((!cfg || cfg.heavy !== false) && presc && presc.rpe >= 8.5 && presc.rTarget <= 5 && !T.some(t => t[0] >= 0.9)) T.push([0.9, 1]); if (!T.length) return o;
-  const b = barWarm(kg, profile, T, wb, ex.id === 'sdt'); return (wb ? [o[0]] : []).concat(b.w);
+  const b = barWarm(kg, profile, T, wb, ex.id === 'sdt' || ex.id === 'sdt_sumo'); return (wb ? [o[0]] : []).concat(b.w);
 })(warmupSets);
 
 /* ================= Pendant la séance ================= */
